@@ -3,8 +3,13 @@ import { enlacesPersonales, persona } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
+import type { Entrada } from "./PantallaEntrada.tsx";
 
-export function Portada() {
+interface Propiedades {
+  entrada: Entrada;
+}
+
+export function Portada({ entrada }: Propiedades) {
   const movimientoReducido = useMovimientoReducido();
   const [videoFallo, setVideoFallo] = useState(false);
   const [sonido, setSonido] = useState(false);
@@ -14,11 +19,20 @@ export function Portada() {
   const sonidoActivo = sonido && conVideo;
 
   useEffect(() => {
-    if (!conVideo) return;
+    if (entrada === "pendiente" || !conVideo) return;
     video.current?.play().catch(() => {
       setVideoFallo(true);
     });
-  }, [conVideo]);
+    if (entrada !== "con-sonido") return;
+    audio.current
+      ?.play()
+      .then(() => {
+        setSonido(true);
+      })
+      .catch(() => {
+        setSonido(false);
+      });
+  }, [entrada, conVideo]);
 
   function alternarSonido() {
     const reproductor = audio.current;
@@ -46,7 +60,6 @@ export function Portada() {
             className="escenario-medio"
             muted
             playsInline
-            autoPlay
             preload="auto"
             poster={rutaPublica("imagenes/avatar-inicio.webp")}
             aria-hidden="true"
