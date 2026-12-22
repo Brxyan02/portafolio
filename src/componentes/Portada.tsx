@@ -111,7 +111,6 @@ export function Portada() {
           ))}
         </ul>
       </div>
-      <p className="portada-aviso">Busco prácticas de desarrollo de software e IA · Arequipa, Perú</p>
     </section>
   );
 }
