@@ -21,8 +21,6 @@
     "prepare": "[ -n \"$CI\" ] || lefthook install"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.3.1",
-    "@fontsource/pixelify-sans": "^5.3.1",
     "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

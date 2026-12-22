@@ -8,6 +8,8 @@ const LIMITES = {
   cssGz: 30 * KB,
   imagen: 400 * KB,
   fuentes: 100 * KB,
+  video: 1024 * KB,
+  audio: 200 * KB,
 };
 
 function archivos(carpeta) {
@@ -23,6 +25,8 @@ const medidas = {
   cssGz: archivos("dist/assets").filter((r) => r.endsWith(".css")).reduce((suma, r) => suma + gz(r), 0),
   imagen: Math.max(0, ...archivos("dist").filter((r) => /\.(webp|png|jpe?g|avif)$/.test(r)).map((r) => statSync(r).size)),
   fuentes: archivos("dist").filter((r) => /\.woff2$/.test(r)).reduce((suma, r) => suma + statSync(r).size, 0),
+  video: Math.max(0, ...archivos("dist").filter((r) => /\.(mp4|webm)$/.test(r)).map((r) => statSync(r).size)),
+  audio: Math.max(0, ...archivos("dist").filter((r) => /\.(m4a|mp3|opus|ogg)$/.test(r)).map((r) => statSync(r).size)),
 };
 
 let fallo = false;
