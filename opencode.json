@@ -30,6 +30,10 @@
         ],
         "protocol": "legacy"
       },
+      "graphify": {
+        "type": "remote",
+        "url": "https://api.graphify.com/mcp"
+      },
       "chrome-devtools": {
         "type": "local",
         "command": [
