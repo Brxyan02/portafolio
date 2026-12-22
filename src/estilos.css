@@ -189,7 +189,18 @@ video {
   object-position: 50% 35%;
 }
 
+.escenario::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url("/imagenes/grano.png");
+  opacity: 0.09;
+}
+
 .escenario::after {
+  z-index: 1;
   content: "";
   position: absolute;
   inset: 0;
@@ -249,17 +260,6 @@ video {
   color: var(--suave);
 }
 
-.portada-aviso {
-  width: min(100% - 2rem, 70rem);
-  margin: 1.5rem auto 0;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--borde);
-  background: var(--superficie);
-  box-shadow: 4px 4px 0 var(--sombra);
-  color: var(--suave);
-  font-size: 0.85rem;
-}
-
 .acciones {
   display: flex;
   flex-wrap: wrap;
@@ -317,15 +317,6 @@ video {
     left: max(2rem, 5vw);
     top: 50%;
     width: min(26rem, 31vw);
-    margin: 0;
-    transform: translateY(-50%);
-  }
-
-  .portada-aviso {
-    position: absolute;
-    right: max(2rem, 5vw);
-    top: 50%;
-    width: min(17rem, 24vw);
     margin: 0;
     transform: translateY(-50%);
   }
@@ -406,6 +397,10 @@ video {
   background: var(--fondo);
   font-size: 0.8rem;
   white-space: nowrap;
+}
+
+.panel .ficha {
+  white-space: normal;
 }
 
 .ficha-acento {
@@ -515,7 +510,7 @@ video {
 
 @supports (animation-timeline: view()) {
   .revelar {
-    animation: aparecer linear both;
+    animation: aparecer linear backwards;
     animation-timeline: view();
     animation-range: entry 0% entry 35%;
   }
@@ -543,5 +538,178 @@ video {
 
   .pista-copia {
     display: none;
+  }
+}
+
+.progreso {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .progreso {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--acento);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: avanzar linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes avanzar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+.portada-texto > * {
+  animation: entrada 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.portada-texto > :nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.portada-texto > :nth-child(3) {
+  animation-delay: 220ms;
+}
+
+.portada-texto > :nth-child(4) {
+  animation-delay: 320ms;
+}
+
+.menu a {
+  position: relative;
+}
+
+.menu a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.2rem 0;
+  height: 2px;
+  background: var(--acento);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu a:hover::after,
+.menu a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.visor {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.lista-proyectos {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.item-proyecto {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  overflow: hidden;
+  border: 2px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto);
+  font: 700 1rem var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item-proyecto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--acento);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.item-proyecto[aria-current="true"] {
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+.flecha {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .item-proyecto:hover {
+    color: var(--sobre-acento);
+  }
+
+  .item-proyecto:hover::before {
+    transform: scaleX(1);
+  }
+
+  .item-proyecto:hover .flecha {
+    transform: translateX(6px);
+  }
+
+  .panel:not(.panel-proyecto):hover {
+    transform: translate(-2px, -2px);
+  }
+
+  .ficha:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.panel:not(.panel-proyecto),
+.panel .ficha {
+  transition: transform 180ms ease-out;
+}
+
+.detalle {
+  position: relative;
+  min-height: 17rem;
+  padding: 0 6px 6px 0;
+  overflow-x: clip;
+}
+
+.controles-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.contador {
+  color: var(--suave);
+  font-weight: 700;
+}
+
+@media (min-width: 860px) {
+  .visor {
+    grid-template-columns: minmax(14rem, 18rem) 1fr;
+    align-items: start;
+  }
+
+  .controles-visor {
+    grid-column: 2;
   }
 }

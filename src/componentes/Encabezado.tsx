@@ -9,6 +9,7 @@ const secciones = [
 export function Encabezado() {
   return (
     <header className="encabezado">
+      <div className="progreso" aria-hidden="true" />
       <a className="saltar" href="#contenido">
         Saltar al contenido
       </a>
