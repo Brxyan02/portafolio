@@ -8,7 +8,7 @@ import * as contenido from "../src/datos/contenido.ts";
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const destino = join(raiz, "public", "cv", "CV-Brayan-Auccacusi.pdf");
 const titulo = "CV Brayan Carlos Auccacusi Conde";
-const urlRepositorioPortafolio = "https://github.com/Brxyan02/portafolio";
+const urlPortafolio = "https://brxyan02.github.io/portafolio/";
 
 const escapar = (texto) => texto.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const limpio = (texto) => escapar(texto.replaceAll("**", ""));
@@ -61,7 +61,7 @@ const idiomas = contenido.sobreMi.idiomas.map((i) => `${limpio(i.nombre)}: ${lim
 
 const enlaces = [
   ...contenido.enlacesPersonales.map((e) => enlace(e.url, `${e.etiqueta}: ${sinProtocolo(e.url)}`)),
-  enlace(urlRepositorioPortafolio, `Portafolio: ${sinProtocolo(urlRepositorioPortafolio)}`),
+  enlace(urlPortafolio, `Portafolio: ${sinProtocolo(urlPortafolio)}`),
 ].join(" · ");
 
 const html = `<!doctype html>
