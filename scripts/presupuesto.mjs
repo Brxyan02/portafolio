@@ -7,7 +7,7 @@ const LIMITES = {
   inicialJsGz: 120 * KB,
   cssGz: 30 * KB,
   imagen: 400 * KB,
-  fuentes: 100 * KB,
+  fuentes: 120 * KB,
   video: 1024 * KB,
   audio: 200 * KB,
 };

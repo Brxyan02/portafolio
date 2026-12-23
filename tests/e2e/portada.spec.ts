@@ -4,11 +4,12 @@ import type { Page } from "@playwright/test";
 async function entrar(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
 test("la portada muestra el nombre y el rol", async ({ page }) => {
   await entrar(page);
-  await expect(page.getByRole("heading", { level: 1, name: "Brayan Carlos" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Brayan Carlos Auccacusi Conde" })).toBeVisible();
   await expect(page.getByText("Desarrollador de software").first()).toBeVisible();
 });
 
@@ -31,7 +32,7 @@ test("con movimiento reducido muestra la imagen y no el video", async ({ page })
 
 test("con movimiento normal pide entrar y luego muestra el video", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("dialog", { name: "Brayan Carlos" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Brayan Carlos Auccacusi Conde" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeFocused();
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -64,4 +65,65 @@ test("no publica correo ni teléfono", async ({ page }) => {
   const texto = await page.locator("body").innerText();
   expect(texto).not.toMatch(/\S+@\S+\.\S+/);
   expect(texto).not.toMatch(/\+?\d[\d\s-]{7,}\d/);
+});
+
+test("la consola compacta está en la portada y ejecuta un comando", async ({ page }) => {
+  await entrar(page);
+  const consola = page.locator(".consola-compacta");
+  await expect(consola).toBeVisible();
+  await consola.getByRole("button", { name: "contacto", exact: true }).click();
+  await expect(consola.getByRole("log")).toContainText("GitHub");
+  await expect(consola.getByRole("link", { name: /ver sección/ })).toBeVisible();
+});
+
+test("el autodemo muestra la salida de proyectos al cargar", async ({ page }) => {
+  await entrar(page);
+  await expect(page.locator(".consola-compacta .registro")).toHaveCount(1, { timeout: 8000 });
+  await expect(page.locator(".consola-compacta .registro")).toContainText("Baratazo");
+});
+
+test("con movimiento reducido no hay autodemo", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForTimeout(3500);
+  await expect(page.locator(".consola-compacta .registro")).toHaveCount(0);
+});
+
+test("el botón Terminal abre el panel completo y Escape lo cierra devolviendo el foco", async ({ page }) => {
+  await entrar(page);
+  const boton = page.getByRole("button", { name: /^Terminal/ });
+  await boton.focus();
+  await boton.press("Enter");
+  const dialogo = page.getByRole("dialog", { name: "Terminal" });
+  await expect(dialogo).toBeVisible();
+  await dialogo.getByRole("textbox", { name: "Escribe un comando" }).fill("ia");
+  await page.keyboard.press("Enter");
+  await expect(dialogo.getByRole("log")).toContainText("IA agéntica");
+  await page.keyboard.press("Escape");
+  await expect(dialogo).toHaveCount(0);
+  await expect(boton).toBeFocused();
+});
+
+test("la terminal completa abre con ` y salta con ir", async ({ page }, info) => {
+  test.skip(info.project.name === "celular", "el atajo es de teclado");
+  await entrar(page);
+  await page.keyboard.press("`");
+  const dialogo = page.getByRole("dialog", { name: "Terminal" });
+  await expect(dialogo).toBeVisible();
+  await page.keyboard.type("ir contacto");
+  await page.keyboard.press("Enter");
+  await expect(dialogo).toHaveCount(0);
+  await expect(page.locator("#contacto")).toBeInViewport();
+});
+
+test("el foco queda atrapado en el panel de la terminal", async ({ page }, info) => {
+  test.skip(info.project.name === "celular", "el atajo es de teclado");
+  await entrar(page);
+  await page.keyboard.press("Control+k");
+  const dialogo = page.getByRole("dialog", { name: "Terminal" });
+  await expect(dialogo).toBeVisible();
+  for (let paso = 0; paso < 30; paso += 1) {
+    await page.keyboard.press("Tab");
+    expect(await dialogo.evaluate((nodo) => nodo.contains(document.activeElement))).toBe(true);
+  }
 });
