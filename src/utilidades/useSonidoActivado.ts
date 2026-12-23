@@ -7,7 +7,7 @@ function activadoEnServidor(): boolean {
 }
 
 function pistaEnServidor(): EleccionMusica {
-  return "lofi";
+  return "noche";
 }
 
 export function useSonidoActivado(): boolean {

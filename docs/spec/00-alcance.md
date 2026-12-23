@@ -4,27 +4,32 @@ Portafolio personal de una sola página en español para postulaciones a prácti
 
 ## Secciones
 
-1. Portada: nombre, rol, avatar en video, enlaces a GitHub y LinkedIn.
-2. Sobre mí: formación y enfoque.
-3. Tecnologías: franjas en movimiento y grupos por área.
-4. IA agéntica: herramientas y forma de trabajo.
-5. Proyectos: Baratazo (repositorio), otros repositorios públicos con su demo si existe.
-6. Experiencia y hackatones.
-7. Formación y certificaciones.
-8. Contacto: solo GitHub y LinkedIn.
+El orden y su razón están en `docs/decisiones/orden-de-secciones.md`.
+
+1. Portada: nombre, rol, resumen con prueba, tres cifras, avatar en video, «Ver proyectos», GitHub, LinkedIn y «Descargar CV» (solo si el PDF existe).
+2. Proyectos: Baratazo, Lector Filósofo, ONG AndesSur, Phinix SAC y este portafolio; cada uno con problema, qué hace, stack, estado y enlaces; capturas opcionales o una ilustración animada propia.
+3. Experiencia: Phinix SAC, ONG AndesSur y otras experiencias plegables.
+4. IA agéntica: cuatro bloques en primera persona, flujo spec → agente → pruebas → revisión y herramientas.
+5. Tecnologías: franjas en movimiento y grupos por área.
+6. Hackatones y logros: tarjeta destacada del 1.er puesto en el Impact Startup Competition UNSA y el resto de hackatones.
+7. Formación y certificaciones, con congresos y foros.
+8. Sobre mí: por qué me gusta el desarrollo, trayectoria en línea de tiempo y cómo trabajo hoy.
+9. Contacto: solo GitHub y LinkedIn.
 
 ## Criterios de aceptación
 
 - El contenido se lee y navega sin JavaScript de animación.
 - Con movimiento reducido no hay animación; se muestra la imagen estática.
 - Las animaciones solo usan `transform` y `opacity` y se pueden interrumpir.
-- Presupuesto: JS inicial ≤ 120 KB gz, CSS ≤ 30 KB gz, imagen ≤ 400 KB, fuentes ≤ 100 KB, video ≤ 1 MB, audio ≤ 200 KB.
+- Presupuesto: JS inicial ≤ 120 KB gz, CSS ≤ 30 KB gz, imagen ≤ 400 KB, fuentes ≤ 140 KB, video ≤ 1 MB, audio ≤ 200 KB.
 - El audio es opcional: empieza apagado, se activa con un botón visible y accesible, y no se descarga hasta que se pide.
 - Sin desbordamiento horizontal en celular y escritorio.
 - Sin saltos de diseño al cargar fuentes e imágenes.
 - Contraste y foco visible conformes a WCAG 2.2 AA.
 - Sin teléfono ni correo publicados.
-- Sin nombres de clientes ni de empresas privadas.
+- Se pueden nombrar «Phinix SAC» y «ONG AndesSur» con descripciones de alto nivel; sin datos privados, contactos ni capturas de sus sistemas.
+- El logro del ISC usa el afiche oficial «Primer puesto TECHNOVITA» (`public/imagenes/hackaton-isc-primer-puesto.webp`), sin nombres de personas.
+- Presupuesto aparte: JS de animaciones (Motion) ≤ 30 KB gz y JS de ilustraciones ≤ 25 KB gz, ambos cargados de forma diferida.
 
 ## Avatar
 
@@ -38,7 +43,7 @@ Video de 10 segundos generado con IA: la persona, de terno negro y con el rostro
 ## Visual
 
 - Tema oscuro verde tecnológico.
-- Títulos grandes en fuente pixelada autoalojada (Pixelify Sans); subtítulos y texto en JetBrains Mono.
+- Tipografía de consola: JetBrains Mono (400, 600, 700) para títulos, navegación, etiquetas, chips, tarjetas y terminal; Inter solo en párrafos largos de lectura. Títulos de sección con prefijo de terminal.
 - Franjas de tecnologías como fichas, con una marquesina decorativa que se detiene con movimiento reducido y al pasar el puntero.
 - Referencia visual: `referencias/video-inspiracion.mp4` (no se sube).
 

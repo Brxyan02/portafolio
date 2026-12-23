@@ -5,7 +5,7 @@ describe("catálogo de música", () => {
   it("empieza con Videojuego y termina con Sin música", () => {
     expect(opcionesMusica.at(0)?.id).toBe("videojuego");
     expect(opcionesMusica.at(-1)?.id).toBe("ninguna");
-    expect(eleccionPorDefecto).toBe("lofi");
+    expect(eleccionPorDefecto).toBe("noche");
   });
 
   it("valida las elecciones guardadas", () => {
@@ -14,7 +14,7 @@ describe("catálogo de música", () => {
     expect(esEleccion(null)).toBe(false);
   });
 
-  it("mantiene el orden pedido del menú y Lo-fi como valor por defecto", () => {
+  it("mantiene el orden pedido del menú y Noche como valor por defecto", () => {
     expect(opcionesMusica.map((opcion) => opcion.etiqueta)).toEqual([
       "Videojuego",
       "Ambiental",
@@ -28,6 +28,6 @@ describe("catálogo de música", () => {
       "Sin música",
     ]);
     for (const id of ["bloques", "noche", "bosque", "oceano"]) expect(esEleccion(id)).toBe(true);
-    expect(eleccionPorDefecto).toBe("lofi");
+    expect(eleccionPorDefecto).toBe("noche");
   });
 });

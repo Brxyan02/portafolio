@@ -1,6 +1,6 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
-import { proyectos } from "../datos/contenido.ts";
+import { enlacesDeProyecto, etiquetasEstado, proyectos } from "../datos/contenido.ts";
 import type { Proyecto } from "../datos/contenido.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { Fichas } from "./secciones.tsx";
@@ -27,10 +27,19 @@ export function DetalleProyecto({ proyecto }: PropiedadesDetalle) {
   return (
     <>
       <h3>{proyecto.nombre}</h3>
-      <p>{proyecto.descripcion}</p>
-      <Fichas elementos={proyecto.tecnologias} />
+      <p className="meta">{etiquetasEstado[proyecto.estado]}</p>
+      <p>{proyecto.eslogan}</p>
+      <p>{proyecto.problema}</p>
+      <ul className="lista-logros">
+        {proyecto.queHace.map((punto) => (
+          <li key={punto}>{punto}</li>
+        ))}
+      </ul>
+      {proyecto.rol === undefined ? null : <p>Mi rol: {proyecto.rol}</p>}
+      {proyecto.tecnologias.length > 0 ? <Fichas elementos={proyecto.tecnologias} /> : null}
+      {proyecto.nota === undefined ? null : <p className="meta">{proyecto.nota}</p>}
       <ul className="enlaces">
-        {proyecto.enlaces.map((enlace) => (
+        {enlacesDeProyecto(proyecto).map((enlace) => (
           <li key={enlace.url}>
             <EnlaceExterno url={enlace.url} clase="enlace-subrayado">
               {enlace.etiqueta}
@@ -99,7 +108,7 @@ export function ProyectosConsola({ indiceInicial }: Propiedades) {
                         [{posicion + 1}]
                       </span>
                       <span className="fila-nombre">{elemento.nombre}</span>
-                      <span className="fila-tecnologias">{elemento.tecnologias.join(" · ")}</span>
+                      <span className="fila-tecnologias">{elemento.tecnologias.length > 0 ? elemento.tecnologias.join(" · ") : etiquetasEstado[elemento.estado]}</span>
                       <span className="fila-flecha" aria-hidden="true">
                         →
                       </span>

@@ -1,0 +1,275 @@
+.ilustracion-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--acento);
+}
+
+.il-trazo {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-opacity: 0.7;
+}
+
+.il-relleno {
+  fill: currentColor;
+}
+
+.il-relleno-suave {
+  fill: currentColor;
+  fill-opacity: 0.22;
+}
+
+.il-tenue {
+  fill: currentColor;
+  fill-opacity: 0.3;
+}
+
+.il-tachado {
+  fill-opacity: 0.2;
+}
+
+.il-papel {
+  fill: rgb(232 245 238 / 0.12);
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-opacity: 0.6;
+}
+
+.il-seleccion {
+  fill: currentColor;
+  fill-opacity: 0.18;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.il-caja {
+  fill: rgb(74 222 128 / 0.12);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.il-texto {
+  fill: var(--texto);
+  font: 500 9.5px var(--fuente-mono);
+}
+
+.il-texto-comando {
+  fill: currentColor;
+  font-weight: 700;
+}
+
+.il-linea-terminal {
+  fill: var(--suave);
+}
+
+.il-cursor {
+  fill: currentColor;
+}
+
+.il-ticket,
+.il-barra,
+.il-onda,
+.il-ecualizador,
+.il-bloque,
+.il-linea,
+.il-nodo,
+.il-linea-terminal,
+.il-cursor {
+  transform-box: fill-box;
+}
+
+.il-ticket {
+  animation: il-imprimir 7s var(--curva) infinite;
+}
+
+.il-barra {
+  transform-origin: bottom;
+  animation: il-barra 3.2s ease-in-out infinite alternate;
+}
+
+.il-onda {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: il-onda 2.4s ease-in-out infinite;
+}
+
+.il-ecualizador {
+  fill: currentColor;
+  transform-origin: center;
+  animation: il-ecualizar 1.4s ease-in-out infinite alternate;
+}
+
+.il-bloque {
+  animation: il-acomodar 7s var(--curva) infinite backwards;
+}
+
+.il-linea {
+  fill: currentColor;
+  fill-opacity: 0.75;
+}
+
+.il-linea-x {
+  transform-origin: left;
+  animation: il-trazar-x 7s var(--curva) infinite;
+}
+
+.il-linea-y {
+  transform-origin: top;
+  animation: il-trazar-y 7s var(--curva) infinite;
+}
+
+.il-nodo {
+  transform-origin: center;
+  animation: il-nodo 7s var(--curva) infinite;
+}
+
+.il-linea-terminal {
+  animation: il-escribir 7s var(--curva) infinite;
+}
+
+.il-cursor {
+  animation: il-parpadeo 1s steps(1) infinite;
+}
+
+@keyframes il-imprimir {
+  0% {
+    transform: translateY(-92px);
+  }
+
+  32%,
+  88% {
+    transform: translateY(0);
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes il-barra {
+  from {
+    transform: scaleY(0.55);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes il-onda {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes il-ecualizar {
+  from {
+    transform: scaleY(0.4);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes il-acomodar {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  14%,
+  88% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+@keyframes il-trazar-x {
+  0% {
+    transform: scaleX(0);
+  }
+
+  14%,
+  90% {
+    transform: scaleX(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes il-trazar-y {
+  0% {
+    transform: scaleY(0);
+  }
+
+  14%,
+  90% {
+    transform: scaleY(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes il-nodo {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+
+  10%,
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes il-escribir {
+  0% {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  8%,
+  90% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+@keyframes il-parpadeo {
+  50% {
+    opacity: 0;
+  }
+}

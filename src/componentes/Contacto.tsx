@@ -1,10 +1,11 @@
 import { contacto, enlacesPersonales } from "../datos/contenido.ts";
+import { EnlaceCv } from "./EnlaceCv.tsx";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { Seccion } from "./Seccion.tsx";
 
 export function Contacto() {
   return (
-    <Seccion id="contacto" icono="enlace" titulo="Contacto">
+    <Seccion id="contacto" titulo="Contacto" terminal="> contacto">
       <div className="bloque-contacto revelar">
         <p className="texto-largo">{contacto.texto}</p>
         <ul className="acciones">
@@ -15,6 +16,7 @@ export function Contacto() {
               </EnlaceExterno>
             </li>
           ))}
+          <EnlaceCv />
         </ul>
       </div>
     </Seccion>

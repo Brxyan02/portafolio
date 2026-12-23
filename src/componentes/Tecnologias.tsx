@@ -19,7 +19,7 @@ const largoMaximoEnLinea = 22;
 
 export function Tecnologias() {
   return (
-    <Seccion id="tecnologias" icono="codigo" titulo="Tecnologías">
+    <Seccion id="tecnologias" titulo="Tecnologías" terminal="~/tecnologias">
       <ul className="destacadas">
         {destacadas.map((nombre) => (
           <LogoDestacado key={nombre} nombre={nombre} />

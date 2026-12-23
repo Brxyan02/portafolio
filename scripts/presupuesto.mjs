@@ -7,11 +7,16 @@ const LIMITES = {
   inicialJsGz: 120 * KB,
   sonidoJsGz: 25 * KB,
   iconosJsGz: 25 * KB,
+  ilustracionesJsGz: 25 * KB,
+  animacionesJsGz: 30 * KB,
   cssGz: 30 * KB,
   imagen: 400 * KB,
-  fuentes: 120 * KB,
+  fuentes: 140 * KB,
   video: 1024 * KB,
+  idleWebm: 1024 * KB,
+  idleMp4: 1024 * KB,
   audio: 200 * KB,
+  cv: 300 * KB,
 };
 
 function archivos(carpeta) {
@@ -24,14 +29,21 @@ const gz = (ruta) => gzipSync(readFileSync(ruta)).length;
 const js = archivos("dist/assets").filter((r) => r.endsWith(".js"));
 const esSonido = (ruta) => /[\\/]motor-[^\\/]*\.js$/.test(ruta);
 const esIconos = (ruta) => /[\\/]marcasTecnologias-[^\\/]*\.js$/.test(ruta);
+const esAnimaciones = (ruta) => /[\\/]caracteristicasMotion-[^\\/]*\.js$/.test(ruta);
+const esIlustraciones = (ruta) => /[\\/]Ilustraciones-[^\\/]*\.js$/.test(ruta);
 const medidas = {
-  inicialJsGz: js.filter((r) => !esSonido(r) && !esIconos(r)).reduce((suma, r) => suma + gz(r), 0),
+  inicialJsGz: js.filter((r) => !esSonido(r) && !esIconos(r) && !esIlustraciones(r) && !esAnimaciones(r)).reduce((suma, r) => suma + gz(r), 0),
   sonidoJsGz: js.filter(esSonido).reduce((suma, r) => suma + gz(r), 0),
   iconosJsGz: js.filter(esIconos).reduce((suma, r) => suma + gz(r), 0),
+  ilustracionesJsGz: js.filter(esIlustraciones).reduce((suma, r) => suma + gz(r), 0),
+  animacionesJsGz: js.filter(esAnimaciones).reduce((suma, r) => suma + gz(r), 0),
   cssGz: archivos("dist/assets").filter((r) => r.endsWith(".css")).reduce((suma, r) => suma + gz(r), 0),
   imagen: Math.max(0, ...archivos("dist").filter((r) => /\.(webp|png|jpe?g|avif)$/.test(r)).map((r) => statSync(r).size)),
   fuentes: archivos("dist").filter((r) => /\.woff2$/.test(r)).reduce((suma, r) => suma + statSync(r).size, 0),
   video: Math.max(0, ...archivos("dist").filter((r) => /\.(mp4|webm)$/.test(r)).map((r) => statSync(r).size)),
+  idleWebm: statSync("dist/video/idle.webm").size,
+  idleMp4: statSync("dist/video/idle.mp4").size,
+  cv: Math.max(0, ...archivos("dist").filter((r) => /\.pdf$/.test(r)).map((r) => statSync(r).size)),
   audio: Math.max(0, ...archivos("dist").filter((r) => /\.(m4a|mp3|opus|ogg)$/.test(r)).map((r) => statSync(r).size)),
 };
 

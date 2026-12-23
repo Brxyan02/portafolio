@@ -15,6 +15,7 @@
     "test": "vitest run --passWithNoTests",
     "test:e2e": "playwright test",
     "budget": "node scripts/presupuesto.mjs",
+    "cv": "node scripts/generar-cv.mjs",
     "secrets": "secretlint --no-glob $(git ls-files)",
     "audit": "pnpm audit --audit-level=high",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm budget && pnpm secrets",

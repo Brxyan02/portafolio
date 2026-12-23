@@ -1,18 +1,19 @@
-import { AnimatePresence, LazyMotion, domAnimation } from "motion/react";
+import { AnimatePresence, LazyMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Contacto } from "./componentes/Contacto.tsx";
 import { Encabezado } from "./componentes/Encabezado.tsx";
 import { Icono } from "./componentes/Icono.tsx";
-import { Fondo } from "./componentes/Fondo.tsx";
+import { Contacto } from "./componentes/Contacto.tsx";
 import { Experiencia } from "./componentes/Experiencia.tsx";
+import { Fondo } from "./componentes/Fondo.tsx";
 import { Formacion } from "./componentes/Formacion.tsx";
+import { Hackatones } from "./componentes/Hackatones.tsx";
 import { IaAgentica } from "./componentes/IaAgentica.tsx";
-import { PantallaEntrada } from "./componentes/PantallaEntrada.tsx";
-import type { Entrada } from "./componentes/PantallaEntrada.tsx";
-import { Portada } from "./componentes/Portada.tsx";
 import { Proyectos } from "./componentes/Proyectos.tsx";
 import { SobreMi } from "./componentes/SobreMi.tsx";
 import { Tecnologias } from "./componentes/Tecnologias.tsx";
+import { PantallaEntrada } from "./componentes/PantallaEntrada.tsx";
+import type { Entrada } from "./componentes/PantallaEntrada.tsx";
+import { Portada } from "./componentes/Portada.tsx";
 import { Terminal } from "./componentes/Terminal.tsx";
 import { irASeccion } from "./utilidades/navegacion.ts";
 import { useLuzDePuntero } from "./utilidades/useLuzDePuntero.ts";
@@ -20,6 +21,8 @@ import { persona } from "./datos/contenido.ts";
 import { efecto } from "./utilidades/sonido.ts";
 import { useMovimientoReducido } from "./utilidades/useMovimientoReducido.ts";
 import { useSonidosDeInterfaz } from "./utilidades/useSonidosDeInterfaz.ts";
+
+const cargarCaracteristicas = () => import("./utilidades/caracteristicasMotion.ts").then((modulo) => modulo.default);
 
 function esCampoDeTexto(objetivo: EventTarget | null): boolean {
   return objetivo instanceof HTMLElement && (objetivo.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(objetivo.tagName));
@@ -36,6 +39,7 @@ export function App() {
   const elementoPrevio = useRef<HTMLElement | null>(null);
   const huboPanel = useRef(false);
   const [desplazando, setDesplazando] = useState(false);
+  const [enPortada, setEnPortada] = useState(true);
   const bloqueado = !movimientoReducido && entrada === "pendiente";
   const sinDesplazamiento = bloqueado || panelAbierto;
 
@@ -98,6 +102,7 @@ export function App() {
     let temporizador = 0;
     let activo = false;
     function alDesplazar() {
+      setEnPortada(window.scrollY < window.innerHeight * 0.5);
       if (!activo) {
         activo = true;
         setDesplazando(true);
@@ -132,18 +137,19 @@ export function App() {
   }, [bloqueado, panelAbierto, abrirPanel, cerrarPanel]);
 
   return (
-    <LazyMotion features={domAnimation}>
+    <LazyMotion features={cargarCaracteristicas}>
       <Fondo />
       <div inert={sinDesplazamiento}>
         <Encabezado />
         <main id="contenido">
           <Portada entrada={entrada} alIr={alIr} alAbrirTerminal={abrirPanel} />
-          <SobreMi />
-          <Tecnologias />
-          <IaAgentica />
           <Proyectos />
           <Experiencia />
+          <IaAgentica />
+          <Tecnologias />
+          <Hackatones />
           <Formacion />
+          <SobreMi />
           <Contacto />
         </main>
         <footer className="pie">
@@ -152,7 +158,7 @@ export function App() {
           </div>
         </footer>
         {bloqueado ? null : (
-          <button type="button" className="boton-flotante" data-atenuado={desplazando} aria-label="Terminal" aria-keyshortcuts="Control+K `" onClick={abrirPanel}>
+          <button type="button" className="boton-flotante" data-atenuado={desplazando} data-en-portada={enPortada} aria-label="Terminal" aria-keyshortcuts="Control+K `" onClick={abrirPanel}>
             <Icono nombre="terminal" tamano={22} />
             <span className="etiqueta-flotante" aria-hidden="true">
               Terminal
