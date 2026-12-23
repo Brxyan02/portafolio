@@ -1,4 +1,4 @@
-export type NombrePista = "videojuego" | "ambiental" | "synthwave" | "lofi" | "minimal";
+export type NombrePista = "videojuego" | "ambiental" | "synthwave" | "lofi" | "bloques" | "noche" | "bosque" | "oceano" | "minimal";
 
 export type EleccionMusica = NombrePista | "ninguna";
 
@@ -12,23 +12,13 @@ export const opcionesMusica: readonly OpcionMusica[] = [
   { id: "ambiental", etiqueta: "Ambiental" },
   { id: "synthwave", etiqueta: "Synthwave" },
   { id: "lofi", etiqueta: "Lo-fi" },
+  { id: "bloques", etiqueta: "Bloques" },
+  { id: "noche", etiqueta: "Noche" },
+  { id: "bosque", etiqueta: "Bosque" },
+  { id: "oceano", etiqueta: "Océano" },
   { id: "minimal", etiqueta: "Minimal tech" },
   { id: "ninguna", etiqueta: "Sin música" },
 ];
-
-export type CapaAmbiental = "lluvia" | "cafe";
-
-export interface OpcionAmbiente {
-  id: CapaAmbiental;
-  etiqueta: string;
-}
-
-export const opcionesAmbiente: readonly OpcionAmbiente[] = [
-  { id: "lluvia", etiqueta: "Lluvia" },
-  { id: "cafe", etiqueta: "Café" },
-];
-
-export const capasPorDefecto: readonly CapaAmbiental[] = [];
 
 export const eleccionPorDefecto: EleccionMusica = "lofi";
 

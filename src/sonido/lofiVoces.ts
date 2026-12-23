@@ -1,4 +1,3 @@
-import { construirLluvia } from "./ambiente.ts";
 import type { Instrumento, PasoReproducido } from "./lofi.ts";
 import { frecuenciaDeNota } from "./secuenciador.ts";
 import { filtroFijo, golpe, oscilacionLenta, registrar, ruidoContinuo, tono } from "./voces.ts";
@@ -67,9 +66,6 @@ const timbres: Readonly<Record<Instrumento, Timbre>> = {
   },
 };
 
-const FUNDIDO_LLUVIA = 4;
-const NIVEL_LLUVIA_PAD = 0.12;
-
 export interface CadenaLofi {
   tocar: (reproducido: PasoReproducido, inicio: number) => void;
 }
@@ -94,18 +90,11 @@ export function crearCadenaLofi(entorno: Entorno): CadenaLofi {
   nivelVinilo.connect(vinilo);
   ruidoContinuo(entorno, filtroFijo(entorno, "highpass", 1500, nivelVinilo));
 
-  const lluvia = construirLluvia(entorno, entorno.salida, 0);
-
   return {
-    tocar: ({ paso, seccion, inicioDeSeccion }, inicio) => {
+    tocar: ({ paso, seccion }, inicio) => {
       const instrumento = seccion.instrumento;
       const timbre = timbres[instrumento];
       const base = 60 / seccion.pulsosPorMinuto / 4;
-      if (inicioDeSeccion) {
-        lluvia.gain.cancelScheduledValues(inicio);
-        lluvia.gain.setValueAtTime(lluvia.gain.value, inicio);
-        lluvia.gain.linearRampToValueAtTime(instrumento === "pad" ? NIVEL_LLUVIA_PAD : 0, inicio + FUNDIDO_LLUVIA);
-      }
       if (paso.bajo !== null) {
         tono(entorno, { forma: "sine", inicio, duracion: base * 3.4, frecuencias: [[0, frecuenciaDeNota(paso.bajo)]], volumen: timbre.nivelBajo, destino: entorno.salida, ataque: 0.012 });
       }

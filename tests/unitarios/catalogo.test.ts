@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { capasPorDefecto, eleccionPorDefecto, esEleccion, opcionesAmbiente, opcionesMusica } from "../../src/sonido/catalogo.ts";
+import { eleccionPorDefecto, esEleccion, opcionesMusica } from "../../src/sonido/catalogo.ts";
 
 describe("catálogo de música", () => {
   it("empieza con Videojuego y termina con Sin música", () => {
@@ -14,8 +14,20 @@ describe("catálogo de música", () => {
     expect(esEleccion(null)).toBe(false);
   });
 
-  it("ofrece lluvia y café como capas y ninguna activa por defecto", () => {
-    expect(opcionesAmbiente.map((opcion) => opcion.id)).toEqual(["lluvia", "cafe"]);
-    expect(capasPorDefecto).toEqual([]);
+  it("mantiene el orden pedido del menú y Lo-fi como valor por defecto", () => {
+    expect(opcionesMusica.map((opcion) => opcion.etiqueta)).toEqual([
+      "Videojuego",
+      "Ambiental",
+      "Synthwave",
+      "Lo-fi",
+      "Bloques",
+      "Noche",
+      "Bosque",
+      "Océano",
+      "Minimal tech",
+      "Sin música",
+    ]);
+    for (const id of ["bloques", "noche", "bosque", "oceano"]) expect(esEleccion(id)).toBe(true);
+    expect(eleccionPorDefecto).toBe("lofi");
   });
 });

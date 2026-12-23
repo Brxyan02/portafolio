@@ -359,7 +359,6 @@ video {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
-  overflow: hidden;
   background: #040807;
 }
 
@@ -484,10 +483,6 @@ video {
   height: 0.55rem;
   border: 1px solid var(--borde-fuerte);
   border-radius: 50%;
-}
-
-.menu-musica-marca-cuadrada {
-  border-radius: 2px;
 }
 
 .menu-musica-item[aria-checked="true"] .menu-musica-marca {

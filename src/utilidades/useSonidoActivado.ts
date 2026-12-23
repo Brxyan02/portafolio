@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import type { CapaAmbiental, EleccionMusica } from "../sonido/catalogo.ts";
-import { leerCapas, leerPista, leerSonando, suscribirSonido } from "./sonido.ts";
+import type { EleccionMusica } from "../sonido/catalogo.ts";
+import { leerPista, leerSonando, suscribirSonido } from "./sonido.ts";
 
 function activadoEnServidor(): boolean {
   return true;
@@ -16,10 +16,4 @@ export function useSonidoActivado(): boolean {
 
 export function usePistaElegida(): EleccionMusica {
   return useSyncExternalStore(suscribirSonido, leerPista, pistaEnServidor);
-}
-
-const capasEnServidor: ReadonlySet<CapaAmbiental> = new Set();
-
-export function useCapasAmbientales(): ReadonlySet<CapaAmbiental> {
-  return useSyncExternalStore(suscribirSonido, leerCapas, () => capasEnServidor);
 }

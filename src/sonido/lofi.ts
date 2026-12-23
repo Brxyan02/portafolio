@@ -120,7 +120,7 @@ export const seccionesLofi: ListaDeSecciones = [
     bateria: "completa",
   },
   {
-    id: "lluvia-do-mayor",
+    id: "pad-do-mayor",
     tonalidad: "Do mayor",
     instrumento: "pad",
     pulsosPorMinuto: 70,

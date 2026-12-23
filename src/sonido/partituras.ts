@@ -21,7 +21,7 @@ export interface Partitura {
   pasos: readonly PasoPista[];
 }
 
-export type PistaGenerada = Exclude<NombrePista, "videojuego" | "lofi">;
+export type PistaGenerada = Exclude<NombrePista, "videojuego" | "lofi" | "bloques" | "noche" | "bosque" | "oceano">;
 
 const COMPASES = 4;
 const PASOS_POR_COMPAS = 16;

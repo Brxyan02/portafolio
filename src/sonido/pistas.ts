@@ -1,7 +1,12 @@
 import { crearPartitura, duracionDePaso, frecuenciaDeNota } from "./secuenciador.ts";
 import type { NombrePista } from "./catalogo.ts";
+import type { PistaRelajante } from "./relajantes.ts";
 import { crearPartituraDe, duracionBase } from "./partituras.ts";
 import type { Acorde } from "./partituras.ts";
+import { crearReproductorBloques } from "./bloques.ts";
+import { crearCadenaBloques } from "./bloquesVoces.ts";
+import { perfilesRelajantes, crearReproductorRelajante } from "./relajantes.ts";
+import { crearCadenaRelajante } from "./relajantesVoces.ts";
 import { crearReproductorLofi } from "./lofi.ts";
 import { crearCadenaLofi } from "./lofiVoces.ts";
 import { crearEntorno, filtroFijo, golpe, iniciarReloj, oscilacionLenta, registrar, tono } from "./voces.ts";
@@ -130,6 +135,38 @@ function lofi(entorno: Entorno) {
   );
 }
 
+function bloques(entorno: Entorno) {
+  const reproductor = crearReproductorBloques(Date.now());
+  const cadena = crearCadenaBloques(entorno);
+  let duracion = 0.5;
+  iniciarReloj(
+    entorno,
+    () => duracion,
+    (_indice, inicio) => {
+      const reproducido = reproductor.siguiente();
+      duracion = reproducido.duracion;
+      cadena.tocar(reproducido, inicio);
+    },
+  );
+}
+
+function relajante(nombre: PistaRelajante): (entorno: Entorno) => void {
+  return (entorno) => {
+    const reproductor = crearReproductorRelajante(perfilesRelajantes[nombre], Date.now());
+    const cadena = crearCadenaRelajante(nombre, entorno);
+    let duracion = 0.5;
+    iniciarReloj(
+      entorno,
+      () => duracion,
+      (_indice, inicio) => {
+        const reproducido = reproductor.siguiente();
+        duracion = reproducido.duracion;
+        cadena.tocar(reproducido, inicio);
+      },
+    );
+  };
+}
+
 function minimal(entorno: Entorno) {
   const partitura = crearPartituraDe("minimal");
   const paso = duracionBase(partitura);
@@ -160,6 +197,10 @@ const constructores: ReadonlyMap<NombrePista, (entorno: Entorno) => void> = new 
   ["ambiental", ambiental],
   ["synthwave", synthwave],
   ["lofi", lofi],
+  ["bloques", bloques],
+  ["noche", relajante("noche")],
+  ["bosque", relajante("bosque")],
+  ["oceano", relajante("oceano")],
   ["minimal", minimal],
 ]);
 

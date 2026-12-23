@@ -169,11 +169,11 @@ test("el menú de música elige pista, la recuerda y Escape lo cierra", async ({
   await abrir.click();
   const menu = page.getByRole("menu", { name: "Música" });
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole("menuitemradio")).toHaveCount(6);
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(10);
   await expect(menu.getByRole("menuitemradio", { name: "Lo-fi" })).toHaveAttribute("aria-checked", "true");
   await expect(menu.getByRole("menuitemradio", { name: "Lo-fi" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(menu.getByRole("menuitemradio", { name: "Minimal tech" })).toBeFocused();
+  await expect(menu.getByRole("menuitemradio", { name: "Bloques" })).toBeFocused();
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
   await expect(menu.getByRole("menuitemradio", { name: "Synthwave" })).toBeFocused();
@@ -211,30 +211,33 @@ test("los chips de tecnologías muestran su texto junto al icono", async ({ page
   }
 });
 
-test("el menú de música ofrece lluvia y café, accesibles y recordados", async ({ page }) => {
+test("las pistas relajantes aparecen en orden, se eligen y se recuerdan", async ({ page }) => {
   await entrar(page);
   await page.getByRole("button", { name: "Elegir música" }).click();
   const menu = page.getByRole("menu", { name: "Música" });
-  const lluvia = menu.getByRole("menuitemcheckbox", { name: "Lluvia" });
-  const cafe = menu.getByRole("menuitemcheckbox", { name: "Café" });
-  await expect(lluvia).toHaveAttribute("aria-checked", "false");
-  await expect(cafe).toHaveAttribute("aria-checked", "false");
-  await page.keyboard.press("End");
-  await expect(cafe).toBeFocused();
-  await page.keyboard.press("ArrowUp");
-  await expect(lluvia).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(lluvia).toHaveAttribute("aria-checked", "true");
-  await expect(cafe).toHaveAttribute("aria-checked", "false");
-  expect(await page.evaluate(() => window.localStorage.getItem("portafolio:ambiente:lluvia"))).toBe("1");
-  await cafe.click();
-  await expect(cafe).toHaveAttribute("aria-checked", "true");
-  await lluvia.click();
-  await expect(lluvia).toHaveAttribute("aria-checked", "false");
-  expect(await page.evaluate(() => window.localStorage.getItem("portafolio:ambiente:lluvia"))).toBe("0");
+  const nombres = await menu.getByRole("menuitemradio").allTextContents();
+  expect(nombres.map((nombre) => nombre.trim())).toEqual(["Videojuego", "Ambiental", "Synthwave", "Lo-fi", "Bloques", "Noche", "Bosque", "Océano", "Minimal tech", "Sin música"]);
+  await expect(menu.getByRole("menuitemradio", { name: "Lo-fi" })).toHaveAttribute("aria-checked", "true");
+  await expect(menu.getByRole("menuitemcheckbox")).toHaveCount(1);
+  for (const [etiqueta, id] of [["Bloques", "bloques"], ["Noche", "noche"], ["Bosque", "bosque"], ["Océano", "oceano"]] as const) {
+    await menu.getByRole("menuitemradio", { name: etiqueta }).click();
+    await expect(menu.getByRole("menuitemradio", { name: etiqueta })).toHaveAttribute("aria-checked", "true");
+    expect(await page.evaluate(() => window.localStorage.getItem("portafolio:pista"))).toBe(id);
+  }
   await page.reload();
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await page.getByRole("button", { name: "Elegir música" }).click();
-  await expect(page.getByRole("menuitemcheckbox", { name: "Café" })).toHaveAttribute("aria-checked", "true");
-  await expect(page.getByRole("menuitemcheckbox", { name: "Lluvia" })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("menuitemradio", { name: "Océano" })).toHaveAttribute("aria-checked", "true");
+});
+
+test("el menú de música se puede recorrer con el teclado de la primera a la última opción", async ({ page }) => {
+  await entrar(page);
+  await page.getByRole("button", { name: "Elegir música" }).click();
+  const menu = page.getByRole("menu", { name: "Música" });
+  await page.keyboard.press("End");
+  await expect(menu.getByRole("menuitemradio", { name: "Sin música" })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(menu.getByRole("menuitemradio", { name: "Minimal tech" })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(menu.getByRole("menuitemradio", { name: "Océano" })).toBeFocused();
 });

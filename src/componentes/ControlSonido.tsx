@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
-import { opcionesAmbiente, opcionesMusica } from "../sonido/catalogo.ts";
-import { alternarCapa, elegirPista } from "../utilidades/sonido.ts";
-import { useCapasAmbientales, usePistaElegida } from "../utilidades/useSonidoActivado.ts";
+import { opcionesMusica } from "../sonido/catalogo.ts";
+import { elegirPista } from "../utilidades/sonido.ts";
+import { usePistaElegida } from "../utilidades/useSonidoActivado.ts";
 import { Icono } from "./Icono.tsx";
 
 interface Propiedades {
@@ -15,7 +15,6 @@ const selectorItems = '[role="menuitemcheckbox"], [role="menuitemradio"]';
 export function ControlSonido({ sonidoActivo, alAlternar }: Propiedades) {
   const [abierto, setAbierto] = useState(false);
   const pista = usePistaElegida();
-  const capas = useCapasAmbientales();
   const contenedor = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const botonMusica = useRef<HTMLButtonElement>(null);
@@ -113,23 +112,6 @@ export function ControlSonido({ sonidoActivo, alAlternar }: Propiedades) {
               }}
             >
               <span className="menu-musica-marca" aria-hidden="true" />
-              {opcion.etiqueta}
-            </button>
-          ))}
-          <div role="separator" className="menu-musica-separador" />
-          {opcionesAmbiente.map((opcion) => (
-            <button
-              key={opcion.id}
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={capas.has(opcion.id)}
-              tabIndex={-1}
-              className="menu-musica-item"
-              onClick={() => {
-                alternarCapa(opcion.id);
-              }}
-            >
-              <span className="menu-musica-marca menu-musica-marca-cuadrada" aria-hidden="true" />
               {opcion.etiqueta}
             </button>
           ))}
