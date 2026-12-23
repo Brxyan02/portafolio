@@ -3,13 +3,13 @@ import { useEffect, useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { persona } from "../datos/contenido.ts";
 
-export type Entrada = "pendiente" | "con-sonido" | "sin-sonido";
+export type Entrada = "pendiente" | "dentro";
 
 interface Propiedades {
-  alElegir: (entrada: "con-sonido" | "sin-sonido") => void;
+  alEntrar: () => void;
 }
 
-export function PantallaEntrada({ alElegir }: Propiedades) {
+export function PantallaEntrada({ alEntrar }: Propiedades) {
   const botonPrincipal = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export function PantallaEntrada({ alElegir }: Propiedades) {
   }, []);
 
   function alPulsarTecla(evento: KeyboardEvent<HTMLDivElement>) {
-    if (evento.key === "Escape") alElegir("sin-sonido");
+    if (evento.key === "Escape") alEntrar();
   }
 
   return (
@@ -35,26 +35,10 @@ export function PantallaEntrada({ alElegir }: Propiedades) {
         <h2 id="titulo-entrada" className="entrada-titulo">
           {persona.nombre}
         </h2>
-        <p className="entrada-texto">Portafolio de desarrollo de software e IA. Tiene una animación de 10 segundos con sonido.</p>
+        <p className="entrada-texto">Portafolio de desarrollo de software e IA. Al entrar se reproduce una animación de 10 segundos con sonido.</p>
         <div className="entrada-acciones">
-          <button
-            ref={botonPrincipal}
-            type="button"
-            className="boton boton-principal"
-            onClick={() => {
-              alElegir("con-sonido");
-            }}
-          >
-            Entrar con sonido
-          </button>
-          <button
-            type="button"
-            className="boton"
-            onClick={() => {
-              alElegir("sin-sonido");
-            }}
-          >
-            Entrar sin sonido
+          <button ref={botonPrincipal} type="button" className="boton boton-principal" onClick={alEntrar}>
+            Entrar
           </button>
         </div>
       </m.div>

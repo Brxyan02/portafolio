@@ -45,7 +45,9 @@ export function App() {
           </div>
         </footer>
       </div>
-      <AnimatePresence>{bloqueado ? <PantallaEntrada key="entrada" alElegir={setEntrada} /> : null}</AnimatePresence>
+      <AnimatePresence>{bloqueado ? <PantallaEntrada key="entrada" alEntrar={() => {
+          setEntrada("dentro");
+        }} /> : null}</AnimatePresence>
     </LazyMotion>
   );
 }
