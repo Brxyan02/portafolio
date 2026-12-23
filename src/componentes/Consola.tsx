@@ -3,6 +3,7 @@ import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent 
 import { persona, proyectos } from "../datos/contenido.ts";
 import { autocompletar, coincidencias, comandosVisibles, idDeSeccion, interpretar } from "../utilidades/comandos.ts";
 import type { NombreSeccion } from "../utilidades/comandos.ts";
+import { efecto } from "../utilidades/sonido.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 import { Icono } from "./Icono.tsx";
 import type { NombreIcono } from "./Icono.tsx";
@@ -202,6 +203,7 @@ export function Consola({ modo, alIr, entrada, alAbrirCompleta }: Propiedades) {
   }
 
   function alCambiar(evento: ChangeEvent<HTMLInputElement>) {
+    efecto("tecla");
     setValor(evento.currentTarget.value);
     setPosicion(evento.currentTarget.selectionStart ?? evento.currentTarget.value.length);
     setRecorrido(null);

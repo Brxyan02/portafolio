@@ -87,6 +87,13 @@ const trazos = {
       <line x1="16" x2="22" y1="9" y2="15" />
     </>
   ),
+  nota: (
+    <>
+      <path d="M9 18V5l12-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="18" cy="16" r="3" />
+    </>
+  ),
   flecha: (
     <>
       <path d="M7 7h10v10" />
