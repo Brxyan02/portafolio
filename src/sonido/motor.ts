@@ -1,4 +1,5 @@
-import type { NombrePista } from "./catalogo.ts";
+import { crearCapa } from "./ambiente.ts";
+import type { CapaAmbiental, NombrePista } from "./catalogo.ts";
 import { crearPista } from "./pistas.ts";
 import { cerrarEntorno, pararReloj, tono } from "./voces.ts";
 import type { Entorno } from "./voces.ts";
@@ -8,6 +9,7 @@ export type NombreEfecto = "pasar" | "clic" | "abrir" | "cerrar" | "tecla" | "en
 export interface Motor {
   efecto: (nombre: NombreEfecto) => void;
   musica: (pista: NombrePista | null) => void;
+  ambiente: (capas: ReadonlySet<CapaAmbiental>) => void;
 }
 
 interface Saliente {
@@ -41,6 +43,10 @@ export function crearMotor(contexto: AudioContext): Motor {
   const busMusica = contexto.createGain();
   busMusica.gain.value = VOLUMEN_MUSICA;
   busMusica.connect(maestra);
+
+  const busAmbiente = contexto.createGain();
+  busAmbiente.gain.value = VOLUMEN_MUSICA;
+  busAmbiente.connect(maestra);
 
   const entornoEfectos: Entorno = { contexto, salida: busEfectos, vivas: new Set(), nodos: [], temporizador: null };
 
@@ -116,5 +122,23 @@ export function crearMotor(contexto: AudioContext): Motor {
     actual = { pista, entorno };
   }
 
-  return { efecto, musica };
+  const capasActivas = new Map<CapaAmbiental, Entorno>();
+
+  function ambiente(capas: ReadonlySet<CapaAmbiental>) {
+    for (const [capa, entorno] of capasActivas) {
+      if (capas.has(capa)) continue;
+      capasActivas.delete(capa);
+      retirar(entorno, FUNDIDO_SALIDA);
+    }
+    for (const capa of capas) {
+      if (capasActivas.has(capa)) continue;
+      const entorno = crearCapa(capa, contexto, busAmbiente);
+      const ahora = contexto.currentTime;
+      entorno.salida.gain.setValueAtTime(0, ahora);
+      entorno.salida.gain.linearRampToValueAtTime(1, ahora + FUNDIDO_ENTRADA);
+      capasActivas.set(capa, entorno);
+    }
+  }
+
+  return { efecto, musica, ambiente };
 }

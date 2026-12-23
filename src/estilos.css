@@ -444,10 +444,12 @@ video {
   right: 0;
   display: grid;
   min-width: 13.5rem;
+  max-height: calc(100svh - 10rem);
+  overflow-y: auto;
   padding: 0.35rem;
   border: 1px solid var(--borde-fuerte);
   border-radius: var(--radio-menor);
-  background: rgb(5 16 11 / 0.94);
+  background: rgb(5 16 11 / 0.99);
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
   animation: aparecer-menu 140ms ease-out;
 }
@@ -482,6 +484,10 @@ video {
   height: 0.55rem;
   border: 1px solid var(--borde-fuerte);
   border-radius: 50%;
+}
+
+.menu-musica-marca-cuadrada {
+  border-radius: 2px;
 }
 
 .menu-musica-item[aria-checked="true"] .menu-musica-marca {

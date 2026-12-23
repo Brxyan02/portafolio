@@ -1,11 +1,12 @@
-import { eleccionPorDefecto, esEleccion } from "../sonido/catalogo.ts";
-import type { EleccionMusica } from "../sonido/catalogo.ts";
+import { capasPorDefecto, eleccionPorDefecto, esEleccion, opcionesAmbiente } from "../sonido/catalogo.ts";
+import type { CapaAmbiental, EleccionMusica } from "../sonido/catalogo.ts";
 import type { Motor, NombreEfecto } from "../sonido/motor.ts";
 
 type ModuloMotor = typeof import("../sonido/motor.ts");
 
 const CLAVE = "portafolio:sonido";
 const CLAVE_PISTA = "portafolio:pista";
+const CLAVE_CAPA = "portafolio:ambiente:";
 const consultaMovimiento = "(prefers-reduced-motion: reduce)";
 
 const separacionMinima: ReadonlyMap<NombreEfecto, number> = new Map<NombreEfecto, number>(Object.entries({
@@ -43,18 +44,34 @@ function leerPistaGuardada(): EleccionMusica {
   }
 }
 
+function leerCapasGuardadas(): ReadonlySet<CapaAmbiental> {
+  try {
+    return new Set(
+      opcionesAmbiente.flatMap(({ id }) => {
+        const guardada = window.localStorage.getItem(CLAVE_CAPA + id);
+        const activa = guardada === null ? capasPorDefecto.includes(id) : guardada === "1";
+        return activa ? [id] : [];
+      }),
+    );
+  } catch {
+    return new Set(capasPorDefecto);
+  }
+}
+
 function movimientoReducido(): boolean {
   return window.matchMedia(consultaMovimiento).matches;
 }
 
 let activado = leerGuardado();
 let pista = leerPistaGuardada();
+let capas = leerCapasGuardadas();
 let decididoPorUsuario = false;
 let listoParaMusica = false;
 let pestanaOculta = document.hidden;
 let contexto: AudioContext | null = null;
 let motor: Motor | null = null;
 let carga: Promise<ModuloMotor> | null = null;
+const sinCapas: ReadonlySet<CapaAmbiental> = new Set();
 const oyentes = new Set<() => void>();
 const ultimaVez = new Map<NombreEfecto, number>();
 
@@ -74,6 +91,7 @@ function permitido(): boolean {
 function sincronizar() {
   const suena = activado && listoParaMusica && !pestanaOculta && permitido();
   motor?.musica(suena && pista !== "ninguna" ? pista : null);
+  motor?.ambiente(suena ? capas : sinCapas);
 }
 
 export function precargarSonido() {
@@ -142,6 +160,25 @@ export function elegirPista(eleccion: EleccionMusica) {
   avisar();
 }
 
+export function alternarCapa(capa: CapaAmbiental) {
+  const siguiente = new Set(capas);
+  const activar = !siguiente.has(capa);
+  if (activar) siguiente.add(capa);
+  else siguiente.delete(capa);
+  capas = siguiente;
+  guardar(CLAVE_CAPA + capa, activar ? "1" : "0");
+  if (activar) {
+    activarPorUsuario();
+    if (!activado) {
+      activado = true;
+      guardar(CLAVE, "1");
+    }
+    iniciarAudio();
+  }
+  sincronizar();
+  avisar();
+}
+
 export function marcarListoParaMusica(valor: boolean) {
   listoParaMusica = valor;
   sincronizar();
@@ -160,6 +197,10 @@ export function leerActivado(): boolean {
 
 export function leerSonando(): boolean {
   return activado && permitido();
+}
+
+export function leerCapas(): ReadonlySet<CapaAmbiental> {
+  return capas;
 }
 
 export function leerPista(): EleccionMusica {

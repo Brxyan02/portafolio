@@ -16,6 +16,20 @@ export const opcionesMusica: readonly OpcionMusica[] = [
   { id: "ninguna", etiqueta: "Sin música" },
 ];
 
+export type CapaAmbiental = "lluvia" | "cafe";
+
+export interface OpcionAmbiente {
+  id: CapaAmbiental;
+  etiqueta: string;
+}
+
+export const opcionesAmbiente: readonly OpcionAmbiente[] = [
+  { id: "lluvia", etiqueta: "Lluvia" },
+  { id: "cafe", etiqueta: "Café" },
+];
+
+export const capasPorDefecto: readonly CapaAmbiental[] = [];
+
 export const eleccionPorDefecto: EleccionMusica = "lofi";
 
 export function esEleccion(valor: string | null): valor is EleccionMusica {

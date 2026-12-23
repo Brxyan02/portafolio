@@ -2,18 +2,17 @@ import { describe, expect, it } from "vitest";
 import { crearPartituraDe, duracionBase, duracionDelPaso } from "../../src/sonido/partituras.ts";
 import type { PistaGenerada } from "../../src/sonido/partituras.ts";
 
-const pistas: readonly PistaGenerada[] = ["ambiental", "synthwave", "lofi", "minimal"];
+const pistas: readonly PistaGenerada[] = ["ambiental", "synthwave", "minimal"];
 
 describe("partituras", () => {
   it("cada pista dura un número entero de compases y cierra el bucle", () => {
     expect(crearPartituraDe("ambiental").pasos).toHaveLength(32);
-    for (const nombre of ["synthwave", "lofi", "minimal"] as const) expect(crearPartituraDe(nombre).pasos).toHaveLength(64);
+    for (const nombre of ["synthwave", "minimal"] as const) expect(crearPartituraDe(nombre).pasos).toHaveLength(64);
   });
 
   it("usa los pulsos por minuto pedidos", () => {
     expect(crearPartituraDe("ambiental").pulsosPorMinuto).toBe(60);
     expect(crearPartituraDe("synthwave").pulsosPorMinuto).toBe(100);
-    expect(crearPartituraDe("lofi").pulsosPorMinuto).toBe(78);
     expect(crearPartituraDe("minimal").pulsosPorMinuto).toBe(110);
   });
 
@@ -34,7 +33,6 @@ describe("partituras", () => {
       const partitura = crearPartituraDe(nombre);
       expect(duracionDelPaso(partitura, 0) + duracionDelPaso(partitura, 1)).toBeCloseTo(2 * duracionBase(partitura), 10);
     }
-    expect(duracionDelPaso(crearPartituraDe("lofi"), 0)).toBeGreaterThan(duracionDelPaso(crearPartituraDe("lofi"), 1));
     expect(duracionDelPaso(crearPartituraDe("synthwave"), 0)).toBe(duracionDelPaso(crearPartituraDe("synthwave"), 1));
   });
 
@@ -51,13 +49,6 @@ describe("partituras", () => {
     expect(pasos[2]?.bajo).toBe(57);
     expect(pasos[1]?.bajo).toBeNull();
     expect(pasos.filter((paso) => paso.golpes.includes("kick"))).toHaveLength(16);
-  });
-
-  it("lo-fi usa acordes de séptima y bombo con caja en contratiempo", () => {
-    const { pasos } = crearPartituraDe("lofi");
-    expect(pasos[0]?.acorde?.notas).toHaveLength(4);
-    expect(pasos[4]?.golpes).toContain("snare");
-    expect(pasos[0]?.golpes).toContain("kick");
   });
 
   it("minimal tiene un pad de una sola nota y ticks dispersos", () => {

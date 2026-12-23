@@ -210,3 +210,31 @@ test("los chips de tecnologías muestran su texto junto al icono", async ({ page
     await expect(ficha.locator("svg").first()).toBeAttached();
   }
 });
+
+test("el menú de música ofrece lluvia y café, accesibles y recordados", async ({ page }) => {
+  await entrar(page);
+  await page.getByRole("button", { name: "Elegir música" }).click();
+  const menu = page.getByRole("menu", { name: "Música" });
+  const lluvia = menu.getByRole("menuitemcheckbox", { name: "Lluvia" });
+  const cafe = menu.getByRole("menuitemcheckbox", { name: "Café" });
+  await expect(lluvia).toHaveAttribute("aria-checked", "false");
+  await expect(cafe).toHaveAttribute("aria-checked", "false");
+  await page.keyboard.press("End");
+  await expect(cafe).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(lluvia).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(lluvia).toHaveAttribute("aria-checked", "true");
+  await expect(cafe).toHaveAttribute("aria-checked", "false");
+  expect(await page.evaluate(() => window.localStorage.getItem("portafolio:ambiente:lluvia"))).toBe("1");
+  await cafe.click();
+  await expect(cafe).toHaveAttribute("aria-checked", "true");
+  await lluvia.click();
+  await expect(lluvia).toHaveAttribute("aria-checked", "false");
+  expect(await page.evaluate(() => window.localStorage.getItem("portafolio:ambiente:lluvia"))).toBe("0");
+  await page.reload();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page.getByRole("button", { name: "Elegir música" }).click();
+  await expect(page.getByRole("menuitemcheckbox", { name: "Café" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("menuitemcheckbox", { name: "Lluvia" })).toHaveAttribute("aria-checked", "false");
+});
