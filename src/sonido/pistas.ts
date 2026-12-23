@@ -1,8 +1,10 @@
 import { crearPartitura, duracionDePaso, frecuenciaDeNota } from "./secuenciador.ts";
 import type { NombrePista } from "./catalogo.ts";
-import { crearPartituraDe, duracionBase, duracionDelPaso } from "./partituras.ts";
+import { crearPartituraDe, duracionBase } from "./partituras.ts";
 import type { Acorde } from "./partituras.ts";
-import { crearEntorno, filtroFijo, golpe, iniciarReloj, oscilacionLenta, registrar, ruidoContinuo, tono } from "./voces.ts";
+import { crearReproductorLofi } from "./lofi.ts";
+import { crearCadenaLofi } from "./lofiVoces.ts";
+import { crearEntorno, filtroFijo, golpe, iniciarReloj, oscilacionLenta, registrar, tono } from "./voces.ts";
 import type { Entorno, Forma } from "./voces.ts";
 
 interface Voz {
@@ -114,51 +116,16 @@ function synthwave(entorno: Entorno) {
 }
 
 function lofi(entorno: Entorno) {
-  const partitura = crearPartituraDe("lofi");
-  const base = duracionBase(partitura);
-  const contexto = entorno.contexto;
-  const filtroRhodes = filtroFijo(entorno, "lowpass", 2200, entorno.salida);
-  const tremolo = registrar(entorno, contexto.createGain());
-  tremolo.gain.value = 0.8;
-  tremolo.connect(filtroRhodes);
-  oscilacionLenta(entorno, 4.2, 0.18, tremolo.gain);
-  const vinilo = filtroFijo(entorno, "lowpass", 6000, entorno.salida);
-  const vinilo2 = registrar(entorno, contexto.createGain());
-  vinilo2.gain.value = 0.006;
-  vinilo2.connect(vinilo);
-  const filtroVinilo = filtroFijo(entorno, "highpass", 1500, vinilo2);
-  ruidoContinuo(entorno, filtroVinilo);
-  const voces: readonly Voz[] = [
-    { forma: "triangle", desafinacion: -5, volumen: 0.15 },
-    { forma: "sine", desafinacion: 5, volumen: 0.12 },
-  ];
+  const reproductor = crearReproductorLofi(Date.now());
+  const cadena = crearCadenaLofi(entorno);
+  let duracion = 0.2;
   iniciarReloj(
     entorno,
-    (indice) => duracionDelPaso(partitura, indice),
-    (indice, inicio) => {
-      const datos = partitura.pasos.at(indice % partitura.pasos.length);
-      if (datos === undefined) return;
-      if (datos.bajo !== null) {
-        tono(entorno, { forma: "sine", inicio, duracion: base * 3.4, frecuencias: [[0, frecuenciaDeNota(datos.bajo)]], volumen: 0.5, destino: entorno.salida, ataque: 0.012 });
-      }
-      if (datos.acorde !== null) {
-        const decaimiento = datos.acorde.pasos * base * 1.2 + 0.4;
-        for (const nota of datos.acorde.notas) {
-          for (const voz of voces) {
-            tono(entorno, {
-              forma: voz.forma,
-              inicio,
-              duracion: decaimiento,
-              frecuencias: [[0, frecuenciaDeNota(nota)]],
-              volumen: voz.volumen,
-              destino: tremolo,
-              ataque: 0.012,
-              desafinacion: voz.desafinacion,
-            });
-          }
-        }
-      }
-      for (const tipo of datos.golpes) golpe(entorno, tipo, inicio, entorno.salida, tipo === "hat" ? 0.5 : 0.38);
+    () => duracion,
+    (_indice, inicio) => {
+      const reproducido = reproductor.siguiente();
+      duracion = reproducido.duracion;
+      cadena.tocar(reproducido, inicio);
     },
   );
 }
