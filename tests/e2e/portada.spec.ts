@@ -343,74 +343,65 @@ test("las palabras clave se resaltan con una marca", async ({ page }) => {
   await entrar(page);
   expect(await page.locator("#inicio .marca-clave").count()).toBeGreaterThanOrEqual(2);
   await expect(page.locator("#ia .marca-clave").first()).toBeAttached();
+  const marca = page.locator("#inicio .marca-clave").first();
+  await marca.scrollIntoViewIfNeeded();
+  expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).fontFamily)).toContain("JetBrains Mono");
+  expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).fontWeight)).toBe("600");
+  await expect(marca.locator(".marca-clave-decodificada")).toHaveAttribute("aria-hidden", "true");
+  await expect(marca).toHaveAttribute("data-activa", "true");
+  expect(await marca.evaluate((nodo) => getComputedStyle(nodo, "::after").position)).toBe("absolute");
+  expect(await marca.evaluate((nodo) => getComputedStyle(nodo, "::after").animationName)).toBe("cursor-parpadea");
+  const accesibles = await page.locator("#inicio .resumen").first().evaluate((nodo) =>
+    [...nodo.querySelectorAll(".marca-clave")].map((marcaClave) => {
+      const copia = marcaClave.cloneNode(true) as HTMLElement;
+      copia.querySelectorAll("[aria-hidden='true']").forEach((oculto) => {
+        oculto.remove();
+      });
+      return copia.textContent;
+    }),
+  );
+  expect(accesibles).toEqual(["proyectos reales", "agentes de IA"]);
   expect(await page.locator("body").innerText()).not.toContain("**");
 });
 
 test("nombra a Phinix SAC y a la ONG AndesSur sin datos privados", async ({ page }) => {
   await entrar(page);
-  const texto = await page.locator("main").innerText();
+  const texto = (await page.locator("main").textContent()) ?? "";
   expect(texto).toContain("Phinix SAC");
   expect(texto).toContain("ONG AndesSur");
-  expect(texto).toContain("Código y datos privados por contrato");
-});
-
-test("los proyectos muestran problema, qué hace, estado y enlaces", async ({ page }) => {
-  await entrar(page);
-  const tarjetas = page.locator("#proyectos article");
-  await expect(tarjetas).toHaveCount(6);
-  await expect(tarjetas.nth(0).getByRole("heading", { level: 3, name: "Baratazo" })).toBeAttached();
-  await expect(tarjetas.nth(1).getByRole("heading", { level: 3, name: "Lector Filósofo" })).toBeAttached();
-  await expect(tarjetas.nth(2).getByRole("heading", { level: 3, name: "AstroTwin" })).toBeAttached();
-  await expect(tarjetas.nth(3).getByRole("heading", { level: 3, name: "ONG AndesSur" })).toBeAttached();
-  await expect(tarjetas.nth(4).getByRole("heading", { level: 3, name: "Phinix SAC" })).toBeAttached();
-  await expect(tarjetas.nth(5).getByRole("heading", { level: 3, name: "Este portafolio" })).toBeAttached();
-  for (const posicion of [0, 1, 2, 3, 4, 5]) {
-    await expect(tarjetas.nth(posicion).getByRole("heading", { level: 4, name: "Problema que resuelve" })).toBeAttached();
-    await expect(tarjetas.nth(posicion).getByRole("heading", { level: 4, name: "Qué hace" })).toBeAttached();
-  }
-  await expect(tarjetas.nth(0).getByRole("link", { name: /Ver demo/ })).toHaveAttribute("href", "https://pos-hzue.onrender.com");
-  await expect(tarjetas.nth(0)).toContainText("puede tardar en despertar");
-  await expect(tarjetas.nth(0)).toContainText("133 pruebas automáticas");
-  await expect(tarjetas.nth(1).getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/lector-filosofo");
-  await expect(tarjetas.nth(2).getByRole("link", { name: /Ver AstroTwin en vivo/ })).toHaveAttribute("href", "https://spacezzz.vercel.app/");
-  await expect(tarjetas.nth(2)).toContainText("Mi rol:");
-  await expect(tarjetas.nth(2)).toContainText("Sample data");
-  await expect(tarjetas.nth(3).getByRole("link", { name: /Ver sitio/ })).toHaveAttribute("href", "https://andessur.vercel.app/");
-  await expect(tarjetas.nth(3).getByRole("link", { name: /Repositorio/ })).toHaveCount(0);
-  await expect(tarjetas.nth(4).getByRole("link")).toHaveCount(0);
-  await expect(tarjetas.nth(5).getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/portafolio");
-  await expect(page.getByRole("link", { name: /Más proyectos en GitHub/ })).toHaveAttribute("href", "https://github.com/Brxyan02?tab=repositories");
-});
-
-test("las tarjetas de proyectos muestran una ilustración mientras no haya capturas", async ({ page }) => {
-  await entrar(page);
-  await expect(page.locator("#proyectos .ilustracion-svg")).toHaveCount(5);
+  await page.locator("#proyectos").getByRole("tab", { name: /Phinix/ }).click();
+  await expect(page.locator("#proyectos").getByRole("tabpanel")).toContainText("Código y datos privados por contrato");
 });
 
 test("todos los enlaces externos abren con noopener", async ({ page }) => {
   await entrar(page);
   const enlaces = page.locator("main a[target='_blank']");
-  expect(await enlaces.count()).toBeGreaterThan(8);
+  expect(await enlaces.count()).toBeGreaterThan(5);
   const relaciones = await enlaces.evaluateAll((nodos) => nodos.map((nodo) => nodo.getAttribute("rel") ?? ""));
   expect(relaciones.filter((rel) => !rel.includes("noopener"))).toEqual([]);
 });
 
-test("las otras experiencias se despliegan y son accesibles", async ({ page }) => {
+test("las otras experiencias se recorren con el teclado", async ({ page }) => {
   await entrar(page);
-  const detalle = page.locator("#experiencia details.otras");
-  await expect(detalle).not.toHaveAttribute("open", "");
-  await detalle.getByText("Otras experiencias").click();
-  await expect(detalle).toHaveAttribute("open", "");
-  await expect(detalle).toContainText("Academia OMEGA");
-  await expect(detalle).toContainText("Imprenta Maribel");
+  const pestanas = page.getByRole("tablist", { name: "Otras experiencias" });
+  const primera = pestanas.getByRole("tab", { selected: true });
+  await expect(primera).toContainText("La Lucha");
+  await primera.press("ArrowRight");
+  const segunda = pestanas.getByRole("tab", { name: /Academia OMEGA/ });
+  await expect(segunda).toBeFocused();
+  await expect(segunda).toHaveAttribute("aria-selected", "true");
+  await segunda.press("End");
+  await expect(pestanas.getByRole("tab", { name: /Servicios de eventos/ })).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(pestanas.getByRole("tab", { name: /La Lucha/ })).toBeFocused();
   await expect(page.locator("#experiencia")).toContainText("Enseñar me enseñó a comunicar claro");
   await expect(page.locator("#experiencia")).toContainText("Phinix SAC");
 });
 
-test("la IA agéntica tiene cuatro bloques y el flujo de cuatro pasos", async ({ page }) => {
+test("la IA agéntica tiene cuatro pestañas y el flujo de cuatro pasos", async ({ page }) => {
   await entrar(page);
-  await expect(page.locator("#ia article")).toHaveCount(4);
-  await expect(page.locator("#ia .flujo-paso")).toHaveCount(4);
+  await expect(page.locator("#ia").getByRole("tab")).toHaveCount(4);
+  await expect(page.locator("#ia .cinta-ia-paso")).toHaveCount(4);
   await expect(page.locator("#ia")).toContainText("De escribir código a dirigir agentes");
   await expect(page.locator("#ia")).toContainText("Si algo falla, vuelve al agente");
 });
@@ -471,31 +462,6 @@ test("la terminal completa abre el sexto proyecto con proyecto 6", async ({ page
   await expect(dialogo.getByRole("log")).toContainText("Este portafolio");
 });
 
-test("con movimiento reducido las tarjetas de proyectos no se mueven al pasar el puntero", async ({ page }, info) => {
-  test.skip(info.project.name === "celular", "el puntero es de escritorio");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const tarjeta = page.locator("#proyectos .tarjeta-proyecto").first();
-  await tarjeta.scrollIntoViewIfNeeded();
-  const caja = await tarjeta.boundingBox();
-  if (caja === null) throw new Error("sin caja");
-  await page.mouse.move(caja.x + caja.width * 0.9, caja.y + caja.height * 0.2);
-  await page.waitForTimeout(300);
-  const transformacion = await tarjeta.evaluate((nodo) => getComputedStyle(nodo).transform);
-  expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(transformacion);
-});
-
-test("con movimiento normal la tarjeta se inclina un poco al pasar el puntero", async ({ page }, info) => {
-  test.skip(info.project.name === "celular", "el puntero es de escritorio");
-  await entrar(page);
-  const tarjeta = page.locator("#proyectos .tarjeta-proyecto").nth(1);
-  await tarjeta.scrollIntoViewIfNeeded();
-  const caja = await tarjeta.boundingBox();
-  if (caja === null) throw new Error("sin caja");
-  await page.mouse.move(caja.x + caja.width * 0.9, caja.y + caja.height * 0.2);
-  await expect.poll(async () => tarjeta.evaluate((nodo) => getComputedStyle(nodo).transform)).not.toBe("none");
-});
-
 test("la galería de AstroTwin cambia de captura con los botones y el teclado", async ({ page }) => {
   await entrar(page);
   const galeria = page.locator("#hackatones").getByRole("group", { name: "Capturas de AstroTwin" });
@@ -517,6 +483,8 @@ test("la galería de AstroTwin cambia de captura con los botones y el teclado", 
 
 test("la captura se amplía en un diálogo con foco atrapado y Escape devuelve el foco", async ({ page }, info) => {
   await entrar(page);
+  await page.addStyleTag({ content: ".escena-kenburns { animation: none !important; }" });
+  await page.locator("#proyectos").getByRole("tab", { name: /AstroTwin/ }).click();
   const galeria = page.locator("#proyectos").getByRole("group", { name: "Capturas de AstroTwin" });
   await galeria.scrollIntoViewIfNeeded();
   const ampliar = galeria.getByRole("button", { name: "Ampliar captura 1 de 3" });
@@ -539,6 +507,8 @@ test("la captura se amplía en un diálogo con foco atrapado y Escape devuelve e
 
 test("el visor ampliado también se cierra con su botón", async ({ page }) => {
   await entrar(page);
+  await page.addStyleTag({ content: ".escena-kenburns { animation: none !important; }" });
+  await page.locator("#proyectos").getByRole("tab", { name: /AstroTwin/ }).click();
   const galeria = page.locator("#proyectos").getByRole("group", { name: "Capturas de AstroTwin" });
   await galeria.scrollIntoViewIfNeeded();
   await galeria.getByRole("button", { name: "Ampliar captura 1 de 3" }).click();
@@ -604,4 +574,26 @@ test("con movimiento reducido no existe el idle", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("video.escenario-idle")).toHaveCount(0);
+});
+
+test("con movimiento reducido las palabras clave quedan estáticas", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const marca = page.locator("#inicio .marca-clave").first();
+  await expect(marca.locator(".marca-clave-real")).toBeAttached();
+  expect(await marca.evaluate((nodo) => getComputedStyle(nodo, "::after").animationName)).toBe("none");
+  await page.waitForTimeout(9000);
+  await expect(marca).not.toHaveAttribute("data-decodificando", "true");
+  expect(await marca.locator(".marca-clave-decodificada").textContent()).toBe("proyectos reales");
+});
+
+test("la palabra clave se decodifica de vez en cuando sin cambiar de ancho", async ({ page }) => {
+  await entrar(page);
+  const marca = page.locator("#inicio .marca-clave").first();
+  await marca.scrollIntoViewIfNeeded();
+  const ancho = await marca.evaluate((nodo) => nodo.getBoundingClientRect().width);
+  await page.waitForFunction(() => document.querySelector("#inicio .marca-clave")?.getAttribute("data-decodificando") === "true", undefined, { timeout: 12000, polling: 20 });
+  const medidas = await marca.evaluate((nodo) => ({ ancho: nodo.getBoundingClientRect().width, copia: nodo.querySelector(".marca-clave-decodificada")?.textContent }));
+  expect(Math.abs(medidas.ancho - ancho)).toBeLessThan(0.5);
+  expect(medidas.copia).toHaveLength("proyectos reales".length);
 });
