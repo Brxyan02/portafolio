@@ -1,9 +1,8 @@
-export const PAUSA_MINIMA_MS = 5000;
-export const PAUSA_MAXIMA_MS = 8000;
+export const PAUSA_MINIMA_MS = 4000;
+export const PAUSA_MAXIMA_MS = 7000;
+export const DURACION_RAFAGA_MS = 260;
 export const LARGO_MAXIMO_EFECTO = 24;
 export const MAXIMO_ANIMADAS = 12;
-
-const SIMBOLOS = "01<>/{}[]#$%&*+=";
 
 export function pausaEntreRafagas(azar: number): number {
   const acotado = Math.min(Math.max(azar, 0), 1);
@@ -18,13 +17,23 @@ export function hayCupo(activas: number): boolean {
   return activas < MAXIMO_ANIMADAS;
 }
 
-export function mezclarTexto(texto: string, resueltos: number, azar: () => number): string {
-  let indice = 0;
-  let resultado = "";
+export function retrasoDe(texto: string): number {
+  let hash = 2166136261;
   for (const caracter of texto) {
-    const esLetra = /[\p{L}\p{N}]/u.test(caracter);
-    resultado += !esLetra || indice < resueltos ? caracter : (SIMBOLOS[Math.floor(azar() * SIMBOLOS.length)] ?? caracter);
-    indice += 1;
+    hash ^= caracter.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
   }
-  return resultado;
+  return ((hash >>> 0) % 4000) / 1000;
+}
+
+export function contrasteEntre(primero: readonly [number, number, number], segundo: readonly [number, number, number]): number {
+  const luminancia = (color: readonly [number, number, number]) => {
+    const [r, g, b] = color.map((canal) => {
+      const valor = canal / 255;
+      return valor <= 0.03928 ? valor / 12.92 : ((valor + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+  };
+  const [claro, oscuro] = [luminancia(primero), luminancia(segundo)].sort((a, b) => b - a);
+  return ((claro ?? 0) + 0.05) / ((oscuro ?? 0) + 0.05);
 }

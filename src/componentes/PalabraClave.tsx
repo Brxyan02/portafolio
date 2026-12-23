@@ -1,52 +1,39 @@
 import { useEffect, useRef } from "react";
-import { admiteEfecto, hayCupo, mezclarTexto, pausaEntreRafagas } from "../utilidades/rafagasIntermitentes.ts";
+import type { CSSProperties } from "react";
+import { DURACION_RAFAGA_MS, admiteEfecto, hayCupo, pausaEntreRafagas, retrasoDe } from "../utilidades/rafagasIntermitentes.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 
-const DURACION_DECODIFICADO = 700;
 const animadas = new Set<HTMLElement>();
 
 export function PalabraClave({ children }: { children: string }) {
   const contenedor = useRef<HTMLSpanElement>(null);
-  const decodificada = useRef<HTMLSpanElement>(null);
   const reducido = useMovimientoReducido();
   const corta = admiteEfecto(children);
 
   useEffect(() => {
     const elemento = contenedor.current;
-    const copia = decodificada.current;
-    if (!corta || reducido || elemento === null || copia === null) return;
+    if (!corta || reducido || elemento === null) return;
     let temporizador = 0;
-    let cuadro = 0;
+    let fin = 0;
     let visible = false;
 
     function programar() {
       window.clearTimeout(temporizador);
       if (!visible || document.hidden) return;
-      temporizador = window.setTimeout(decodificar, pausaEntreRafagas(Math.random()));
-    }
-
-    function decodificar() {
-      if (elemento === null || copia === null || !visible || document.hidden) return;
-      elemento.dataset.decodificando = "true";
-      const inicio = performance.now();
-      const pintar = (ahora: number) => {
-        const avance = Math.min((ahora - inicio) / DURACION_DECODIFICADO, 1);
-        copia.textContent = mezclarTexto(children, Math.floor(avance * children.length), Math.random);
-        if (avance < 1) {
-          cuadro = requestAnimationFrame(pintar);
-          return;
-        }
-        delete elemento.dataset.decodificando;
-        programar();
-      };
-      cuadro = requestAnimationFrame(pintar);
+      temporizador = window.setTimeout(() => {
+        if (elemento === null || !visible || document.hidden) return;
+        elemento.dataset.error = "true";
+        fin = window.setTimeout(() => {
+          delete elemento.dataset.error;
+          programar();
+        }, DURACION_RAFAGA_MS);
+      }, pausaEntreRafagas(Math.random()));
     }
 
     function detener() {
       window.clearTimeout(temporizador);
-      cancelAnimationFrame(cuadro);
-      if (copia !== null) copia.textContent = children;
-      delete elemento?.dataset.decodificando;
+      window.clearTimeout(fin);
+      delete elemento?.dataset.error;
       delete elemento?.dataset.activa;
       if (elemento !== null) animadas.delete(elemento);
     }
@@ -76,7 +63,7 @@ export function PalabraClave({ children }: { children: string }) {
       observador.disconnect();
       document.removeEventListener("visibilitychange", alCambiarVisibilidad);
     };
-  }, [corta, reducido, children]);
+  }, [corta, reducido]);
 
   if (!corta) {
     return (
@@ -87,12 +74,11 @@ export function PalabraClave({ children }: { children: string }) {
   }
 
   return (
-    <span ref={contenedor} className="marca-clave">
-      <span className="marca-clave-cuerpo">
-        <span className="marca-clave-real">{children}</span>
-        <span ref={decodificada} className="marca-clave-decodificada" aria-hidden="true">
-          {children}
-        </span>
+    <span ref={contenedor} className="marca-clave" style={{ "--retraso": `${String(-retrasoDe(children))}s` } as CSSProperties}>
+      <span className="marca-clave-real">{children}</span>
+      <span className="marca-clave-lineas" aria-hidden="true">
+        <span className="marca-clave-pista" />
+        <span className="marca-clave-barrido" />
       </span>
     </span>
   );

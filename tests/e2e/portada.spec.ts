@@ -346,11 +346,13 @@ test("las palabras clave se resaltan con una marca", async ({ page }) => {
   const marca = page.locator("#inicio .marca-clave").first();
   await marca.scrollIntoViewIfNeeded();
   expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).fontFamily)).toContain("JetBrains Mono");
-  expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).fontWeight)).toBe("600");
-  await expect(marca.locator(".marca-clave-decodificada")).toHaveAttribute("aria-hidden", "true");
+  expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).fontWeight)).toBe("700");
+  await expect(marca.locator(".marca-clave-lineas")).toHaveAttribute("aria-hidden", "true");
   await expect(marca).toHaveAttribute("data-activa", "true");
-  expect(await marca.evaluate((nodo) => getComputedStyle(nodo, "::after").position)).toBe("absolute");
-  expect(await marca.evaluate((nodo) => getComputedStyle(nodo, "::after").animationName)).toBe("cursor-parpadea");
+  expect(await marca.evaluate((nodo) => getComputedStyle(nodo).color)).toBe("rgb(74, 222, 128)");
+  expect(await marca.evaluate((nodo) => getComputedStyle(nodo).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  expect(await marca.locator(".marca-clave-pista").evaluate((nodo) => getComputedStyle(nodo).backgroundImage)).toContain("repeating-linear-gradient");
+  expect(await marca.locator(".marca-clave-pista").evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("clave-lineas");
   const accesibles = await page.locator("#inicio .resumen").first().evaluate((nodo) =>
     [...nodo.querySelectorAll(".marca-clave")].map((marcaClave) => {
       const copia = marcaClave.cloneNode(true) as HTMLElement;
@@ -576,24 +578,24 @@ test("con movimiento reducido no existe el idle", async ({ page }) => {
   await expect(page.locator("video.escenario-idle")).toHaveCount(0);
 });
 
-test("con movimiento reducido las palabras clave quedan estáticas", async ({ page }) => {
+test("con movimiento reducido las palabras clave quedan con líneas fijas", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const marca = page.locator("#inicio .marca-clave").first();
-  await expect(marca.locator(".marca-clave-real")).toBeAttached();
-  expect(await marca.evaluate((nodo) => getComputedStyle(nodo, "::after").animationName)).toBe("none");
-  await page.waitForTimeout(9000);
-  await expect(marca).not.toHaveAttribute("data-decodificando", "true");
-  expect(await marca.locator(".marca-clave-decodificada").textContent()).toBe("proyectos reales");
+  await expect(marca.locator(".marca-clave-pista")).toBeAttached();
+  expect(await marca.locator(".marca-clave-pista").evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
+  expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
+  await page.waitForTimeout(7500);
+  await expect(marca).not.toHaveAttribute("data-error", "true");
+  await expect(marca).not.toHaveAttribute("data-activa", "true");
 });
 
-test("la palabra clave se decodifica de vez en cuando sin cambiar de ancho", async ({ page }) => {
+test("la palabra clave lanza una ráfaga de error sin cambiar de ancho", async ({ page }) => {
   await entrar(page);
   const marca = page.locator("#inicio .marca-clave").first();
   await marca.scrollIntoViewIfNeeded();
   const ancho = await marca.evaluate((nodo) => nodo.getBoundingClientRect().width);
-  await page.waitForFunction(() => document.querySelector("#inicio .marca-clave")?.getAttribute("data-decodificando") === "true", undefined, { timeout: 12000, polling: 20 });
-  const medidas = await marca.evaluate((nodo) => ({ ancho: nodo.getBoundingClientRect().width, copia: nodo.querySelector(".marca-clave-decodificada")?.textContent }));
-  expect(Math.abs(medidas.ancho - ancho)).toBeLessThan(0.5);
-  expect(medidas.copia).toHaveLength("proyectos reales".length);
+  await page.waitForFunction(() => document.querySelector("#inicio .marca-clave")?.getAttribute("data-error") === "true", undefined, { timeout: 10000, polling: 20 });
+  expect(Math.abs((await marca.evaluate((nodo) => nodo.getBoundingClientRect().width)) - ancho)).toBeLessThan(0.5);
+  await expect(marca).not.toHaveAttribute("data-error", "true");
 });
