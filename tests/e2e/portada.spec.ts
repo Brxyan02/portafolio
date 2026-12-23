@@ -345,14 +345,13 @@ test("las palabras clave se resaltan con una marca", async ({ page }) => {
   await expect(page.locator("#ia .marca-clave").first()).toBeAttached();
   const marca = page.locator("#inicio .marca-clave").first();
   await marca.scrollIntoViewIfNeeded();
-  expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).fontFamily)).toContain("JetBrains Mono");
-  expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).fontWeight)).toBe("700");
-  await expect(marca.locator(".marca-clave-lineas")).toHaveAttribute("aria-hidden", "true");
+  expect(await marca.locator(".clave-letras").evaluate((nodo) => getComputedStyle(nodo).fontFamily)).toContain("JetBrains Mono");
+  expect(await marca.locator(".clave-letras").evaluate((nodo) => getComputedStyle(nodo).fontWeight)).toBe("700");
+  await expect(marca.locator(".clave-letras")).toHaveAttribute("aria-hidden", "true");
   await expect(marca).toHaveAttribute("data-activa", "true");
-  expect(await marca.evaluate((nodo) => getComputedStyle(nodo).color)).toBe("rgb(74, 222, 128)");
+  expect(await marca.evaluate((nodo) => getComputedStyle(nodo).color)).toBe("rgb(134, 239, 172)");
   expect(await marca.evaluate((nodo) => getComputedStyle(nodo).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
-  expect(await marca.locator(".marca-clave-pista").evaluate((nodo) => getComputedStyle(nodo).backgroundImage)).toContain("repeating-linear-gradient");
-  expect(await marca.locator(".marca-clave-pista").evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("clave-lineas");
+  expect(await marca.evaluate((nodo) => getComputedStyle(nodo).textShadow)).not.toBe("none");
   const accesibles = await page.locator("#inicio .resumen").first().evaluate((nodo) =>
     [...nodo.querySelectorAll(".marca-clave")].map((marcaClave) => {
       const copia = marcaClave.cloneNode(true) as HTMLElement;
@@ -578,24 +577,32 @@ test("con movimiento reducido no existe el idle", async ({ page }) => {
   await expect(page.locator("video.escenario-idle")).toHaveCount(0);
 });
 
-test("con movimiento reducido las palabras clave quedan con líneas fijas", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const marca = page.locator("#inicio .marca-clave").first();
-  await expect(marca.locator(".marca-clave-pista")).toBeAttached();
-  expect(await marca.locator(".marca-clave-pista").evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
-  expect(await marca.locator(".marca-clave-real").evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
-  await page.waitForTimeout(7500);
-  await expect(marca).not.toHaveAttribute("data-error", "true");
-  await expect(marca).not.toHaveAttribute("data-activa", "true");
-});
-
-test("la palabra clave lanza una ráfaga de error sin cambiar de ancho", async ({ page }) => {
+test("la palabra clave tiene una sola copia accesible y fallan como máximo dos letras", async ({ page }) => {
   await entrar(page);
   const marca = page.locator("#inicio .marca-clave").first();
   await marca.scrollIntoViewIfNeeded();
-  const ancho = await marca.evaluate((nodo) => nodo.getBoundingClientRect().width);
-  await page.waitForFunction(() => document.querySelector("#inicio .marca-clave")?.getAttribute("data-error") === "true", undefined, { timeout: 10000, polling: 20 });
-  expect(Math.abs((await marca.evaluate((nodo) => nodo.getBoundingClientRect().width)) - ancho)).toBeLessThan(0.5);
-  await expect(marca).not.toHaveAttribute("data-error", "true");
+  const accesible = await marca.evaluate((nodo) => {
+    const copia = nodo.cloneNode(true) as HTMLElement;
+    copia.querySelectorAll("[aria-hidden='true']").forEach((oculto) => {
+      oculto.remove();
+    });
+    return copia.textContent;
+  });
+  expect(accesible).toBe("proyectos reales");
+  const fallan = await marca.locator(".clave-letra[data-falla='true']").count();
+  expect(fallan).toBeGreaterThanOrEqual(1);
+  expect(fallan).toBeLessThanOrEqual(2);
+  const duracion = await marca.locator(".clave-letra[data-falla='true']").first().evaluate((nodo) => getComputedStyle(nodo).animationDuration);
+  expect(Number.parseFloat(duracion)).toBeGreaterThanOrEqual(9);
+});
+
+test("con movimiento reducido las palabras clave quedan encendidas y estáticas", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const marca = page.locator("#inicio .marca-clave").first();
+  await expect(marca).toBeAttached();
+  await page.waitForTimeout(500);
+  await expect(marca).not.toHaveAttribute("data-activa", "true");
+  expect(await marca.evaluate((nodo) => nodo.getAnimations({ subtree: true }).length)).toBe(0);
+  expect(await marca.locator(".clave-letra").first().evaluate((nodo) => getComputedStyle(nodo).opacity)).toBe("1");
 });

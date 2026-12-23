@@ -1,9 +1,31 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
-import { DURACION_RAFAGA_MS, admiteEfecto, hayCupo, pausaEntreRafagas, retrasoDe } from "../utilidades/rafagasIntermitentes.ts";
+import { admiteEfecto, desfaseDeLetra, duracionDeCiclo, faseDeCiclo, hayCupo, letrasQueFallan } from "../utilidades/rafagasIntermitentes.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 
 const animadas = new Set<HTMLElement>();
+
+function Letras({ texto }: { texto: string }) {
+  const fallan = letrasQueFallan(texto);
+  const ciclo = duracionDeCiclo(texto);
+  const fase = faseDeCiclo(texto);
+  return (
+    <span className="clave-letras" aria-hidden="true">
+      {Array.from(texto).map((letra, indice) => {
+        const posicion = fallan.indexOf(indice);
+        const estilo =
+          posicion < 0
+            ? undefined
+            : ({ "--duracion": `${String(ciclo)}s`, "--retraso": `${String(-(fase + desfaseDeLetra(posicion, fallan.length, ciclo)))}s` } as CSSProperties);
+        return (
+          <span key={indice} className="clave-letra" data-falla={posicion < 0 ? undefined : "true"} style={estilo}>
+            {letra}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 export function PalabraClave({ children }: { children: string }) {
   const contenedor = useRef<HTMLSpanElement>(null);
@@ -13,27 +35,9 @@ export function PalabraClave({ children }: { children: string }) {
   useEffect(() => {
     const elemento = contenedor.current;
     if (!corta || reducido || elemento === null) return;
-    let temporizador = 0;
-    let fin = 0;
     let visible = false;
 
-    function programar() {
-      window.clearTimeout(temporizador);
-      if (!visible || document.hidden) return;
-      temporizador = window.setTimeout(() => {
-        if (elemento === null || !visible || document.hidden) return;
-        elemento.dataset.error = "true";
-        fin = window.setTimeout(() => {
-          delete elemento.dataset.error;
-          programar();
-        }, DURACION_RAFAGA_MS);
-      }, pausaEntreRafagas(Math.random()));
-    }
-
     function detener() {
-      window.clearTimeout(temporizador);
-      window.clearTimeout(fin);
-      delete elemento?.dataset.error;
       delete elemento?.dataset.activa;
       if (elemento !== null) animadas.delete(elemento);
     }
@@ -42,7 +46,6 @@ export function PalabraClave({ children }: { children: string }) {
       if (elemento === null || !hayCupo(animadas.size)) return;
       animadas.add(elemento);
       elemento.dataset.activa = "true";
-      programar();
     }
 
     const observador = new IntersectionObserver((registros) => {
@@ -74,12 +77,9 @@ export function PalabraClave({ children }: { children: string }) {
   }
 
   return (
-    <span ref={contenedor} className="marca-clave" style={{ "--retraso": `${String(-retrasoDe(children))}s` } as CSSProperties}>
-      <span className="marca-clave-real">{children}</span>
-      <span className="marca-clave-lineas" aria-hidden="true">
-        <span className="marca-clave-pista" />
-        <span className="marca-clave-barrido" />
-      </span>
+    <span ref={contenedor} className="marca-clave">
+      <span className="solo-lectores">{children}</span>
+      <Letras texto={children} />
     </span>
   );
 }

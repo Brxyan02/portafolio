@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { MAXIMO_ANIMADAS, admiteEfecto, contrasteEntre, hayCupo, pausaEntreRafagas, retrasoDe } from "../../src/utilidades/rafagasIntermitentes.ts";
+import {
+  MAXIMO_ANIMADAS,
+  MAXIMO_LETRAS_QUE_FALLAN,
+  admiteEfecto,
+  contrasteEntre,
+  desfaseDeLetra,
+  duracionDeCiclo,
+  faseDeCiclo,
+  hayCupo,
+  letrasQueFallan,
+} from "../../src/utilidades/rafagasIntermitentes.ts";
 
-describe("ráfaga de error", () => {
-  it("espera entre 4 y 7 segundos", () => {
-    expect(pausaEntreRafagas(0)).toBe(4000);
-    expect(pausaEntreRafagas(1)).toBe(7000);
-    expect(pausaEntreRafagas(0.5)).toBe(5500);
-    expect(pausaEntreRafagas(9)).toBe(7000);
-  });
-
-  it("solo aplica ráfaga a palabras cortas", () => {
+describe("neón averiado", () => {
+  it("solo anima palabras cortas", () => {
     expect(admiteEfecto("agentes de IA")).toBe(true);
     expect(admiteEfecto("pruebo antes de producción en cada salida")).toBe(false);
   });
@@ -19,16 +22,36 @@ describe("ráfaga de error", () => {
     expect(hayCupo(MAXIMO_ANIMADAS)).toBe(false);
   });
 
-  it("da un retraso determinista por palabra", () => {
-    expect(retrasoDe("pago mixto")).toBe(retrasoDe("pago mixto"));
-    expect(retrasoDe("pago mixto")).not.toBe(retrasoDe("IA agéntica"));
-    expect(retrasoDe("pago mixto")).toBeLessThan(4);
+  it("hace fallar una o dos letras distintas y nunca un espacio", () => {
+    for (const palabra of ["cerrar la caja", "pago mixto", "IA agéntica", "x", "CMS propio"]) {
+      const fallan = letrasQueFallan(palabra);
+      expect(fallan.length).toBeGreaterThanOrEqual(1);
+      expect(fallan.length).toBeLessThanOrEqual(MAXIMO_LETRAS_QUE_FALLAN);
+      expect(new Set(fallan).size).toBe(fallan.length);
+      for (const indice of fallan) expect(Array.from(palabra)[indice]).not.toBe(" ");
+    }
+    expect(letrasQueFallan("pago mixto")).toEqual(letrasQueFallan("pago mixto"));
+  });
+
+  it("reparte los fallos en el ciclo para que no coincidan", () => {
+    expect(desfaseDeLetra(0, 2, 10)).toBe(0);
+    expect(desfaseDeLetra(1, 2, 10)).toBe(5);
+    expect(desfaseDeLetra(0, 1, 10)).toBe(0);
+  });
+
+  it("da ciclos de 9 a 12 segundos con fase propia", () => {
+    for (const palabra of ["cerrar la caja", "pago mixto", "IA agéntica"]) {
+      expect(duracionDeCiclo(palabra)).toBeGreaterThanOrEqual(9);
+      expect(duracionDeCiclo(palabra)).toBeLessThan(12);
+      expect(faseDeCiclo(palabra)).toBeLessThan(9);
+    }
+    expect(faseDeCiclo("pago mixto")).not.toBe(faseDeCiclo("IA agéntica"));
   });
 });
 
 describe("contraste", () => {
-  it("el verde brillante sobre el fondo oscuro supera 7:1", () => {
-    expect(contrasteEntre([74, 222, 128], [7, 19, 13])).toBeGreaterThanOrEqual(7);
+  it("el verde del neón sobre el fondo oscuro supera 7:1", () => {
+    expect(contrasteEntre([134, 239, 172], [7, 19, 13])).toBeGreaterThanOrEqual(7);
     expect(contrasteEntre([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 0);
   });
 });
