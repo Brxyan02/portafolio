@@ -23,7 +23,6 @@ export function Portada({ entrada }: Propiedades) {
     video.current?.play().catch(() => {
       setVideoFallo(true);
     });
-    if (entrada !== "con-sonido") return;
     audio.current
       ?.play()
       .then(() => {
