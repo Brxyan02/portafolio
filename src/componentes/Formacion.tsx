@@ -1,13 +1,17 @@
 import { certificaciones, estudios } from "../datos/contenido.ts";
+import { Icono } from "./Icono.tsx";
 import { Seccion } from "./Seccion.tsx";
 
 export function Formacion() {
   return (
-    <Seccion id="formacion" titulo="Formación">
+    <Seccion id="formacion" icono="birrete" titulo="Formación">
       <div className="rejilla">
         {estudios.map((estudio) => (
           <article key={estudio.titulo} className="panel revelar">
-            <h3 className="subtitulo">{estudio.titulo}</h3>
+            <h3 className="subtitulo">
+              <Icono nombre="birrete" clase="icono-tarjeta" />
+              {estudio.titulo}
+            </h3>
             <p className="meta">
               {estudio.institucion} · {estudio.periodo}
             </p>
@@ -19,7 +23,10 @@ export function Formacion() {
       <div className="rejilla">
         {certificaciones.map((grupo) => (
           <article key={grupo.nombre} className="panel revelar">
-            <h4 className="subtitulo-menor">{grupo.nombre}</h4>
+            <h4 className="subtitulo">
+              <Icono nombre="certificado" clase="icono-tarjeta" />
+              {grupo.nombre}
+            </h4>
             <ul className="lista-logros">
               {grupo.elementos.map((elemento) => (
                 <li key={elemento}>{elemento}</li>

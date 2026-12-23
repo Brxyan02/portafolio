@@ -40,11 +40,11 @@ export interface GrupoCertificaciones {
 }
 
 export const persona = {
-  nombre: "Brayan Carlos",
+  nombre: "Brayan Carlos Auccacusi Conde",
   rol: "Desarrollador de software · IA agéntica y DevOps",
   resumen:
     "Estudio Ingeniería de Sistemas en la UNSA, en Arequipa. Construyo aplicaciones web, móviles y sistemas ERP con Scrum, Git y CI/CD, y trabajo cada día con agentes de IA.",
-  descripcionAvatar: "Brayan Carlos con terno negro y los brazos cruzados, bajo un foco de luz",
+  descripcionAvatar: "Brayan Carlos Auccacusi Conde con terno negro y los brazos cruzados, bajo un foco de luz",
 } as const;
 
 export const enlacesPersonales: readonly EnlaceExterno[] = [

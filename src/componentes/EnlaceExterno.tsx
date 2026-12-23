@@ -1,15 +1,20 @@
 import type { ReactNode } from "react";
+import { Icono, iconoDeMarca } from "./Icono.tsx";
 
 interface Propiedades {
   url: string;
   clase?: string;
+  marca?: string;
   children: ReactNode;
 }
 
-export function EnlaceExterno({ url, clase, children }: Propiedades) {
+export function EnlaceExterno({ url, clase, marca, children }: Propiedades) {
+  const icono = marca === undefined ? undefined : iconoDeMarca(marca);
   return (
     <a className={clase} href={url} target="_blank" rel="noopener noreferrer">
+      {icono === undefined ? null : <Icono nombre={icono} tamano={20} />}
       {children}
+      <Icono nombre="flecha" tamano={16} clase="icono-flecha" />
       <span className="solo-lectores"> (se abre en una pestaña nueva)</span>
     </a>
   );

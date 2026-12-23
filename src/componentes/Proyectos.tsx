@@ -35,7 +35,7 @@ export function Proyectos() {
   if (proyecto === undefined) return null;
 
   return (
-    <Seccion id="proyectos" titulo="Proyectos">
+    <Seccion id="proyectos" icono="carpeta" titulo="Proyectos">
       <LazyMotion features={domAnimation}>
         <div className="visor revelar">
           <ul className="lista-proyectos">

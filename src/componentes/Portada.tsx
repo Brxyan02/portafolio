@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { enlacesPersonales, persona } from "../datos/contenido.ts";
+import { apellidos, nombres } from "../utilidades/nombrePartes.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
+import { Icono } from "./Icono.tsx";
+import { Consola } from "./Consola.tsx";
 import type { Entrada } from "./PantallaEntrada.tsx";
 
 interface Propiedades {
   entrada: Entrada;
+  alIr: (id: string) => void;
+  alAbrirTerminal: () => void;
 }
 
-export function Portada({ entrada }: Propiedades) {
+export function Portada({ entrada, alIr, alAbrirTerminal }: Propiedades) {
   const movimientoReducido = useMovimientoReducido();
   const [videoFallo, setVideoFallo] = useState(false);
   const [sonido, setSonido] = useState(false);
@@ -51,7 +56,7 @@ export function Portada({ entrada }: Propiedades) {
   }
 
   return (
-    <section id="inicio" className="portada" aria-labelledby="titulo-portada">
+    <section id="inicio" tabIndex={-1} className="portada" aria-labelledby="titulo-portada">
       <div className="escenario">
         {conVideo ? (
           <video
@@ -93,10 +98,7 @@ export function Portada({ entrada }: Propiedades) {
               }}
             />
             <button type="button" className="boton-sonido" aria-pressed={sonidoActivo} onClick={alternarSonido}>
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-                <path fill="currentColor" d="M2 6h3l4-3v10l-4-3H2z" />
-                {sonidoActivo ? <path fill="currentColor" d="M11 5h1v6h-1zM13 3h1v10h-1z" /> : <path fill="currentColor" d="M11 6h1v1h1V6h1v1h-1v1h1v1h-1V8h-1v1h-1V8h1V7h-1z" />}
-              </svg>
+              <Icono nombre={sonidoActivo ? "volumen" : "silencio"} tamano={20} />
               {sonidoActivo ? "Silenciar" : "Activar sonido"}
             </button>
           </>
@@ -104,7 +106,7 @@ export function Portada({ entrada }: Propiedades) {
       </div>
       <div className="portada-texto">
         <h1 id="titulo-portada" className="nombre">
-          Brayan <span className="salto">Carlos</span>
+          <span className="nombre-pila">{nombres}</span> <span className="salto">{apellidos}</span>
         </h1>
         <p className="rol">{persona.rol}</p>
         <p className="resumen">{persona.resumen}</p>
@@ -116,12 +118,15 @@ export function Portada({ entrada }: Propiedades) {
           </li>
           {enlacesPersonales.map((enlace) => (
             <li key={enlace.etiqueta}>
-              <EnlaceExterno url={enlace.url} clase="boton">
+              <EnlaceExterno url={enlace.url} marca={enlace.etiqueta} clase="boton boton-icono">
                 {enlace.etiqueta}
               </EnlaceExterno>
             </li>
           ))}
         </ul>
+      </div>
+      <div className="portada-consola">
+        <Consola modo="compacta" entrada={entrada} alIr={alIr} alAbrirCompleta={alAbrirTerminal} />
       </div>
     </section>
   );

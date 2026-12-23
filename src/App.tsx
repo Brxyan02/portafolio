@@ -1,7 +1,9 @@
 import { AnimatePresence, LazyMotion, domAnimation } from "motion/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Contacto } from "./componentes/Contacto.tsx";
 import { Encabezado } from "./componentes/Encabezado.tsx";
+import { Icono } from "./componentes/Icono.tsx";
+import { Fondo } from "./componentes/Fondo.tsx";
 import { Experiencia } from "./componentes/Experiencia.tsx";
 import { Formacion } from "./componentes/Formacion.tsx";
 import { IaAgentica } from "./componentes/IaAgentica.tsx";
@@ -11,26 +13,126 @@ import { Portada } from "./componentes/Portada.tsx";
 import { Proyectos } from "./componentes/Proyectos.tsx";
 import { SobreMi } from "./componentes/SobreMi.tsx";
 import { Tecnologias } from "./componentes/Tecnologias.tsx";
+import { Terminal } from "./componentes/Terminal.tsx";
+import { irASeccion } from "./utilidades/navegacion.ts";
+import { useLuzDePuntero } from "./utilidades/useLuzDePuntero.ts";
+import { persona } from "./datos/contenido.ts";
 import { useMovimientoReducido } from "./utilidades/useMovimientoReducido.ts";
 
+function esCampoDeTexto(objetivo: EventTarget | null): boolean {
+  return objetivo instanceof HTMLElement && (objetivo.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(objetivo.tagName));
+}
+
 export function App() {
+  useLuzDePuntero();
   const movimientoReducido = useMovimientoReducido();
   const [entrada, setEntrada] = useState<Entrada>("pendiente");
+  const [panelAbierto, setPanelAbierto] = useState(false);
+  const [cubierta, setCubierta] = useState(true);
+  const saltoPendiente = useRef<string | null>(null);
+  const elementoPrevio = useRef<HTMLElement | null>(null);
+  const huboPanel = useRef(false);
+  const [desplazando, setDesplazando] = useState(false);
   const bloqueado = !movimientoReducido && entrada === "pendiente";
+  const sinDesplazamiento = bloqueado || panelAbierto;
+
+  const alEntrar = useCallback(() => {
+    setEntrada("dentro");
+  }, []);
+
+  const alTerminar = useCallback(() => {
+    setCubierta(false);
+    document.getElementById("inicio")?.focus({ preventScroll: true });
+  }, []);
+
+  const abrirPanel = useCallback(() => {
+    elementoPrevio.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    huboPanel.current = true;
+    setPanelAbierto(true);
+  }, []);
+
+  const cerrarPanel = useCallback(() => {
+    setPanelAbierto(false);
+  }, []);
+
+  const alIr = useCallback(
+    (id: string) => {
+      if (panelAbierto) {
+        saltoPendiente.current = id;
+        setPanelAbierto(false);
+        return;
+      }
+      irASeccion(id, movimientoReducido);
+    },
+    [panelAbierto, movimientoReducido],
+  );
 
   useEffect(() => {
-    document.documentElement.style.overflow = bloqueado ? "hidden" : "";
+    document.documentElement.style.overflow = sinDesplazamiento ? "hidden" : "";
     return () => {
       document.documentElement.style.overflow = "";
     };
-  }, [bloqueado]);
+  }, [sinDesplazamiento]);
+
+  useEffect(() => {
+    if (panelAbierto) return;
+    const destino = saltoPendiente.current;
+    if (destino !== null) {
+      saltoPendiente.current = null;
+      irASeccion(destino, movimientoReducido);
+      huboPanel.current = false;
+      return;
+    }
+    if (huboPanel.current) {
+      huboPanel.current = false;
+      elementoPrevio.current?.focus({ preventScroll: true });
+    }
+  }, [panelAbierto, movimientoReducido]);
+
+  useEffect(() => {
+    let temporizador = 0;
+    let activo = false;
+    function alDesplazar() {
+      if (!activo) {
+        activo = true;
+        setDesplazando(true);
+      }
+      window.clearTimeout(temporizador);
+      temporizador = window.setTimeout(() => {
+        activo = false;
+        setDesplazando(false);
+      }, 700);
+    }
+    window.addEventListener("scroll", alDesplazar, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", alDesplazar);
+      window.clearTimeout(temporizador);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (bloqueado) return;
+    function alPulsar(evento: KeyboardEvent) {
+      const atajoCtrl = evento.key.toLowerCase() === "k" && (evento.ctrlKey || evento.metaKey);
+      const atajoTilde = evento.key === "`" && !evento.ctrlKey && !evento.metaKey && !evento.altKey && !esCampoDeTexto(evento.target);
+      if (!atajoCtrl && !atajoTilde) return;
+      evento.preventDefault();
+      if (panelAbierto) cerrarPanel();
+      else abrirPanel();
+    }
+    document.addEventListener("keydown", alPulsar);
+    return () => {
+      document.removeEventListener("keydown", alPulsar);
+    };
+  }, [bloqueado, panelAbierto, abrirPanel, cerrarPanel]);
 
   return (
     <LazyMotion features={domAnimation}>
-      <div inert={bloqueado}>
+      <Fondo />
+      <div inert={sinDesplazamiento}>
         <Encabezado />
         <main id="contenido">
-          <Portada entrada={entrada} />
+          <Portada entrada={entrada} alIr={alIr} alAbrirTerminal={abrirPanel} />
           <SobreMi />
           <Tecnologias />
           <IaAgentica />
@@ -41,13 +143,23 @@ export function App() {
         </main>
         <footer className="pie">
           <div className="contenedor">
-            <p>Brayan Carlos · Arequipa, Perú</p>
+            <p>{persona.nombre} · Arequipa, Perú</p>
           </div>
         </footer>
+        {bloqueado ? null : (
+          <button type="button" className="boton-flotante" data-atenuado={desplazando} aria-label="Terminal" aria-keyshortcuts="Control+K `" onClick={abrirPanel}>
+            <Icono nombre="terminal" tamano={22} />
+            <span className="etiqueta-flotante" aria-hidden="true">
+              Terminal
+            </span>
+            <kbd className="tecla" aria-hidden="true">
+              `
+            </kbd>
+          </button>
+        )}
       </div>
-      <AnimatePresence>{bloqueado ? <PantallaEntrada key="entrada" alEntrar={() => {
-          setEntrada("dentro");
-        }} /> : null}</AnimatePresence>
+      <AnimatePresence>{panelAbierto ? <Terminal key="terminal" alCerrar={cerrarPanel} alIr={alIr} /> : null}</AnimatePresence>
+      {cubierta && !movimientoReducido ? <PantallaEntrada alEntrar={alEntrar} alTerminar={alTerminar} /> : null}
     </LazyMotion>
   );
 }

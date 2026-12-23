@@ -3,7 +3,7 @@ import { Seccion } from "./Seccion.tsx";
 
 export function IaAgentica() {
   return (
-    <Seccion id="ia" titulo="IA agéntica">
+    <Seccion id="ia" icono="robot" titulo="IA agéntica">
       <div className="bloque-ia revelar">
         <p className="texto-largo">{textoIa}</p>
         <ul className="fichas">

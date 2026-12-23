@@ -4,13 +4,13 @@ import { Seccion } from "./Seccion.tsx";
 
 export function Contacto() {
   return (
-    <Seccion id="contacto" titulo="Contacto">
+    <Seccion id="contacto" icono="enlace" titulo="Contacto">
       <div className="bloque-contacto revelar">
         <p className="texto-largo">{contacto.texto}</p>
         <ul className="acciones">
           {enlacesPersonales.map((enlace, indice) => (
             <li key={enlace.etiqueta}>
-              <EnlaceExterno url={enlace.url} clase={indice === 0 ? "boton boton-principal" : "boton"}>
+              <EnlaceExterno url={enlace.url} marca={enlace.etiqueta} clase={indice === 0 ? "boton boton-principal" : "boton"}>
                 {enlace.etiqueta}
               </EnlaceExterno>
             </li>
