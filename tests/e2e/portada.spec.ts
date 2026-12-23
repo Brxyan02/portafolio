@@ -27,7 +27,7 @@ test("con movimiento reducido muestra la imagen y no el video", async ({ page })
   await page.goto("/");
   await expect(page.getByRole("img", { name: /terno negro/ })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /sonido/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Activar sonido" })).toBeVisible();
 });
 
 test("con movimiento normal pide entrar y luego muestra el video", async ({ page }) => {
@@ -126,4 +126,76 @@ test("el foco queda atrapado en el panel de la terminal", async ({ page }, info)
     await page.keyboard.press("Tab");
     expect(await dialogo.evaluate((nodo) => nodo.contains(document.activeElement))).toBe(true);
   }
+});
+
+test("el gato es decorativo y no quita el foco del botón Entrar", async ({ page }) => {
+  await page.goto("/");
+  const entrar = page.getByRole("button", { name: "Entrar", exact: true });
+  await expect(entrar).toBeFocused();
+  const gato = page.locator(".gato");
+  await expect(gato).toHaveAttribute("aria-hidden", "true");
+  await gato.click();
+  await expect(page.locator(".gato-corazon")).toHaveCount(1);
+  await expect(entrar).toBeFocused();
+  await expect(page.locator(".gato-corazon")).toHaveCount(0, { timeout: 3000 });
+});
+
+test("el botón de sonido alterna y recuerda la preferencia", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("portafolio:sonido", "0");
+  });
+  await entrar(page);
+  const boton = page.getByRole("button", { name: "Activar sonido" });
+  await expect(boton).toHaveAttribute("aria-pressed", "false");
+  await boton.click();
+  await expect(page.getByRole("button", { name: "Silenciar" })).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => window.localStorage.getItem("portafolio:sonido"))).toBe("1");
+  await page.getByRole("button", { name: "Silenciar" }).click();
+  await expect(page.getByRole("button", { name: "Activar sonido" })).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => window.localStorage.getItem("portafolio:sonido"))).toBe("0");
+});
+
+test("la apertura de la entrada no deja capas ni quita el contenido", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.locator(".entrada")).toHaveAttribute("data-fase", "apertura");
+  await expect(page.locator(".entrada")).toHaveCount(0, { timeout: 3500 });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("el menú de música elige pista, la recuerda y Escape lo cierra", async ({ page }) => {
+  await entrar(page);
+  const abrir = page.getByRole("button", { name: "Elegir música" });
+  await abrir.click();
+  const menu = page.getByRole("menu", { name: "Música" });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(6);
+  await expect(menu.getByRole("menuitemradio", { name: "Lo-fi" })).toHaveAttribute("aria-checked", "true");
+  await expect(menu.getByRole("menuitemradio", { name: "Lo-fi" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("menuitemradio", { name: "Minimal tech" })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await expect(menu.getByRole("menuitemradio", { name: "Synthwave" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(menu.getByRole("menuitemradio", { name: "Synthwave" })).toHaveAttribute("aria-checked", "true");
+  expect(await page.evaluate(() => window.localStorage.getItem("portafolio:pista"))).toBe("synthwave");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(abrir).toBeFocused();
+  await page.reload();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Elegir música" }).click();
+  await expect(page.getByRole("menuitemradio", { name: "Synthwave" })).toHaveAttribute("aria-checked", "true");
+});
+
+test("con movimiento reducido el menú de música funciona sin música automática", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Elegir música" }).click();
+  const menu = page.getByRole("menu", { name: "Música" });
+  await menu.getByRole("menuitemradio", { name: "Minimal tech" }).click();
+  await expect(menu.getByRole("menuitemradio", { name: "Minimal tech" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("video")).toHaveCount(0);
 });

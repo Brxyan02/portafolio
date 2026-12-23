@@ -17,7 +17,9 @@ import { Terminal } from "./componentes/Terminal.tsx";
 import { irASeccion } from "./utilidades/navegacion.ts";
 import { useLuzDePuntero } from "./utilidades/useLuzDePuntero.ts";
 import { persona } from "./datos/contenido.ts";
+import { efecto } from "./utilidades/sonido.ts";
 import { useMovimientoReducido } from "./utilidades/useMovimientoReducido.ts";
+import { useSonidosDeInterfaz } from "./utilidades/useSonidosDeInterfaz.ts";
 
 function esCampoDeTexto(objetivo: EventTarget | null): boolean {
   return objetivo instanceof HTMLElement && (objetivo.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(objetivo.tagName));
@@ -25,6 +27,7 @@ function esCampoDeTexto(objetivo: EventTarget | null): boolean {
 
 export function App() {
   useLuzDePuntero();
+  useSonidosDeInterfaz();
   const movimientoReducido = useMovimientoReducido();
   const [entrada, setEntrada] = useState<Entrada>("pendiente");
   const [panelAbierto, setPanelAbierto] = useState(false);
@@ -48,10 +51,12 @@ export function App() {
   const abrirPanel = useCallback(() => {
     elementoPrevio.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     huboPanel.current = true;
+    efecto("abrir");
     setPanelAbierto(true);
   }, []);
 
   const cerrarPanel = useCallback(() => {
+    efecto("cerrar");
     setPanelAbierto(false);
   }, []);
 
