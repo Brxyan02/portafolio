@@ -77,8 +77,8 @@ export function Portada({ entrada }: Propiedades) {
             className="escenario-medio"
             src={rutaPublica("imagenes/avatar-final.webp")}
             alt={persona.descripcionAvatar}
-            width={1280}
-            height={720}
+            width={1920}
+            height={1080}
             fetchPriority="high"
           />
         )}
