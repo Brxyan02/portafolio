@@ -31,7 +31,7 @@ TypeScript (strict), Vite, React, Motion. Node 24, pnpm. Tests: Vitest (unit) an
 ## Secrets and sensitive data
 
 - Never read, print, edit or commit `.env*` files (only `.env.example`).
-- No phone, email or private data of the owner or of clients (Phinix, AndesSur) in the site.
+- No phone, email or private data of the owner or of clients in the site. The names "Phinix SAC" and "ONG AndesSur" may appear, only with the high-level descriptions found in the CV: no internal details, contacts, data or screenshots of their systems.
 - Commit messages must not describe vulnerabilities or security details.
 
 ## Git workflow
