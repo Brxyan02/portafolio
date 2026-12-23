@@ -1,12 +1,14 @@
-import { persona } from "../datos/contenido.ts";
+import { Logo } from "./Logo.tsx";
 import { Icono } from "./Icono.tsx";
 import type { NombreIcono } from "./Icono.tsx";
 
 const secciones: readonly { id: string; etiqueta: string; icono: NombreIcono }[] = [
-  { id: "sobre-mi", etiqueta: "Sobre mí", icono: "usuario" },
-  { id: "tecnologias", etiqueta: "Tecnologías", icono: "codigo" },
   { id: "proyectos", etiqueta: "Proyectos", icono: "carpeta" },
   { id: "experiencia", etiqueta: "Experiencia", icono: "maletin" },
+  { id: "ia", etiqueta: "IA agéntica", icono: "robot" },
+  { id: "tecnologias", etiqueta: "Tecnologías", icono: "codigo" },
+  { id: "hackatones", etiqueta: "Logros", icono: "trofeo" },
+  { id: "sobre-mi", etiqueta: "Sobre mí", icono: "usuario" },
   { id: "contacto", etiqueta: "Contacto", icono: "enlace" },
 ];
 
@@ -18,8 +20,8 @@ export function Encabezado() {
       </a>
       <div className="contenedor encabezado-interior vidrio">
         <div className="progreso" aria-hidden="true" />
-        <a className="marca" href="#inicio" aria-label={`${persona.nombre}, inicio`}>
-          BC
+        <a className="marca" href="#inicio" aria-label="Brayan Carlos, inicio">
+          <Logo />
         </a>
         <nav aria-label="Principal">
           <ul className="menu">

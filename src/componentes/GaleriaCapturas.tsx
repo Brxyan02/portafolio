@@ -1,0 +1,141 @@
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { useState } from "react";
+import type { KeyboardEvent } from "react";
+import type { Captura } from "../datos/contenido.ts";
+import { rutaPublica } from "../utilidades/rutas.ts";
+import { VisorImagen } from "./VisorImagen.tsx";
+
+const DESPLAZAMIENTO = 40;
+
+const variantes = {
+  entrar: (direccion: number) => ({ x: direccion * DESPLAZAMIENTO, opacity: 0 }),
+  centro: { x: 0, opacity: 1 },
+  salir: (direccion: number) => ({ x: direccion * -DESPLAZAMIENTO, opacity: 0 }),
+};
+
+const variantesReducidas = {
+  entrar: { opacity: 0 },
+  centro: { opacity: 1 },
+  salir: { opacity: 0 },
+};
+
+interface Propiedades {
+  proyecto: string;
+  capturas: readonly Captura[];
+}
+
+export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
+  const [indice, setIndice] = useState(0);
+  const [direccion, setDireccion] = useState(1);
+  const [ampliada, setAmpliada] = useState(false);
+  const reducido = useReducedMotion() ?? false;
+  const total = capturas.length;
+  const actual = capturas.at(indice);
+
+  function irA(destino: number) {
+    const siguiente = (destino + total) % total;
+    if (siguiente === indice) return;
+    setDireccion(destino > indice ? 1 : -1);
+    setIndice(siguiente);
+  }
+
+  function alPulsar(evento: KeyboardEvent<HTMLDivElement>) {
+    if (evento.key === "ArrowLeft") {
+      evento.preventDefault();
+      irA(indice - 1);
+    } else if (evento.key === "ArrowRight") {
+      evento.preventDefault();
+      irA(indice + 1);
+    }
+  }
+
+  if (actual === undefined) return null;
+
+  return (
+    <div className="galeria" role="group" aria-roledescription="carrusel" aria-label={`Capturas de ${proyecto}`} onKeyDown={alPulsar}>
+      <div className="galeria-marco">
+        <AnimatePresence mode="popLayout" custom={direccion} initial={false}>
+          <m.img
+            key={actual.src}
+            className="galeria-imagen"
+            src={rutaPublica(actual.src)}
+            alt={actual.alt}
+            width={actual.ancho}
+            height={actual.alto}
+            loading="lazy"
+            decoding="async"
+            custom={direccion}
+            variants={reducido ? variantesReducidas : variantes}
+            initial="entrar"
+            animate="centro"
+            exit="salir"
+            transition={{ duration: reducido ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </AnimatePresence>
+        <button
+          type="button"
+          className="galeria-ampliar"
+          aria-label={`Ampliar captura ${String(indice + 1)} de ${String(total)}`}
+          onClick={() => {
+            setAmpliada(true);
+          }}
+        />
+      </div>
+      <p className="galeria-pie" aria-live="polite">
+        {actual.alt}
+      </p>
+      {total > 1 ? (
+        <div className="galeria-controles">
+          <button
+            type="button"
+            className="galeria-boton"
+            aria-label="Captura anterior"
+            onClick={() => {
+              irA(indice - 1);
+            }}
+          >
+            ←
+          </button>
+          <ul className="galeria-miniaturas">
+            {capturas.map((captura, posicion) => (
+              <li key={captura.src}>
+                <button
+                  type="button"
+                  className="galeria-miniatura"
+                  aria-label={`Ver captura ${String(posicion + 1)} de ${String(total)}`}
+                  aria-current={posicion === indice}
+                  onClick={() => {
+                    irA(posicion);
+                  }}
+                >
+                  <img src={rutaPublica(captura.src)} alt="" width={captura.ancho} height={captura.alto} loading="lazy" decoding="async" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className="galeria-boton"
+            aria-label="Captura siguiente"
+            onClick={() => {
+              irA(indice + 1);
+            }}
+          >
+            →
+          </button>
+        </div>
+      ) : null}
+      {ampliada ? (
+        <VisorImagen
+          titulo={proyecto}
+          capturas={capturas}
+          indice={indice}
+          alCambiar={irA}
+          alCerrar={() => {
+            setAmpliada(false);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}

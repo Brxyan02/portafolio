@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autocompletar, coincidencias, interpretar } from "../../src/utilidades/comandos.ts";
+import { autocompletar, coincidencias, destinosPagina, interpretar } from "../../src/utilidades/comandos.ts";
 
 describe("interpretar", () => {
   it("reconoce comandos con y sin tildes", () => {
@@ -23,6 +23,32 @@ describe("interpretar", () => {
   it("avisa de comandos desconocidos y vacíos", () => {
     expect(interpretar("hola", 3).tipo).toBe("error");
     expect(interpretar("   ", 3)).toEqual({ tipo: "vacio" });
+  });
+});
+
+describe("orden de secciones", () => {
+  it("los destinos de ir siguen el orden de la página", () => {
+    expect([...destinosPagina.values()].filter((id, indice, todos) => todos.indexOf(id) === indice)).toEqual([
+      "inicio",
+      "proyectos",
+      "experiencia",
+      "ia",
+      "tecnologias",
+      "hackatones",
+      "formacion",
+      "sobre-mi",
+      "contacto",
+    ]);
+  });
+
+  it("logros lleva a hackatones", () => {
+    expect(interpretar("logros", 5)).toEqual({ tipo: "seccion", seccion: "hackatones" });
+    expect(interpretar("ir logros", 5)).toEqual({ tipo: "ir", destino: "hackatones" });
+  });
+
+  it("proyecto acepta hasta el quinto", () => {
+    expect(interpretar("proyecto 5", 5)).toEqual({ tipo: "proyecto", indice: 4 });
+    expect(interpretar("proyecto 6", 5).tipo).toBe("error");
   });
 });
 

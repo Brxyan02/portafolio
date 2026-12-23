@@ -20,7 +20,7 @@ export const opcionesMusica: readonly OpcionMusica[] = [
   { id: "ninguna", etiqueta: "Sin música" },
 ];
 
-export const eleccionPorDefecto: EleccionMusica = "lofi";
+export const eleccionPorDefecto: EleccionMusica = "noche";
 
 export function esEleccion(valor: string | null): valor is EleccionMusica {
   return opcionesMusica.some((opcion) => opcion.id === valor);

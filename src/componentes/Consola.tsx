@@ -50,16 +50,16 @@ const iconosComando: ReadonlyMap<string, NombreIcono> = new Map<string, NombreIc
   limpiar: "cerrar",
 } satisfies Record<string, NombreIcono>));
 
-const comandosCompactos = ["sobre", "tecnologias", "proyectos", "experiencia", "contacto"] as const;
+const comandosCompactos = ["proyectos", "experiencia", "ia", "hackatones", "contacto"] as const;
 
 const descripciones: readonly { comando: string; descripcion: string }[] = [
-  { comando: "sobre", descripcion: "quién soy" },
-  { comando: "tecnologias", descripcion: "lenguajes, frameworks, devops y datos" },
-  { comando: "ia", descripcion: "cómo trabajo con agentes de IA" },
-  { comando: "proyectos", descripcion: "tres proyectos; abre uno con «proyecto 1»" },
+  { comando: "proyectos", descripcion: "lo que he construido; abre uno con «proyecto 1»" },
   { comando: "experiencia", descripcion: "prácticas y trabajo real" },
-  { comando: "hackatones", descripcion: "retos en equipo" },
+  { comando: "ia", descripcion: "cómo trabajo con agentes de IA" },
+  { comando: "tecnologias", descripcion: "lenguajes, frameworks, devops y datos" },
+  { comando: "hackatones", descripcion: "hackatones y logros" },
   { comando: "formacion", descripcion: "estudios y certificaciones" },
+  { comando: "sobre", descripcion: "quién soy" },
   { comando: "contacto", descripcion: "enlaces para escribirme" },
   { comando: "ir proyectos", descripcion: "baja a esa sección de la página" },
   { comando: "limpiar", descripcion: "borra la consola" },
@@ -401,7 +401,10 @@ function bloquesCompactos(contenido: Contenido, alIr: (id: string) => void): Rea
         <p key="nombre">
           <strong>{proyecto.nombre}</strong>
         </p>,
-        <p key="descripcion">{proyecto.descripcion}</p>,
+        <p key="eslogan">{proyecto.eslogan}</p>,
+        <p key="problema" className="atenuado">
+          {proyecto.problema}
+        </p>,
         <VerSeccion key="ver" id="proyectos" alIr={alIr} />,
       ];
     }

@@ -17,14 +17,15 @@ export interface Completado {
 
 export const destinosPagina: ReadonlyMap<string, string> = new Map([
   ["inicio", "inicio"],
-  ["sobre", "sobre-mi"],
-  ["sobre mi", "sobre-mi"],
-  ["tecnologias", "tecnologias"],
-  ["ia", "ia"],
   ["proyectos", "proyectos"],
   ["experiencia", "experiencia"],
+  ["ia", "ia"],
+  ["tecnologias", "tecnologias"],
   ["hackatones", "hackatones"],
+  ["logros", "hackatones"],
   ["formacion", "formacion"],
+  ["sobre", "sobre-mi"],
+  ["sobre mi", "sobre-mi"],
   ["contacto", "contacto"],
 ]);
 
@@ -33,13 +34,13 @@ export function idDeSeccion(seccion: NombreSeccion | "proyectos"): string {
 }
 
 export const comandosVisibles = [
-  "sobre",
-  "tecnologias",
-  "ia",
   "proyectos",
   "experiencia",
+  "ia",
+  "tecnologias",
   "hackatones",
   "formacion",
+  "sobre",
   "contacto",
   "ayuda",
   "limpiar",
@@ -63,6 +64,7 @@ const ordenes = new Map<string, Orden>([
   ["ia agentica", { tipo: "seccion", seccion: "ia" }],
   ["experiencia", { tipo: "seccion", seccion: "experiencia" }],
   ["hackatones", { tipo: "seccion", seccion: "hackatones" }],
+  ["logros", { tipo: "seccion", seccion: "hackatones" }],
   ["formacion", { tipo: "seccion", seccion: "formacion" }],
   ["contacto", { tipo: "seccion", seccion: "contacto" }],
 ]);

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { contacto, enlacesPersonales, estudios, experiencias, grupoTecnologias, hackatones, herramientasIa, proyectos, sobreMi, textoIa } from "../datos/contenido.ts";
+import { contacto, etiquetasEstado, enlacesPersonales, estudios, experiencias, grupoTecnologias, hackatones, herramientasIa, proyectos, resumenIa, sobreMi } from "../datos/contenido.ts";
 import type { NombreSeccion } from "../utilidades/comandos.ts";
+import { sinMarcas } from "./Texto.tsx";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 
 const totalTecnologias = grupoTecnologias.reduce((suma, grupo) => suma + grupo.elementos.length, 0);
@@ -13,7 +14,7 @@ function primeraOracion(texto: string): string {
 export function resumenDe(seccion: NombreSeccion | "proyectos"): ReactNode[] {
   switch (seccion) {
     case "sobre":
-      return [<p key="sobre">{sobreMi.at(0)}</p>];
+      return [<p key="sobre">{sinMarcas(sobreMi.porQue.at(0) ?? "")}</p>];
     case "tecnologias":
       return [
         <p key="total">
@@ -24,13 +25,13 @@ export function resumenDe(seccion: NombreSeccion | "proyectos"): ReactNode[] {
         </p>,
       ];
     case "ia":
-      return [<p key="texto">{primeraOracion(textoIa)}</p>, <p key="herramientas" className="atenuado">{herramientasIa.slice(0, 4).join(" · ")}</p>];
+      return [<p key="texto">{resumenIa}</p>, <p key="herramientas" className="atenuado">{herramientasIa.slice(0, 4).join(" · ")}</p>];
     case "proyectos":
       return [
         <ol key="lista" className="resumen-lista">
           {proyectos.map((proyecto, posicion) => (
             <li key={proyecto.nombre}>
-              <span className="indice">[{posicion + 1}]</span> {proyecto.nombre} <span className="atenuado">· {proyecto.tecnologias.slice(0, 2).join(", ")}</span>
+              <span className="indice">[{posicion + 1}]</span> {proyecto.nombre} <span className="atenuado">· {proyecto.tecnologias.length > 0 ? proyecto.tecnologias.slice(0, 2).join(", ") : etiquetasEstado[proyecto.estado]}</span>
             </li>
           ))}
         </ol>,
@@ -40,13 +41,22 @@ export function resumenDe(seccion: NombreSeccion | "proyectos"): ReactNode[] {
         <ul key="lista" className="resumen-lista">
           {experiencias.map((experiencia) => (
             <li key={experiencia.puesto}>
-              {experiencia.puesto} <span className="atenuado">· {experiencia.lugar}</span>
+              {experiencia.puesto} <span className="atenuado">· {experiencia.lugar} · {experiencia.periodo}</span>
             </li>
           ))}
         </ul>,
       ];
     case "hackatones":
-      return [<p key="nombres">{hackatones.map((hackaton) => hackaton.nombre).join(" · ")}</p>];
+      return [
+        <ul key="lista" className="resumen-lista">
+          {hackatones.map((hackaton) => (
+            <li key={hackaton.nombre}>
+              {hackaton.etiqueta === undefined ? null : <strong>{hackaton.etiqueta} · </strong>}
+              {hackaton.nombre}
+            </li>
+          ))}
+        </ul>,
+      ];
     case "formacion":
       return [
         <ul key="lista" className="resumen-lista">
