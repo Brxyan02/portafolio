@@ -14,6 +14,17 @@ export interface Captura {
   alto: number;
 }
 
+export interface VideoProyecto {
+  src: string;
+  poster: string;
+  etiqueta: string;
+  titulo: string;
+  descripcion: string;
+  ancho: number;
+  alto: number;
+  enlaceCompleto?: EnlaceExterno;
+}
+
 export interface Proyecto {
   id: string;
   ilustracion?: IdIlustracion;
@@ -29,7 +40,10 @@ export interface Proyecto {
   demo?: string;
   etiquetaDemo?: string;
   apk?: string;
+  notaApk?: string;
   videoPresentacion?: string;
+  video?: VideoProyecto;
+  videoAntesDelRepositorio?: boolean;
   nota?: string;
   notaDemo?: string;
   capturas: readonly Captura[];
@@ -149,7 +163,7 @@ export const enlacesPersonales: readonly EnlaceExterno[] = [
 
 export const cv: { disponible: boolean; ruta: string; etiqueta: string; tamanoKb: number } = {
   disponible: true,
-  tamanoKb: 67,
+  tamanoKb: 121,
   ruta: "cv/CV-Brayan-Auccacusi.pdf",
   etiqueta: "Descargar CV",
 };
@@ -268,6 +282,87 @@ export const capturasAstroTwin: readonly Captura[] = [
   },
 ];
 
+export const capturasBaratazo: readonly Captura[] = [
+  {
+    src: "imagenes/proyectos/baratazo-1-pago-mixto.webp",
+    alt: "Baratazo: pantalla de venta con un carrito de 1 029 soles y pago mixto en efectivo, tarjeta y Yape",
+    ancho: 1400,
+    alto: 875,
+  },
+  {
+    src: "imagenes/proyectos/baratazo-2-descuento.webp",
+    alt: "Baratazo: formulario para crear una regla de descuento por porcentaje con fechas y estado",
+    ancho: 1400,
+    alto: 875,
+  },
+  {
+    src: "imagenes/proyectos/baratazo-3-anulacion.webp",
+    alt: "Baratazo: comprobante interno de una venta y formulario para anularla indicando el motivo",
+    ancho: 1400,
+    alto: 875,
+  },
+  {
+    src: "imagenes/proyectos/baratazo-4-cierre-caja.webp",
+    alt: "Baratazo: cierre de caja con efectivo esperado, tarjeta, Yape y conteo del efectivo",
+    ancho: 1400,
+    alto: 875,
+  },
+  {
+    src: "imagenes/proyectos/baratazo-5-panel.webp",
+    alt: "Baratazo: panel con ventas del día, ticket promedio y gráfico de ventas de los últimos 7 días",
+    ancho: 1400,
+    alto: 875,
+  },
+  {
+    src: "imagenes/proyectos/baratazo-6-movil.webp",
+    alt: "Baratazo en el celular: pantalla de venta con catálogo y panel de administración",
+    ancho: 1100,
+    alto: 1221,
+  },
+];
+
+export const capturasLector: readonly Captura[] = [
+  {
+    src: "imagenes/proyectos/lector-1-reproductor.webp",
+    alt: "Lector Filósofo: reproductor con el texto del libro resaltado mientras se escucha y controles de avance y velocidad",
+    ancho: 540,
+    alto: 1175,
+  },
+  {
+    src: "imagenes/proyectos/lector-2-biblioteca.webp",
+    alt: "Lector Filósofo: biblioteca con el libro que se está escuchando y su avance",
+    ancho: 540,
+    alto: 1175,
+  },
+  {
+    src: "imagenes/proyectos/lector-3-ajustes.webp",
+    alt: "Lector Filósofo: ajustes para elegir qué partes del libro se leen en voz alta",
+    ancho: 540,
+    alto: 1175,
+  },
+];
+
+export const capturasAndesSur: readonly Captura[] = [
+  {
+    src: "imagenes/proyectos/andessur-1-inicio.webp",
+    alt: "Sitio de la ONG AndesSur: portada con el lema sobre el desarrollo de comunidades andinas",
+    ancho: 1100,
+    alto: 688,
+  },
+  {
+    src: "imagenes/proyectos/andessur-2-programa.webp",
+    alt: "Sitio de la ONG AndesSur: página del programa Adopta un pueblo y su museo en Cotahuasi",
+    ancho: 1400,
+    alto: 875,
+  },
+  {
+    src: "imagenes/proyectos/andessur-3-movil.webp",
+    alt: "Sitio de la ONG AndesSur en el celular: portada con el menú compacto",
+    ancho: 390,
+    alto: 844,
+  },
+];
+
 export const notaDatosDeEjemplo = "Los datos que muestra la app son de ejemplo (la propia app lo indica con «Sample data»).";
 
 export const proyectos: readonly Proyecto[] = [
@@ -290,7 +385,17 @@ export const proyectos: readonly Proyecto[] = [
     repositorio: "https://github.com/Brxyan02/POS",
     demo: "https://pos-hzue.onrender.com",
     notaDemo: "Si estuvo inactiva, la demo puede tardar en despertar: espera unos segundos.",
-    capturas: [],
+    video: {
+      src: "imagenes/proyectos/baratazo-demo.mp4",
+      poster: "imagenes/proyectos/baratazo-demo-poster.webp",
+      etiqueta: "Ver video de la demo",
+      titulo: "Baratazo: una venta de principio a fin",
+      descripcion: "Fragmento de 30 segundos: búsqueda de productos, carrito, cobro y comprobante.",
+      ancho: 1024,
+      alto: 640,
+      enlaceCompleto: { etiqueta: "Ver el video completo (157 s) en GitHub", url: "https://github.com/Brxyan02/POS/blob/main/docs/video/baratazo-demo.mp4" },
+    },
+    capturas: capturasBaratazo,
   },
   {
     id: "lector",
@@ -309,7 +414,19 @@ export const proyectos: readonly Proyecto[] = [
     estado: "desarrollo",
     detalleEstado: "App móvil para Android",
     repositorio: "https://github.com/Brxyan02/lector-filosofo",
-    capturas: [],
+    apk: "https://github.com/Brxyan02/lector-filosofo/releases/download/v0.1.0/lector-filosofo.apk",
+    notaApk: "APK para Android de 36,5 MB (release v0.1.0). Android pedirá permitir la instalación desde el navegador.",
+    videoAntesDelRepositorio: true,
+    video: {
+      src: "imagenes/proyectos/lector-demo.mp4",
+      poster: "imagenes/proyectos/lector-demo-poster.webp",
+      etiqueta: "Ver video",
+      titulo: "Lector Filósofo en el celular",
+      descripcion: "Video de 95 segundos, sin sonido, del reproductor siguiendo el texto de un libro.",
+      ancho: 360,
+      alto: 820,
+    },
+    capturas: capturasLector,
   },
   {
     id: "astrotwin",
@@ -349,8 +466,8 @@ export const proyectos: readonly Proyecto[] = [
     detalleEstado: "Sitio en línea · práctica en curso desde abril de 2026",
     demo: "https://andessur.vercel.app/",
     etiquetaDemo: "Ver sitio",
-    nota: "Repositorio privado.",
-    capturas: [],
+    nota: "Repositorio privado. Las capturas son del sitio público; no incluyen el panel de administración.",
+    capturas: capturasAndesSur,
   },
   {
     id: "phinix",
@@ -403,8 +520,8 @@ export const etiquetasEstado: Readonly<Record<EstadoProyecto, string>> = {
 export function enlacesDeProyecto(proyecto: Proyecto): readonly EnlaceExterno[] {
   const enlaces: EnlaceExterno[] = [];
   if (proyecto.demo !== undefined) enlaces.push({ etiqueta: proyecto.etiquetaDemo ?? "Ver demo", url: proyecto.demo });
-  if (proyecto.repositorio !== undefined) enlaces.push({ etiqueta: "Repositorio", url: proyecto.repositorio });
   if (proyecto.apk !== undefined) enlaces.push({ etiqueta: "Descargar APK", url: proyecto.apk });
+  if (proyecto.repositorio !== undefined) enlaces.push({ etiqueta: "Repositorio", url: proyecto.repositorio });
   if (proyecto.videoPresentacion !== undefined) enlaces.push({ etiqueta: "Ver presentación", url: proyecto.videoPresentacion });
   return enlaces;
 }

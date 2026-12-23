@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { persona, proyectos } from "../datos/contenido.ts";
+import { abrirProyectoEnExplorador } from "../utilidades/exploradorProyectos.ts";
 import { autocompletar, coincidencias, comandosVisibles, idDeSeccion, interpretar } from "../utilidades/comandos.ts";
 import type { NombreSeccion } from "../utilidades/comandos.ts";
 import { efecto } from "../utilidades/sonido.ts";
@@ -176,9 +177,12 @@ export function Consola({ modo, alIr, entrada, alAbrirCompleta }: Propiedades) {
       case "proyectos":
         agregar(comando, { tipo: "proyectos", indice: null });
         return;
-      case "proyecto":
+      case "proyecto": {
         agregar(comando, { tipo: "proyectos", indice: orden.indice });
+        const abierto = proyectos.at(orden.indice);
+        if (abierto !== undefined) abrirProyectoEnExplorador(abierto.id);
         return;
+      }
       case "seccion":
         agregar(comando, { tipo: "seccion", seccion: orden.seccion });
         return;

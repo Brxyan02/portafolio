@@ -51,6 +51,41 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
 
   if (actual === undefined) return null;
 
+  if (capturas.every((captura) => captura.alto > captura.ancho)) {
+    return (
+      <div className="galeria galeria-telefonos" role="group" aria-label={`Capturas de ${proyecto}`}>
+        <ul className="galeria-fila">
+          {capturas.map((captura, posicion) => (
+            <li key={captura.src} className="galeria-telefono">
+              <button
+                type="button"
+                className="galeria-telefono-boton"
+                aria-label={`Ampliar captura ${String(posicion + 1)} de ${String(total)}`}
+                onClick={() => {
+                  setIndice(posicion);
+                  setAmpliada(true);
+                }}
+              >
+                <img src={rutaPublica(captura.src)} alt={captura.alt} width={captura.ancho} height={captura.alto} loading="lazy" decoding="async" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        {ampliada ? (
+          <VisorImagen
+            titulo={proyecto}
+            capturas={capturas}
+            indice={indice}
+            alCambiar={irA}
+            alCerrar={() => {
+              setAmpliada(false);
+            }}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="galeria" role="group" aria-roledescription="carrusel" aria-label={`Capturas de ${proyecto}`} onKeyDown={alPulsar}>
       <div className="galeria-marco">

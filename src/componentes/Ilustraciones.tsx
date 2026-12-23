@@ -23,11 +23,11 @@ function IlustracionBaratazo() {
         <g className="il-ticket">
           <path d="M70 58 H166 V150 L158 144 L150 150 L142 144 L134 150 L126 144 L118 150 L110 144 L102 150 L94 144 L86 150 L78 144 L70 150 Z" className="il-papel" />
           <rect x="80" y="70" width="52" height="5" rx="2" className="il-relleno" />
-          <rect x="80" y="84" width="76" height="4" rx="2" className="il-tenue" />
-          <rect x="80" y="95" width="64" height="4" rx="2" className="il-tenue" />
-          <rect x="80" y="106" width="70" height="4" rx="2" className="il-tenue" />
+          <rect x="80" y="84" width="76" height="4" rx="2" className="il-tenue il-item" style={{ animationDelay: "1.6s" }} />
+          <rect x="80" y="95" width="64" height="4" rx="2" className="il-tenue il-item" style={{ animationDelay: "2.1s" }} />
+          <rect x="80" y="106" width="70" height="4" rx="2" className="il-tenue il-item" style={{ animationDelay: "2.6s" }} />
           <rect x="80" y="122" width="34" height="6" rx="2" className="il-relleno" />
-          <rect x="124" y="122" width="32" height="6" rx="2" className="il-relleno" />
+          <rect x="124" y="122" width="32" height="6" rx="2" className="il-relleno il-total" style={{ animationDelay: "3.1s" }} />
         </g>
       </g>
       <line x1="204" y1="150" x2="302" y2="150" className="il-trazo" />
@@ -40,6 +40,14 @@ function IlustracionBaratazo() {
 }
 
 const ondas = [0, 1, 2] as const;
+const lineasDocumento = [
+  { y: 56, ancho: 68 },
+  { y: 68, ancho: 60 },
+  { y: 80, ancho: 68 },
+  { y: 92, ancho: 54 },
+  { y: 104, ancho: 64 },
+  { y: 116, ancho: 58 },
+] as const;
 const ecualizador = [26, 52, 38, 70, 46, 60, 34, 48] as const;
 
 function IlustracionLector() {
@@ -47,12 +55,9 @@ function IlustracionLector() {
     <>
       <rect x="30" y="26" width="92" height="128" rx="8" className="il-trazo" />
       <rect x="42" y="38" width="44" height="4" rx="2" className="il-tenue il-tachado" />
-      <rect x="42" y="56" width="68" height="4" rx="2" className="il-relleno" />
-      <rect x="42" y="68" width="60" height="4" rx="2" className="il-relleno" />
-      <rect x="42" y="80" width="68" height="4" rx="2" className="il-relleno" />
-      <rect x="42" y="92" width="54" height="4" rx="2" className="il-relleno" />
-      <rect x="42" y="104" width="64" height="4" rx="2" className="il-relleno" />
-      <rect x="42" y="116" width="58" height="4" rx="2" className="il-relleno" />
+      {lineasDocumento.map((linea, indice) => (
+        <rect key={linea.y} x="42" y={linea.y} width={linea.ancho} height="4" rx="2" className="il-relleno il-escrito" style={{ animationDelay: `${String(indice * 0.45)}s` }} />
+      ))}
       <rect x="92" y="138" width="18" height="4" rx="2" className="il-tenue il-tachado" />
       {ondas.map((onda) => (
         <path key={onda} d={`M${String(138 + onda * 14)} ${String(90 - 16 - onda * 10)} a${String(20 + onda * 10)} ${String(20 + onda * 10)} 0 0 1 0 ${String(32 + onda * 20)}`} className="il-onda" style={{ animationDelay: `${String(onda * 0.3)}s` }} />
@@ -100,6 +105,9 @@ function IlustracionPhinix() {
       <rect x="208" y="42" width="28" height="2" className="il-linea il-linea-x" style={{ animationDelay: "1.1s" }} />
       <rect x="208" y="90" width="28" height="2" className="il-linea il-linea-x" style={{ animationDelay: "1.2s" }} />
       <rect x="208" y="138" width="28" height="2" className="il-linea il-linea-x" style={{ animationDelay: "1.3s" }} />
+      <rect x="86" y="89" width="5" height="4" rx="2" className="il-paquete il-paquete-corto" style={{ animationDelay: "0.4s" }} />
+      <rect x="180" y="89" width="5" height="4" rx="2" className="il-paquete il-paquete-corto" style={{ animationDelay: "1.1s" }} />
+      <rect x="208" y="89" width="5" height="4" rx="2" className="il-paquete il-paquete-corto" style={{ animationDelay: "1.7s" }} />
       {nodosFlujo.map((nodo) => (
         <g key={nodo.etiqueta} className="il-nodo" style={{ animationDelay: `${String(nodo.demora)}s` }}>
           <rect x={nodo.x} y={nodo.y} width={nodo.ancho} height="28" rx="7" className="il-caja" />
