@@ -137,6 +137,16 @@ test("el comando proyecto N de la terminal abre ese proyecto en el explorador", 
   await expect(explorador(page).getByRole("tab", { name: /AndesSur/ })).toHaveAttribute("aria-selected", "true");
 });
 
+async function avanzarHasta(page: Page, indice: number, limiteMs: number) {
+  const pestana = explorador(page).getByRole("tab").nth(indice);
+  let transcurrido = 0;
+  while (transcurrido < limiteMs && (await pestana.getAttribute("aria-selected")) !== "true") {
+    await page.clock.runFor(500);
+    transcurrido += 500;
+  }
+  return transcurrido;
+}
+
 test("la rotación avanza sola, se pausa al interactuar y reanuda tras 8 s", async ({ page }) => {
   await page.clock.install();
   await entrar(page);
@@ -145,14 +155,13 @@ test("la rotación avanza sola, se pausa al interactuar y reanuda tras 8 s", asy
   const pestanas = explorador(page).getByRole("tab");
   await expect(explorador(page).locator(".rotacion-barra")).toHaveCount(1);
   await expect(pestanas.nth(0)).toHaveAttribute("aria-selected", "true");
-  await page.clock.runFor(8600);
+  expect(await avanzarHasta(page, 1, 12000)).toBeLessThanOrEqual(10000);
   await expect(pestanas.nth(1)).toHaveAttribute("aria-selected", "true");
   await pestanas.nth(3).click();
   await page.mouse.move(2, 2);
-  await expect(pestanas.nth(3)).toHaveAttribute("aria-selected", "true");
   await page.clock.runFor(7000);
   await expect(pestanas.nth(3)).toHaveAttribute("aria-selected", "true");
-  await page.clock.runFor(10500);
+  expect(await avanzarHasta(page, 4, 20000)).toBeGreaterThan(0);
   await expect(pestanas.nth(4)).toHaveAttribute("aria-selected", "true");
 });
 

@@ -85,7 +85,7 @@
 #experiencia .experiencia-puesto {
   max-inline-size: 30ch;
   color: var(--texto);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--fuente-titulo);
   font-size: clamp(1.25rem, 3.2vw, 2rem);
   font-weight: 700;
   line-height: 1.25;

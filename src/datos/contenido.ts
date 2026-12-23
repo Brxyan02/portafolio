@@ -149,7 +149,7 @@ export const enlacesPersonales: readonly EnlaceExterno[] = [
 
 export const cv: { disponible: boolean; ruta: string; etiqueta: string; tamanoKb: number } = {
   disponible: true,
-  tamanoKb: 63,
+  tamanoKb: 121,
   ruta: "cv/CV-Brayan-Auccacusi.pdf",
   etiqueta: "Descargar CV",
 };

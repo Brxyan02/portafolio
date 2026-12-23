@@ -52,7 +52,7 @@
 
 .il-texto {
   fill: var(--texto);
-  font: 500 9.5px var(--fuente-mono);
+  font: 500 9.5px var(--fuente-titulo);
 }
 
 .il-texto-comando {

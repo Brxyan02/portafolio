@@ -71,18 +71,17 @@ const html = `<!doctype html>
 <title>${titulo}</title>
 <style>
 @font-face { font-family: "Space Grotesk"; font-weight: 400; src: url(data:font/woff2;base64,${fuente("space-grotesk-latin-400-normal.woff2")}) format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-weight: 600; src: url(data:font/woff2;base64,${fuente("space-grotesk-latin-600-normal.woff2")}) format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(data:font/woff2;base64,${fuente("jetbrains-mono-latin-700-normal.woff2")}) format("woff2"); }
 @page { size: A4; margin: 12mm 14mm; }
 * { box-sizing: border-box; }
 body { margin: 0; color: #111; font: 400 9pt/1.38 "Space Grotesk", sans-serif; }
 h1 { margin: 0; font: 700 19pt/1.1 "JetBrains Mono", monospace; letter-spacing: -0.02em; }
-.rol { margin: 2pt 0 0; font-weight: 600; color: #0b6b34; }
+.rol { margin: 2pt 0 0; font: 700 8.5pt/1.3 "JetBrains Mono", monospace; letter-spacing: -0.01em; color: #0b6b34; }
 .enlaces { margin: 3pt 0 0; font-size: 8.5pt; }
 a { color: #0b4f9c; text-decoration: none; }
 h2 { margin: 9pt 0 3pt; padding-bottom: 1.5pt; border-bottom: 1px solid #0b6b34; font: 700 9.5pt/1.2 "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: 0.04em; color: #0b6b34; }
-h3 { margin: 0; font-size: 9.5pt; font-weight: 600; }
-h3 span { font-weight: 400; }
+h3 { margin: 0; font: 700 9pt/1.25 "JetBrains Mono", monospace; letter-spacing: -0.01em; }
+h3 span { font-family: "Space Grotesk", sans-serif; font-weight: 400; letter-spacing: 0; }
 p { margin: 0 0 2pt; }
 ul { margin: 2pt 0 0; padding-left: 12pt; }
 li { margin: 0 0 1.5pt; }
@@ -90,7 +89,7 @@ article { margin-bottom: 5pt; break-inside: avoid; }
 .fila { display: flex; justify-content: space-between; gap: 8pt; align-items: baseline; }
 .periodo { margin: 0; color: #444; font-size: 8.5pt; white-space: nowrap; }
 dl { display: grid; grid-template-columns: 104pt 1fr; gap: 1.5pt 6pt; margin: 0; }
-dt { font-weight: 600; }
+dt { font: 700 8pt/1.35 "JetBrains Mono", monospace; letter-spacing: -0.01em; }
 dd { margin: 0; }
 </style>
 </head>

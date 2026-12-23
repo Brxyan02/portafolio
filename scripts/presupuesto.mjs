@@ -12,7 +12,7 @@ const LIMITES = {
   escenaIaJsGz: 20 * KB,
   cssGz: 30 * KB,
   imagen: 400 * KB,
-  fuentes: 200 * KB,
+  fuentes: 100 * KB,
   video: 1024 * KB,
   idleWebm: 1024 * KB,
   idleMp4: 1024 * KB,
