@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { certificaciones, contacto, enlacesPersonales, estudios, experiencias, grupoTecnologias, hackatones, herramientasIa, sobreMi, textoIa } from "../datos/contenido.ts";
 import type { NombreSeccion } from "../utilidades/comandos.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
+import { FichaTecnologia } from "./IconoTecnologia.tsx";
 
 export function tituloDe(seccion: NombreSeccion | "proyectos"): string {
   switch (seccion) {
@@ -33,9 +34,7 @@ export function Fichas({ elementos, acento = false }: PropiedadesFichas) {
   return (
     <ul className="fichas">
       {elementos.map((elemento) => (
-        <li key={elemento} className={acento ? "ficha ficha-acento" : "ficha"}>
-          {elemento}
-        </li>
+        <FichaTecnologia key={elemento} nombre={elemento} acento={acento} />
       ))}
     </ul>
   );

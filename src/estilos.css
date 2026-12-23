@@ -729,6 +729,62 @@ video {
   white-space: normal;
 }
 
+.ficha-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: transform 0.2s var(--curva), border-color 0.2s var(--curva);
+}
+
+.logo {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--logo, 22px);
+  height: var(--logo, 22px);
+}
+
+.logo-capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.logo-mono .logo-base {
+  color: var(--acento);
+}
+
+.logo-mono .logo-marca {
+  opacity: 0;
+  transition: opacity 0.2s var(--curva);
+}
+
+.logo-color .logo-base {
+  color: var(--texto);
+}
+
+@media (hover: hover) {
+  .ficha-logo:hover {
+    transform: translateY(-2px);
+  }
+
+  .ficha-logo:hover .logo-mono .logo-marca {
+    opacity: 1;
+  }
+}
+
+.ficha-logo:focus-within .logo-mono .logo-marca {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-logo,
+  .logo-mono .logo-marca {
+    transition: none;
+  }
+}
+
 .ficha-acento {
   border-color: var(--borde-fuerte);
   color: var(--acento);
@@ -749,47 +805,6 @@ video {
   color: var(--acento);
   font-weight: 600;
   text-underline-offset: 0.3em;
-}
-
-.franjas {
-  display: grid;
-  gap: 0.75rem;
-  margin-bottom: 2.5rem;
-}
-
-.franja {
-  display: flex;
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-
-.pista {
-  display: flex;
-  flex-shrink: 0;
-  gap: 0.75rem;
-  min-width: 100%;
-  padding-right: 0.75rem;
-  justify-content: space-around;
-  animation: desplazar 45s linear infinite;
-}
-
-.franja-inversa .pista {
-  animation-direction: reverse;
-}
-
-.franja:hover .pista {
-  animation-play-state: paused;
-}
-
-.franja .ficha {
-  padding: 0.4rem 1rem;
-  font-size: 0.95rem;
-}
-
-@keyframes desplazar {
-  to {
-    transform: translateX(-100%);
-  }
 }
 
 .bloque-ia,
@@ -2168,20 +2183,6 @@ video {
     display: none;
   }
 
-  .franja {
-    display: block;
-    mask-image: none;
-  }
-
-  .pista {
-    flex-wrap: wrap;
-    justify-content: center;
-    min-width: 0;
-  }
-
-  .pista-copia {
-    display: none;
-  }
 }
 
 .consola * {
@@ -2261,5 +2262,116 @@ video {
 
   .acciones .boton {
     flex: 1 1 auto;
+  }
+}
+
+.destacadas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+}
+
+.destacada {
+  --logo: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: rgb(3 9 7 / 0.55);
+  font: 600 0.9rem/1.3 var(--fuente-texto);
+  text-align: center;
+  transition: transform 0.2s var(--curva), border-color 0.2s var(--curva);
+}
+
+@media (hover: hover) {
+  .destacada:hover {
+    transform: translateY(-2px);
+    border-color: var(--borde-fuerte);
+  }
+
+  .destacada:hover .logo-mono .logo-marca {
+    opacity: 1;
+  }
+}
+
+.logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--logo);
+}
+
+.rejilla-tecnologias {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 44rem) {
+  .rejilla-tecnologias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rejilla-tecnologias > :nth-child(1),
+  .rejilla-tecnologias > :nth-child(4) {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 68.75rem) {
+  .rejilla-tecnologias {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rejilla-tecnologias > :nth-child(6) {
+    grid-column: span 2;
+  }
+}
+
+.rejilla-tecnologias .panel {
+  gap: 1.1rem;
+  padding: 1.4rem;
+}
+
+.rejilla-tecnologias .subtitulo {
+  margin-bottom: 0.2rem;
+  font-size: 1.1rem;
+}
+
+.rejilla-tecnologias .fichas {
+  gap: 0.6rem;
+}
+
+.rejilla-tecnologias .ficha {
+  --logo: 24px;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
+  font: 600 0.875rem/1.3 var(--fuente-texto);
+  white-space: normal;
+}
+
+.rejilla-tecnologias .ficha-ancha {
+  flex-basis: 100%;
+}
+
+@media (max-width: 43.99rem) {
+  .rejilla-tecnologias .ficha {
+    min-height: 2.75rem;
+  }
+
+  .destacadas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destacada {
+    transition: none;
   }
 }

@@ -59,12 +59,12 @@ export const sobreMi: readonly string[] = [
 ];
 
 export const grupoTecnologias: readonly GrupoTecnologias[] = [
-  { nombre: "Lenguajes", elementos: ["JavaScript", "Python", "Java", "C++", "SQL", "Bash", "HTML", "CSS", "Google Apps Script"] },
-  { nombre: "Frameworks y librerías", elementos: ["Node.js", "Express", "React", "Nuxt"] },
-  { nombre: "Backend y datos", elementos: ["APIs REST", "Bases de datos relacionales", "PostgreSQL", "Supabase"] },
-  { nombre: "DevOps", elementos: ["Docker", "Linux", "Git y GitHub", "CI/CD", "Redes", "AWS Cloud Foundations"] },
-  { nombre: "Metodologías", elementos: ["Scrum", "Levantamiento de requerimientos", "Pruebas"] },
-  { nombre: "Datos y análisis", elementos: ["Excel avanzado", "Power BI", "Estadística", "Econometría"] },
+  { nombre: "Lenguajes", elementos: ["TypeScript", "JavaScript", "Python", "Java", "SQL", "C++", "HTML", "CSS", "Bash", "Google Apps Script"] },
+  { nombre: "Frameworks y librerías", elementos: ["React", "Node.js", "Express", "Nuxt"] },
+  { nombre: "Backend y datos", elementos: ["PostgreSQL", "APIs REST", "Supabase", "Bases de datos relacionales"] },
+  { nombre: "DevOps", elementos: ["Docker", "Git y GitHub", "Linux", "CI/CD", "AWS Cloud Foundations", "Redes"] },
+  { nombre: "Metodologías", elementos: ["Scrum", "Pruebas", "Levantamiento de requerimientos"] },
+  { nombre: "Datos y análisis", elementos: ["Power BI", "Excel avanzado", "Estadística", "Econometría"] },
 ];
 
 export const herramientasIa: readonly string[] = [

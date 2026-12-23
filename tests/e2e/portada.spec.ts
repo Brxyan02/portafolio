@@ -199,3 +199,14 @@ test("con movimiento reducido el menú de música funciona sin música automáti
   await expect(menu.getByRole("menuitemradio", { name: "Minimal tech" })).toHaveAttribute("aria-checked", "true");
   await expect(page.locator("video")).toHaveCount(0);
 });
+
+test("los chips de tecnologías muestran su texto junto al icono", async ({ page }) => {
+  await entrar(page);
+  const fichas = page.locator("#tecnologias .rejilla-tecnologias .ficha");
+  await expect(fichas.first()).toBeAttached();
+  for (const nombre of ["JavaScript", "PostgreSQL", "Scrum", "Git y GitHub"]) {
+    const ficha = fichas.filter({ hasText: nombre }).first();
+    await expect(ficha).toContainText(nombre);
+    await expect(ficha.locator("svg").first()).toBeAttached();
+  }
+});

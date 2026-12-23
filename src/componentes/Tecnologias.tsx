@@ -1,6 +1,7 @@
 import { grupoTecnologias } from "../datos/contenido.ts";
 import { Icono } from "./Icono.tsx";
 import type { NombreIcono } from "./Icono.tsx";
+import { FichaTecnologia, LogoDestacado } from "./IconoTecnologia.tsx";
 import { Seccion } from "./Seccion.tsx";
 
 const iconosGrupo: Readonly<Record<string, NombreIcono>> = {
@@ -12,35 +13,19 @@ const iconosGrupo: Readonly<Record<string, NombreIcono>> = {
   "Datos y análisis": "grafica",
 };
 
-interface PropiedadesFranja {
-  elementos: readonly string[];
-  inversa?: boolean;
-}
+const destacadas: readonly string[] = ["TypeScript", "React", "Node.js", "Python", "PostgreSQL", "Docker", "Git y GitHub", "Linux"];
 
-function Franja({ elementos, inversa = false }: PropiedadesFranja) {
-  const lista = elementos.map((elemento) => (
-    <li key={elemento} className="ficha">
-      {elemento}
-    </li>
-  ));
-  return (
-    <div className={inversa ? "franja franja-inversa" : "franja"} aria-hidden="true">
-      <ul className="pista">{lista}</ul>
-      <ul className="pista pista-copia">{lista}</ul>
-    </div>
-  );
-}
+const largoMaximoEnLinea = 22;
 
 export function Tecnologias() {
-  const todas = grupoTecnologias.flatMap((grupo) => grupo.elementos);
-  const mitad = Math.ceil(todas.length / 2);
   return (
     <Seccion id="tecnologias" icono="codigo" titulo="Tecnologías">
-      <div className="franjas">
-        <Franja elementos={todas.slice(0, mitad)} />
-        <Franja elementos={todas.slice(mitad)} inversa />
-      </div>
-      <div className="rejilla">
+      <ul className="destacadas">
+        {destacadas.map((nombre) => (
+          <LogoDestacado key={nombre} nombre={nombre} />
+        ))}
+      </ul>
+      <div className="rejilla-tecnologias">
         {grupoTecnologias.map((grupo) => (
           <article key={grupo.nombre} className="panel revelar">
             <h3 className="subtitulo">
@@ -49,9 +34,7 @@ export function Tecnologias() {
             </h3>
             <ul className="fichas">
               {grupo.elementos.map((elemento) => (
-                <li key={elemento} className="ficha">
-                  {elemento}
-                </li>
+                <FichaTecnologia key={elemento} nombre={elemento} ancha={elemento.length > largoMaximoEnLinea} />
               ))}
             </ul>
           </article>
