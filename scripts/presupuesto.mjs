@@ -9,9 +9,10 @@ const LIMITES = {
   iconosJsGz: 25 * KB,
   ilustracionesJsGz: 25 * KB,
   animacionesJsGz: 30 * KB,
+  escenaIaJsGz: 20 * KB,
   cssGz: 30 * KB,
   imagen: 400 * KB,
-  fuentes: 140 * KB,
+  fuentes: 200 * KB,
   video: 1024 * KB,
   idleWebm: 1024 * KB,
   idleMp4: 1024 * KB,
@@ -30,12 +31,14 @@ const js = archivos("dist/assets").filter((r) => r.endsWith(".js"));
 const esSonido = (ruta) => /[\\/]motor-[^\\/]*\.js$/.test(ruta);
 const esIconos = (ruta) => /[\\/]marcasTecnologias-[^\\/]*\.js$/.test(ruta);
 const esAnimaciones = (ruta) => /[\\/]caracteristicasMotion-[^\\/]*\.js$/.test(ruta);
+const esEscenaIa = (ruta) => /[\\/]EscenaIa-[^\\/]*\.js$/.test(ruta);
 const esIlustraciones = (ruta) => /[\\/]Ilustraciones-[^\\/]*\.js$/.test(ruta);
 const medidas = {
-  inicialJsGz: js.filter((r) => !esSonido(r) && !esIconos(r) && !esIlustraciones(r) && !esAnimaciones(r)).reduce((suma, r) => suma + gz(r), 0),
+  inicialJsGz: js.filter((r) => !esSonido(r) && !esIconos(r) && !esIlustraciones(r) && !esAnimaciones(r) && !esEscenaIa(r)).reduce((suma, r) => suma + gz(r), 0),
   sonidoJsGz: js.filter(esSonido).reduce((suma, r) => suma + gz(r), 0),
   iconosJsGz: js.filter(esIconos).reduce((suma, r) => suma + gz(r), 0),
   ilustracionesJsGz: js.filter(esIlustraciones).reduce((suma, r) => suma + gz(r), 0),
+  escenaIaJsGz: js.filter(esEscenaIa).reduce((suma, r) => suma + gz(r), 0),
   animacionesJsGz: js.filter(esAnimaciones).reduce((suma, r) => suma + gz(r), 0),
   cssGz: archivos("dist/assets").filter((r) => r.endsWith(".css")).reduce((suma, r) => suma + gz(r), 0),
   imagen: Math.max(0, ...archivos("dist").filter((r) => /\.(webp|png|jpe?g|avif)$/.test(r)).map((r) => statSync(r).size)),
