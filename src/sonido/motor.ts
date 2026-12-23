@@ -20,6 +20,7 @@ const FUNDIDO_ENTRADA = 2;
 const CRUCE = 1;
 const FUNDIDO_SALIDA = 0.35;
 const MAXIMO_SALIENTES = 2;
+const pistasDeFundidoLargo: ReadonlySet<NombrePista> = new Set<NombrePista>(["bloques", "noche", "bosque", "oceano"]);
 
 export function crearMotor(contexto: AudioContext): Motor {
   const compresor = contexto.createDynamicsCompressor();
@@ -112,7 +113,7 @@ export function crearMotor(contexto: AudioContext): Motor {
     const entorno = crearPista(pista, contexto, busMusica);
     const ahora = contexto.currentTime;
     entorno.salida.gain.setValueAtTime(0, ahora);
-    entorno.salida.gain.linearRampToValueAtTime(1, ahora + (previa === null ? FUNDIDO_ENTRADA : CRUCE));
+    entorno.salida.gain.linearRampToValueAtTime(1, ahora + (previa === null || pistasDeFundidoLargo.has(pista) ? FUNDIDO_ENTRADA : CRUCE));
     actual = { pista, entorno };
   }
 

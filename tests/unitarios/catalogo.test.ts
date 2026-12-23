@@ -13,4 +13,21 @@ describe("catálogo de música", () => {
     expect(esEleccion("jazz")).toBe(false);
     expect(esEleccion(null)).toBe(false);
   });
+
+  it("mantiene el orden pedido del menú y Lo-fi como valor por defecto", () => {
+    expect(opcionesMusica.map((opcion) => opcion.etiqueta)).toEqual([
+      "Videojuego",
+      "Ambiental",
+      "Synthwave",
+      "Lo-fi",
+      "Bloques",
+      "Noche",
+      "Bosque",
+      "Océano",
+      "Minimal tech",
+      "Sin música",
+    ]);
+    for (const id of ["bloques", "noche", "bosque", "oceano"]) expect(esEleccion(id)).toBe(true);
+    expect(eleccionPorDefecto).toBe("lofi");
+  });
 });

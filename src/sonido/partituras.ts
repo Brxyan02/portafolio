@@ -21,7 +21,7 @@ export interface Partitura {
   pasos: readonly PasoPista[];
 }
 
-export type PistaGenerada = Exclude<NombrePista, "videojuego">;
+export type PistaGenerada = Exclude<NombrePista, "videojuego" | "lofi" | "bloques" | "noche" | "bosque" | "oceano">;
 
 const COMPASES = 4;
 const PASOS_POR_COMPAS = 16;
@@ -42,14 +42,6 @@ const triadasSynthwave: readonly (readonly number[])[] = [
   [55, 59, 62],
 ];
 const recorridoSynthwave: readonly number[] = [0, 1, 2, 1];
-
-const acordesLofi: readonly (readonly number[])[] = [
-  [57, 60, 64, 67],
-  [57, 60, 62, 65],
-  [55, 59, 62, 65],
-  [55, 59, 64, 67],
-];
-const raicesLofi = [45, 50, 43, 48];
 
 const raicesMinimal = [45, 45, 43, 41];
 const ticksMinimal: readonly (readonly number[])[] = [
@@ -92,22 +84,6 @@ function synthwave(): Partitura {
   return { pulsosPorMinuto: 100, pasosPorPulso: 4, swing: 0, pasos };
 }
 
-function lofi(): Partitura {
-  const pasos = porCompas((compas, indice) => {
-    const notas = acordesLofi.at(compas) ?? [];
-    const raiz = raicesLofi.at(compas) ?? 45;
-    const golpes: Golpe[] = [];
-    if (indice === 0 || indice === 10) golpes.push("kick");
-    if (indice === 4 || indice === 12) golpes.push("snare");
-    if (indice % 2 === 0) golpes.push("hat");
-    let acorde: Acorde | null = null;
-    if (indice === 0) acorde = { notas, pasos: 6 };
-    if (indice === 10) acorde = { notas, pasos: 5 };
-    return paso({ bajo: [0, 6, 10].includes(indice) ? raiz : null, acorde, golpes });
-  });
-  return { pulsosPorMinuto: 78, pasosPorPulso: 4, swing: 0.14, pasos };
-}
-
 function minimal(): Partitura {
   const pasos = porCompas((compas, indice) =>
     paso({
@@ -125,8 +101,6 @@ export function crearPartituraDe(nombre: PistaGenerada): Partitura {
       return ambiental();
     case "synthwave":
       return synthwave();
-    case "lofi":
-      return lofi();
     case "minimal":
       return minimal();
   }

@@ -2,6 +2,7 @@ import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "
 import { useState } from "react";
 import { proyectos } from "../datos/contenido.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
+import { FichaTecnologia } from "./IconoTecnologia.tsx";
 import { Seccion } from "./Seccion.tsx";
 
 const DESPLAZAMIENTO = 56;
@@ -73,9 +74,7 @@ export function Proyectos() {
                 <p>{proyecto.descripcion}</p>
                 <ul className="fichas">
                   {proyecto.tecnologias.map((tecnologia) => (
-                    <li key={tecnologia} className="ficha">
-                      {tecnologia}
-                    </li>
+                    <FichaTecnologia key={tecnologia} nombre={tecnologia} />
                   ))}
                 </ul>
                 <ul className="enlaces">
