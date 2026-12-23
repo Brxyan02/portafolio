@@ -70,12 +70,12 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <title>${titulo}</title>
 <style>
-@font-face { font-family: "Inter"; font-weight: 400; src: url(data:font/woff2;base64,${fuente("inter-latin-400-normal.woff2")}) format("woff2"); }
-@font-face { font-family: "Inter"; font-weight: 600; src: url(data:font/woff2;base64,${fuente("inter-latin-600-normal.woff2")}) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 400; src: url(data:font/woff2;base64,${fuente("space-grotesk-latin-400-normal.woff2")}) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; src: url(data:font/woff2;base64,${fuente("space-grotesk-latin-600-normal.woff2")}) format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(data:font/woff2;base64,${fuente("jetbrains-mono-latin-700-normal.woff2")}) format("woff2"); }
 @page { size: A4; margin: 12mm 14mm; }
 * { box-sizing: border-box; }
-body { margin: 0; color: #111; font: 400 9pt/1.38 "Inter", sans-serif; }
+body { margin: 0; color: #111; font: 400 9pt/1.38 "Space Grotesk", sans-serif; }
 h1 { margin: 0; font: 700 19pt/1.1 "JetBrains Mono", monospace; letter-spacing: -0.02em; }
 .rol { margin: 2pt 0 0; font-weight: 600; color: #0b6b34; }
 .enlaces { margin: 3pt 0 0; font-size: 8.5pt; }
