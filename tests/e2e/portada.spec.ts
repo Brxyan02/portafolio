@@ -484,7 +484,6 @@ test("la galería de AstroTwin cambia de captura con los botones y el teclado", 
 
 test("la captura se amplía en un diálogo con foco atrapado y Escape devuelve el foco", async ({ page }, info) => {
   await entrar(page);
-  await page.addStyleTag({ content: ".escena-kenburns { animation: none !important; }" });
   await page.locator("#proyectos").getByRole("tab", { name: /AstroTwin/ }).click();
   const galeria = page.locator("#proyectos").getByRole("group", { name: "Capturas de AstroTwin" });
   await galeria.scrollIntoViewIfNeeded();
@@ -508,7 +507,6 @@ test("la captura se amplía en un diálogo con foco atrapado y Escape devuelve e
 
 test("el visor ampliado también se cierra con su botón", async ({ page }) => {
   await entrar(page);
-  await page.addStyleTag({ content: ".escena-kenburns { animation: none !important; }" });
   await page.locator("#proyectos").getByRole("tab", { name: /AstroTwin/ }).click();
   const galeria = page.locator("#proyectos").getByRole("group", { name: "Capturas de AstroTwin" });
   await galeria.scrollIntoViewIfNeeded();

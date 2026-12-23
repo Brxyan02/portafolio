@@ -68,9 +68,14 @@ test("cada proyecto conserva sus enlaces y notas", async ({ page }) => {
   await entrar(page);
   const pestanas = explorador(page).getByRole("tab");
   const panel = explorador(page).getByRole("tabpanel");
+  await expect(panel.getByRole("link", { name: /Ver demo/ })).toHaveAttribute("href", "https://pos-hzue.onrender.com");
+  await expect(panel.getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/POS");
+  await expect(panel.getByRole("button", { name: "Ver video de la demo" })).toBeVisible();
   await pestanas.nth(1).click();
   await expect(explorador(page).locator(".escena")).toHaveCount(1);
   await expect(panel.getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/lector-filosofo");
+  await expect(panel.getByRole("link", { name: "Descargar APK" })).toHaveAttribute("href", "https://github.com/Brxyan02/lector-filosofo/releases/download/v0.1.0/lector-filosofo.apk");
+  await expect(panel.getByRole("button", { name: "Ver video" })).toBeVisible();
   await pestanas.nth(2).click();
   await expect(explorador(page).locator(".escena")).toHaveCount(1);
   await expect(panel.getByRole("link", { name: /Ver AstroTwin en vivo/ })).toHaveAttribute("href", "https://spacezzz.vercel.app/");
@@ -92,6 +97,8 @@ test("cada proyecto conserva sus enlaces y notas", async ({ page }) => {
 test("solo se carga la ilustración del proyecto activo", async ({ page }) => {
   await entrar(page);
   const pestanas = explorador(page).getByRole("tab");
+  await expect(explorador(page).locator(".ilustracion-svg")).toHaveCount(0);
+  await pestanas.nth(4).click();
   await expect(explorador(page).locator(".ilustracion-svg")).toHaveCount(1);
   await pestanas.nth(2).click();
   await expect(explorador(page).locator(".ilustracion-svg")).toHaveCount(0);
@@ -198,9 +205,10 @@ test("con movimiento reducido no hay rotación ni animaciones del escenario", as
   await page.goto("/");
   await expect(explorador(page).locator(".rotacion-barra")).toHaveCount(0);
   await expect(explorador(page).getByRole("button", { name: /rotación/ })).toHaveCount(0);
-  await expect(explorador(page).locator(".il-ticket")).toBeAttached();
-  expect(await explorador(page).locator(".il-ticket").evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
-  expect(await explorador(page).locator(".il-barra").first().evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
+  await explorador(page).getByRole("tab").nth(4).click();
+  await expect(explorador(page).locator(".il-nodo").first()).toBeAttached();
+  expect(await explorador(page).locator(".il-nodo").first().evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
+  expect(await explorador(page).locator(".il-paquete").first().evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
   const linea = explorador(page).locator(".escena-linea").first();
   expect(await linea.evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
   await explorador(page).getByRole("tab").nth(1).click();

@@ -1,8 +1,8 @@
 import { AnimatePresence, m } from "motion/react";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Fragment, Suspense, lazy, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { enlacesDeProyecto, etiquetasEstado, proyectos } from "../datos/contenido.ts";
-import type { Proyecto } from "../datos/contenido.ts";
+import type { Proyecto, VideoProyecto } from "../datos/contenido.ts";
 import { resumenesProyectos } from "../datos/resumenProyectos.ts";
 import {
   ESPERA_REANUDACION_MS,
@@ -22,6 +22,7 @@ import { rutaPublica } from "../utilidades/rutas.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { GaleriaCapturas } from "./GaleriaCapturas.tsx";
+import { VisorVideo } from "./VisorVideo.tsx";
 import { Icono } from "./Icono.tsx";
 import { Fichas } from "./secciones.tsx";
 import { Texto } from "./Texto.tsx";
@@ -107,9 +108,7 @@ function Visual({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
     <div className="escena-visual" onPointerMove={mover} onPointerLeave={soltar}>
       <div ref={interior} className="escena-visual-interior">
         {proyecto.capturas.length > 0 ? (
-          <div className="escena-kenburns">
-            <GaleriaCapturas proyecto={proyecto.nombre} capturas={proyecto.capturas} />
-          </div>
+          <GaleriaCapturas proyecto={proyecto.nombre} capturas={proyecto.capturas} />
         ) : proyecto.ilustracion === undefined ? null : (
           <Suspense fallback={null}>
             <Ilustracion id={proyecto.ilustracion} />
@@ -120,9 +119,21 @@ function Visual({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
   );
 }
 
+function BotonVideo({ video, alAbrir }: { video: VideoProyecto; alAbrir: () => void }) {
+  return (
+    <li>
+      <button type="button" className="boton boton-video" onClick={alAbrir}>
+        {video.etiqueta}
+      </button>
+    </li>
+  );
+}
+
 function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
   const resumen = resumenesProyectos[proyecto.id];
   const enlaces = enlacesDeProyecto(proyecto);
+  const [videoAbierto, setVideoAbierto] = useState(false);
+  const posicionVideo = proyecto.videoAntesDelRepositorio === true ? enlaces.findIndex((enlace) => enlace.url === proyecto.repositorio) : enlaces.length;
   const lineas =
     resumen === undefined
       ? []
@@ -160,16 +171,29 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
         </ul>
         {resumen?.cifra === undefined ? null : <CifraContada valor={resumen.cifra.valor} etiqueta={resumen.cifra.etiqueta} />}
         {proyecto.tecnologias.length > 0 ? <Fichas elementos={proyecto.tecnologias} /> : null}
-        {enlaces.length > 0 ? (
+        {enlaces.length > 0 || proyecto.video !== undefined ? (
           <ul className="acciones acciones-proyecto">
             {enlaces.map((enlace, indice) => (
-              <li key={enlace.url}>
-                <EnlaceExterno url={enlace.url} clase={indice === 0 && proyecto.demo !== undefined ? "boton boton-principal" : "boton"}>
-                  {enlace.etiqueta}
-                </EnlaceExterno>
-              </li>
+              <Fragment key={enlace.url}>
+                {proyecto.video !== undefined && indice === posicionVideo ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(true); }} /> : null}
+                <li>
+                  <EnlaceExterno url={enlace.url} clase={indice === 0 && (proyecto.demo !== undefined || proyecto.apk !== undefined) ? "boton boton-principal" : "boton"}>
+                    {enlace.etiqueta}
+                  </EnlaceExterno>
+                </li>
+              </Fragment>
             ))}
+            {proyecto.video !== undefined && posicionVideo >= enlaces.length ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(true); }} /> : null}
           </ul>
+        ) : null}
+        {proyecto.notaApk === undefined ? null : <p className="nota-proyecto">{proyecto.notaApk}</p>}
+        {videoAbierto && proyecto.video !== undefined ? (
+          <VisorVideo
+            video={proyecto.video}
+            alCerrar={() => {
+              setVideoAbierto(false);
+            }}
+          />
         ) : null}
         <details className="escena-detalles">
           <summary>
