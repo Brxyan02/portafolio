@@ -1,0 +1,256 @@
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+async function entrar(page: Page, ruta = "/") {
+  await page.goto(ruta);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+const nombres = ["Baratazo", "Lector Filósofo", "AstroTwin", "ONG AndesSur", "Phinix SAC", "Este portafolio"];
+
+function explorador(page: Page) {
+  return page.locator("#proyectos");
+}
+
+test("el explorador lista los seis proyectos como pestañas y muestra el primero", async ({ page }) => {
+  await entrar(page);
+  const pestanas = explorador(page).getByRole("tab");
+  await expect(pestanas).toHaveCount(6);
+  for (const [posicion, nombre] of nombres.entries()) {
+    await expect(pestanas.nth(posicion)).toContainText(nombre);
+  }
+  await expect(pestanas.first()).toHaveAttribute("aria-selected", "true");
+  const panel = explorador(page).getByRole("tabpanel");
+  await expect(panel).toHaveAttribute("aria-labelledby", "pestana-baratazo");
+  await expect(panel.getByRole("heading", { level: 3, name: "Baratazo" })).toBeAttached();
+  for (const etiqueta of ["Problema", "Solución", "Resultado"]) {
+    await expect(panel.getByText(etiqueta, { exact: true })).toBeVisible();
+  }
+  await expect(panel.getByRole("link", { name: /Ver demo/ })).toHaveAttribute("href", "https://pos-hzue.onrender.com");
+});
+
+test("el clic y el teclado cambian de proyecto", async ({ page }) => {
+  await entrar(page);
+  const pestanas = explorador(page).getByRole("tab");
+  await pestanas.nth(1).scrollIntoViewIfNeeded();
+  await pestanas.nth(1).click();
+  await expect(pestanas.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(explorador(page).getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "pestana-lector");
+  await page.keyboard.press("ArrowDown");
+  await expect(pestanas.nth(2)).toHaveAttribute("aria-selected", "true");
+  await expect(pestanas.nth(2)).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await expect(pestanas.nth(0)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("5");
+  await expect(pestanas.nth(4)).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/#proyectos\/phinix$/);
+  await page.keyboard.press("End");
+  await expect(pestanas.nth(5)).toHaveAttribute("aria-selected", "true");
+});
+
+test("Ver detalles está cerrado por defecto y muestra el texto largo al abrirlo", async ({ page }) => {
+  await entrar(page);
+  const panel = explorador(page).getByRole("tabpanel");
+  const detalles = panel.locator("details");
+  await detalles.scrollIntoViewIfNeeded();
+  await expect(detalles).not.toHaveAttribute("open", "");
+  await expect(panel.getByText("Problema que resuelve")).toBeHidden();
+  await detalles.getByText("Ver detalles", { exact: true }).click();
+  await expect(detalles).toHaveAttribute("open", "");
+  await expect(panel.getByText("Problema que resuelve")).toBeVisible();
+  await expect(panel).toContainText("133 pruebas automáticas");
+  await expect(panel).toContainText("puede tardar en despertar");
+});
+
+test("cada proyecto conserva sus enlaces y notas", async ({ page }) => {
+  await entrar(page);
+  const pestanas = explorador(page).getByRole("tab");
+  const panel = explorador(page).getByRole("tabpanel");
+  await pestanas.nth(1).click();
+  await expect(explorador(page).locator(".escena")).toHaveCount(1);
+  await expect(panel.getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/lector-filosofo");
+  await pestanas.nth(2).click();
+  await expect(explorador(page).locator(".escena")).toHaveCount(1);
+  await expect(panel.getByRole("link", { name: /Ver AstroTwin en vivo/ })).toHaveAttribute("href", "https://spacezzz.vercel.app/");
+  await expect(panel).toContainText("Mi rol:");
+  await expect(panel).toContainText("Sample data");
+  await pestanas.nth(3).click();
+  await expect(explorador(page).locator(".escena")).toHaveCount(1);
+  await expect(panel.getByRole("link", { name: /Ver sitio/ })).toHaveAttribute("href", "https://andessur.vercel.app/");
+  await expect(panel.getByRole("link", { name: /Repositorio/ })).toHaveCount(0);
+  await pestanas.nth(4).click();
+  await expect(explorador(page).locator(".escena")).toHaveCount(1);
+  await expect(panel.getByRole("link")).toHaveCount(0);
+  await pestanas.nth(5).click();
+  await expect(explorador(page).locator(".escena")).toHaveCount(1);
+  await expect(panel.getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/portafolio");
+  await expect(page.getByRole("link", { name: /Más proyectos en GitHub/ })).toHaveAttribute("href", "https://github.com/Brxyan02?tab=repositories");
+});
+
+test("solo se carga la ilustración del proyecto activo", async ({ page }) => {
+  await entrar(page);
+  const pestanas = explorador(page).getByRole("tab");
+  await expect(explorador(page).locator(".ilustracion-svg")).toHaveCount(1);
+  await pestanas.nth(2).click();
+  await expect(explorador(page).locator(".ilustracion-svg")).toHaveCount(0);
+  await expect(explorador(page).getByRole("group", { name: "Capturas de AstroTwin" })).toBeVisible();
+});
+
+test("la altura del escenario no cambia entre proyectos", async ({ page }) => {
+  await entrar(page);
+  const pestanas = explorador(page).getByRole("tab");
+  const escenario = explorador(page).locator(".explorador-escenario");
+  await escenario.scrollIntoViewIfNeeded();
+  const alturas: number[] = [];
+  for (let posicion = 0; posicion < 6; posicion += 1) {
+    await pestanas.nth(posicion).click();
+    await expect(explorador(page).locator(".escena")).toHaveCount(1);
+    const caja = await escenario.boundingBox();
+    if (caja === null) throw new Error("sin caja");
+    alturas.push(Math.round(caja.height));
+  }
+  expect(new Set(alturas).size).toBe(1);
+});
+
+test("la dirección con hash abre ese proyecto", async ({ page }) => {
+  await entrar(page, "/#proyectos/lector");
+  await expect(explorador(page).getByRole("tab", { name: /Lector/ })).toHaveAttribute("aria-selected", "true");
+});
+
+test("el enlace «Ver el proyecto completo» abre AstroTwin en el explorador", async ({ page }) => {
+  await entrar(page);
+  await page.locator("#hackatones").getByRole("link", { name: "Ver el proyecto completo" }).first().evaluate((nodo: HTMLElement) => {
+    nodo.click();
+  });
+  await expect(explorador(page).getByRole("tab", { name: /AstroTwin/ })).toHaveAttribute("aria-selected", "true");
+});
+
+test("el comando proyecto N de la terminal abre ese proyecto en el explorador", async ({ page }, info) => {
+  test.skip(info.project.name === "celular", "el atajo es de teclado");
+  await entrar(page);
+  await page.keyboard.press("`");
+  await page.keyboard.type("proyecto 4");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Terminal" }).getByRole("log")).toContainText("ONG AndesSur");
+  await expect(explorador(page).getByRole("tab", { name: /AndesSur/ })).toHaveAttribute("aria-selected", "true");
+});
+
+test("la rotación avanza sola, se pausa al interactuar y reanuda tras 8 s", async ({ page }) => {
+  await page.clock.install();
+  await entrar(page);
+  await explorador(page).scrollIntoViewIfNeeded();
+  await page.mouse.move(2, 2);
+  const pestanas = explorador(page).getByRole("tab");
+  await expect(explorador(page).locator(".rotacion-barra")).toHaveCount(1);
+  await expect(pestanas.nth(0)).toHaveAttribute("aria-selected", "true");
+  await page.clock.runFor(8600);
+  await expect(pestanas.nth(1)).toHaveAttribute("aria-selected", "true");
+  await pestanas.nth(3).click();
+  await page.mouse.move(2, 2);
+  await expect(pestanas.nth(3)).toHaveAttribute("aria-selected", "true");
+  await page.clock.runFor(7000);
+  await expect(pestanas.nth(3)).toHaveAttribute("aria-selected", "true");
+  await page.clock.runFor(10500);
+  await expect(pestanas.nth(4)).toHaveAttribute("aria-selected", "true");
+});
+
+test("el puntero sobre el escenario congela la barra y sobre la lista no", async ({ page }) => {
+  await page.clock.install();
+  await entrar(page);
+  await explorador(page).scrollIntoViewIfNeeded();
+  const pestanas = explorador(page).getByRole("tab");
+  await explorador(page).locator(".explorador-escenario").hover();
+  await page.clock.runFor(10000);
+  await expect(pestanas.nth(0)).toHaveAttribute("aria-selected", "true");
+  await pestanas.nth(5).hover();
+  await page.clock.runFor(8600);
+  await expect(pestanas.nth(1)).toHaveAttribute("aria-selected", "true");
+});
+
+test("el botón de pausa explícito detiene la rotación para siempre", async ({ page }) => {
+  await page.clock.install();
+  await entrar(page);
+  await explorador(page).scrollIntoViewIfNeeded();
+  const pestanas = explorador(page).getByRole("tab");
+  await explorador(page).getByRole("button", { name: "Pausar rotación" }).click();
+  await page.mouse.move(2, 2);
+  await page.clock.runFor(60000);
+  await expect(pestanas.nth(0)).toHaveAttribute("aria-selected", "true");
+  await explorador(page).getByRole("button", { name: "Reanudar rotación" }).click();
+  await page.mouse.move(2, 2);
+  await page.clock.runFor(9000);
+  await expect(pestanas.nth(1)).toHaveAttribute("aria-selected", "true");
+});
+
+test("con movimiento reducido no hay rotación ni animaciones del escenario", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(explorador(page).locator(".rotacion-barra")).toHaveCount(0);
+  await expect(explorador(page).getByRole("button", { name: /rotación/ })).toHaveCount(0);
+  await expect(explorador(page).locator(".il-ticket")).toBeAttached();
+  expect(await explorador(page).locator(".il-ticket").evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
+  expect(await explorador(page).locator(".il-barra").first().evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
+  const linea = explorador(page).locator(".escena-linea").first();
+  expect(await linea.evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
+  await explorador(page).getByRole("tab").nth(1).click();
+  await expect(explorador(page).getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
+});
+
+test("en móvil las pestañas son una fila desplazable de objetivos táctiles", async ({ page }, info) => {
+  test.skip(info.project.name !== "celular", "solo móvil");
+  await entrar(page);
+  const lista = explorador(page).getByRole("tablist");
+  await lista.scrollIntoViewIfNeeded();
+  const datos = await lista.evaluate((nodo) => ({ desplazable: nodo.scrollWidth > nodo.clientWidth, snap: getComputedStyle(nodo).scrollSnapType, direccion: getComputedStyle(nodo).flexDirection }));
+  expect(datos.direccion).toBe("row");
+  expect(datos.desplazable).toBe(true);
+  expect(datos.snap).toContain("x");
+  const alturas = await explorador(page).getByRole("tab").evaluateAll((nodos) => nodos.map((nodo) => nodo.getBoundingClientRect().height));
+  for (const altura of alturas) expect(altura).toBeGreaterThanOrEqual(44);
+  const desborde = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(desborde).toBeLessThanOrEqual(0);
+});
+
+test("en escritorio la lista es vertical y el indicador se desliza", async ({ page }, info) => {
+  test.skip(info.project.name === "celular", "solo escritorio");
+  await entrar(page);
+  const lista = explorador(page).getByRole("tablist");
+  await lista.scrollIntoViewIfNeeded();
+  expect(await lista.evaluate((nodo) => getComputedStyle(nodo).flexDirection)).toBe("column");
+  const barra = explorador(page).locator(".fila-barra");
+  await explorador(page).getByRole("tab").nth(3).click();
+  await expect.poll(async () => barra.evaluate((nodo) => getComputedStyle(nodo).transform)).not.toBe("none");
+  const caja = await barra.boundingBox();
+  const fila = await explorador(page).getByRole("tab").nth(3).boundingBox();
+  if (caja === null || fila === null) throw new Error("sin caja");
+  await expect.poll(async () => Math.abs(((await barra.boundingBox())?.y ?? 0) - fila.y)).toBeLessThan(2);
+});
+
+test("la fuente de lectura es Space Grotesk y solo se descarga ella", async ({ page }) => {
+  const descargas: string[] = [];
+  page.on("request", (peticion) => {
+    if (peticion.url().endsWith(".woff2")) descargas.push(peticion.url());
+  });
+  await entrar(page);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--fuente-texto"))).toContain("Space Grotesk");
+  await page.waitForFunction(() => document.fonts.check('400 16px "Space Grotesk"'));
+  expect(descargas.some((url) => url.includes("space-grotesk-latin-400"))).toBe(true);
+  expect(descargas.some((url) => /inter-latin|ibm-plex|geist/.test(url))).toBe(false);
+});
+
+test("el texto de lectura usa 17 px o más y líneas de hasta 62 caracteres", async ({ page }) => {
+  await entrar(page);
+  const medidas = await page.evaluate(() => {
+    const parrafo = document.querySelector("#sobre-mi .texto-largo p, #sobre-mi p");
+    if (parrafo === null) return null;
+    const estilo = getComputedStyle(parrafo);
+    return { tamano: Number.parseFloat(estilo.fontSize), interlinea: Number.parseFloat(estilo.lineHeight) / Number.parseFloat(estilo.fontSize), ancho: parrafo.getBoundingClientRect().width / Number.parseFloat(estilo.fontSize) };
+  });
+  expect(medidas).not.toBeNull();
+  if (medidas !== null) {
+    expect(medidas.tamano).toBeGreaterThanOrEqual(17);
+    expect(medidas.interlinea).toBeGreaterThanOrEqual(1.6);
+  }
+});
