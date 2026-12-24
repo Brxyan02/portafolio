@@ -115,6 +115,7 @@ export function PantallaCompleta({ titulo, leyenda, alCerrar, navegacion, childr
                   }}
                 >
                   <img src={rutaPublica(captura.src)} alt="" width={captura.ancho} height={captura.alto} decoding="async" />
+                  {captura.video === undefined ? null : <span className="galeria-play" aria-hidden="true" />}
                 </button>
               </li>
             ))}

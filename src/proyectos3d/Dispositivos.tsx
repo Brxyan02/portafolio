@@ -2,7 +2,7 @@ import { AnimatePresence, m, useAnimationControls } from "motion/react";
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import type { Captura } from "../datos/contenido.ts";
-import { rutaPublica } from "../utilidades/rutas.ts";
+import { Medio } from "./Medio.tsx";
 import { anguloDeCarrusel, esMovil, pasoDeCarrusel, radioDeCarrusel } from "./escena3d.ts";
 
 const curva = [0.22, 1, 0.36, 1] as const;
@@ -25,8 +25,8 @@ const planas = {
   salir: { opacity: 0 },
 };
 
-function imagen(captura: Captura, clase: string, descrita = false) {
-  return <img className={clase} src={rutaPublica(captura.src)} alt={descrita ? captura.alt : ""} width={captura.ancho} height={captura.alto} decoding="async" draggable={false} />;
+function imagen(captura: Captura, clase: string, descrita = false, enEscena = false) {
+  return <Medio captura={captura} clase={clase} descrita={descrita} enEscena={enEscena} />;
 }
 
 function useGiro(indice: number, reducido: boolean) {
@@ -78,7 +78,7 @@ export function Telefono({ captura, indice, direccion, reducido, siguiente, clas
                 exit="salir"
                 transition={{ duration: reducido ? 0 : 0.62, ease: curva }}
               >
-                {imagen(captura, `tel-imagen tel-${ajuste}`, girar)}
+                {imagen(captura, `tel-imagen tel-${ajuste}`, girar, true)}
               </m.div>
             </AnimatePresence>
           </div>
@@ -110,7 +110,7 @@ function PantallaVolteo({ captura, direccion, reducido }: PropiedadesPantalla) {
           exit="salir"
           transition={{ duration: reducido ? 0 : 0.7, ease: curva }}
         >
-          {imagen(captura, "volteo-imagen", true)}
+          {imagen(captura, "volteo-imagen", true, true)}
         </m.div>
       </AnimatePresence>
     </div>
@@ -149,7 +149,7 @@ export function Navegador({ capturas, indice, solo = false }: { capturas: readon
         <div className="nav3d-tira" style={{ transform: `translateY(${String(-(indice / Math.max(total, 1)) * 100)}%)`, height: `${String(total * 100)}%` }}>
           {capturas.map((captura, posicion) => (
             <div key={captura.src} className="nav3d-hoja" data-actual={posicion === indice}>
-              {imagen(captura, "nav3d-imagen", posicion === indice)}
+              {imagen(captura, "nav3d-imagen", posicion === indice, posicion === indice)}
             </div>
           ))}
         </div>

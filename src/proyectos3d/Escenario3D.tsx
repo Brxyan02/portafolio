@@ -5,6 +5,8 @@ import { leyendasDecorativas } from "../datos/leyendas.ts";
 import { GaleriaCapturas } from "../componentes/GaleriaCapturas.tsx";
 import type { ContextoMarco } from "../componentes/GaleriaCapturas.tsx";
 import { PantallaCompleta } from "../componentes/PantallaCompleta.tsx";
+import { ContextoMedio, conexionPermiteVideo, debeReproducir } from "./contextoMedio.ts";
+import type { PreferenciaVideo } from "./contextoMedio.ts";
 import { CapasPhinix, TerminalEnCapas } from "./Capas.tsx";
 import { CarruselCurvo, Laptop, Navegador, Planeta, Telefono } from "./Dispositivos.tsx";
 import { INCLINACION_MAXIMA, indicePrincipal, partirCapturas } from "./escena3d.ts";
@@ -67,13 +69,18 @@ function Escena3D({ children, reducido }: { children: ReactNode; reducido: boole
 const etiquetasGrupo: Readonly<Record<GrupoCaptura, string>> = { publico: "Sitio público", cms: "CMS propio" };
 const ordenGrupos: readonly GrupoCaptura[] = ["publico", "cms"];
 
-export default function Escenario3D({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
+export default function Escenario3D({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: boolean; activo: boolean }) {
   const [grupo, setGrupo] = useState<GrupoCaptura>("publico");
+  const [preferencia, setPreferencia] = useState<PreferenciaVideo>("auto");
+  const [permitido] = useState(() => !reducido && conexionPermiteVideo());
   if (proyecto.capturas.length === 0) return <EscenaDecorativa proyecto={proyecto} reducido={reducido} />;
   const conGrupos = proyecto.capturas.some((captura) => captura.grupo === "cms");
   const capturas = conGrupos ? proyecto.capturas.filter((captura) => (captura.grupo ?? "publico") === grupo) : proyecto.capturas;
+  const reproduciendo = debeReproducir({ activo: true, detenido: false, completa: false, preferencia, permitido }, true);
+  const estado = { activo, detenido: false, completa: false, preferencia, permitido };
   return (
-    <div className="e3d-grupos">
+    <ContextoMedio value={estado}>
+    <div className="e3d-grupos" data-pestanas={conGrupos}>
       {conGrupos ? (
         <div className="e3d-pestanas" role="group" aria-label="Qué mostrar">
           {ordenGrupos.map((opcion) => (
@@ -95,6 +102,20 @@ export default function Escenario3D({ proyecto, reducido }: { proyecto: Proyecto
         key={grupo}
         proyecto={proyecto.nombre}
         capturas={capturas}
+        herramientas={(contexto) =>
+          contexto.capturas.at(contexto.indice)?.video === undefined ? null : (
+            <button
+              type="button"
+              className="e3d-herramienta"
+              aria-label={reproduciendo ? "Pausar video" : "Reproducir video"}
+              onClick={() => {
+                setPreferencia(reproduciendo ? "pausar" : "reproducir");
+              }}
+            >
+              <span aria-hidden="true">{reproduciendo ? "❚❚" : "▶"}</span>
+            </button>
+          )
+        }
         marco={(contexto) => (
           <Escena3D reducido={reducido}>
             <Marco proyecto={proyecto} contexto={contexto} reducido={reducido} />
@@ -102,6 +123,7 @@ export default function Escenario3D({ proyecto, reducido }: { proyecto: Proyecto
         )}
       />
     </div>
+    </ContextoMedio>
   );
 }
 

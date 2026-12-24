@@ -55,7 +55,25 @@ export function VisorImagen({ titulo, capturas, indice, alCambiar, alCerrar }: P
   return (
     <dialog ref={dialogo} className="visor-imagen" aria-label={`Captura ampliada de ${titulo}`} onClose={alCerrar} onKeyDown={alPulsar} onClick={alHacerClic}>
       <div className="visor-imagen-contenido">
-        <img className="visor-imagen-foto" src={rutaPublica(actual.src)} alt={actual.alt} width={actual.ancho} height={actual.alto} />
+        {actual.video === undefined ? (
+          <img className="visor-imagen-foto" src={rutaPublica(actual.src)} alt={actual.alt} width={actual.ancho} height={actual.alto} />
+        ) : (
+          <video
+            key={actual.video.src}
+            className="visor-imagen-foto"
+            controls
+            playsInline
+            muted
+            preload="none"
+            poster={rutaPublica(actual.video.poster)}
+            width={actual.video.ancho}
+            height={actual.video.alto}
+            aria-label={actual.alt}
+          >
+            {actual.video.srcWebm === undefined ? null : <source src={rutaPublica(actual.video.srcWebm)} type="video/webm" />}
+            <source src={rutaPublica(actual.video.src)} type="video/mp4" />
+          </video>
+        )}
         <p className="visor-imagen-pie">
           <span>{actual.alt}</span>
           <span className="galeria-cuenta">

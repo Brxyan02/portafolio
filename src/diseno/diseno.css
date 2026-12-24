@@ -839,8 +839,8 @@ html {
 }
 
 @media (min-width: 1000px) {
-  .escena-visual {
-    height: clamp(34rem, 82svh, 64rem);
+  .explorador-escenario {
+    --alto-escena: clamp(34rem, 82svh, 64rem);
   }
 
   .explorador {
@@ -902,5 +902,91 @@ html {
     right: auto;
     bottom: 0.9rem;
     left: 12.2rem;
+  }
+}
+
+.cursor-flecha {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid rgb(74 222 128 / 0.55);
+  border-radius: 50%;
+  background: rgb(8 28 18 / 0.55);
+  box-shadow: 0 0 28px rgb(74 222 128 / 0.35);
+  backdrop-filter: blur(8px);
+  color: var(--acento);
+  pointer-events: none;
+  transform: translate3d(-200px, -200px, 0) scale(0);
+}
+
+.cursor-flecha-icono {
+  display: grid;
+  place-items: center;
+}
+
+.cursor-flecha[data-zona="anterior"] .cursor-flecha-icono svg {
+  transform: rotate(180deg);
+}
+
+html[data-cursor-flecha] .explorador-escenario,
+html[data-cursor-flecha] .explorador-escenario * {
+  cursor: none !important;
+}
+
+html[data-cursor-flecha] .cursor-anillo,
+html[data-cursor-flecha] .halo-puntero {
+  opacity: 0;
+}
+
+.escena-flecha {
+  position: absolute;
+  top: calc(var(--alto-escena) / 2);
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 1px solid rgb(74 222 128 / 0.4);
+  border-radius: 50%;
+  background: rgb(8 28 18 / 0.5);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  color: var(--acento);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    transform 180ms var(--curva),
+    background-color 200ms ease-out;
+}
+
+.escena-flecha-anterior {
+  left: 0.75rem;
+}
+
+.escena-flecha-anterior svg {
+  transform: rotate(180deg);
+}
+
+.escena-flecha-siguiente {
+  right: 0.75rem;
+}
+
+.escena-flecha:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.escena-flecha:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .escena-flecha:hover {
+    background: rgb(20 70 45 / 0.75);
   }
 }

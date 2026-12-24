@@ -111,6 +111,7 @@
 }
 
 .pc-miniatura {
+  position: relative;
   display: block;
   width: 5.5rem;
   aspect-ratio: 16 / 10;

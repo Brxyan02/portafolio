@@ -34,6 +34,16 @@ describe("medios de los proyectos", () => {
     }
   });
 
+  it("el video es la primera escena de Baratazo, Lector Filósofo y AndesSur, con webm y mp4", () => {
+    for (const id of ["baratazo", "lector", "andessur"]) {
+      const proyecto = proyectos.find((candidato) => candidato.id === id);
+      const primera = proyecto?.capturas.at(0);
+      expect(primera?.video, id).toBeDefined();
+      expect(primera?.video?.srcWebm, id).toBeDefined();
+      expect(primera?.src).toBe(primera?.video?.poster);
+    }
+  });
+
   it("el APK apunta a un archivo de la release v0.1.0", () => {
     const lector = proyectos.find((proyecto) => proyecto.id === "lector");
     expect(lector?.apk).toBe("https://github.com/Brxyan02/lector-filosofo/releases/download/v0.1.0/lector-filosofo.apk");
@@ -42,9 +52,9 @@ describe("medios de los proyectos", () => {
   it("AndesSur reparte sus capturas entre el sitio público y el CMS propio", () => {
     const andessur = proyectos.find((proyecto) => proyecto.id === "andessur");
     const capturas = andessur?.capturas ?? [];
-    expect(capturas).toHaveLength(10);
-    expect(capturas.filter((captura) => captura.grupo === "publico")).toHaveLength(6);
-    expect(capturas.filter((captura) => captura.grupo === "cms")).toHaveLength(4);
+    expect(capturas).toHaveLength(12);
+    expect(capturas.filter((captura) => captura.grupo === "publico")).toHaveLength(7);
+    expect(capturas.filter((captura) => captura.grupo === "cms")).toHaveLength(5);
     for (const captura of capturas) expect(captura.alt).not.toMatch(/@|\b\d{9}\b|contraseña|iniciar sesión/i);
   });
 

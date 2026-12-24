@@ -15,6 +15,7 @@ export interface Captura {
   ancho: number;
   alto: number;
   grupo?: GrupoCaptura;
+  video?: VideoProyecto;
 }
 
 export interface VideoProyecto {
@@ -366,7 +367,12 @@ export const capturasAndesSur: readonly Captura[] = [
 
 export const notaDatosDeEjemplo = "Los datos que muestra la app son de ejemplo (la propia app lo indica con «Sample data»).";
 
-export const proyectos: readonly Proyecto[] = [
+export function escenaDeVideo(video: VideoProyecto, alt: string, grupo?: GrupoCaptura): Captura {
+  const base = { src: video.poster, alt, ancho: video.ancho, alto: video.alto, video };
+  return grupo === undefined ? base : { ...base, grupo };
+}
+
+const proyectosBase: readonly Proyecto[] = [
   {
     id: "baratazo",
     ilustracion: "baratazo",
@@ -388,6 +394,7 @@ export const proyectos: readonly Proyecto[] = [
     notaDemo: "Si estuvo inactiva, la demo puede tardar en despertar: espera unos segundos.",
     video: {
       src: "imagenes/proyectos/baratazo-demo.mp4",
+      srcWebm: "imagenes/proyectos/baratazo-demo.webm",
       poster: "imagenes/proyectos/baratazo-demo-poster.webp",
       etiqueta: "Ver video de la demo",
       titulo: "Baratazo: una venta de principio a fin",
@@ -420,6 +427,7 @@ export const proyectos: readonly Proyecto[] = [
     videoAntesDelRepositorio: true,
     video: {
       src: "imagenes/proyectos/lector-demo.mp4",
+      srcWebm: "imagenes/proyectos/lector-demo.webm",
       poster: "imagenes/proyectos/lector-demo-poster.webp",
       etiqueta: "Ver video",
       titulo: "Lector Filósofo en el celular",
@@ -531,6 +539,23 @@ export const proyectos: readonly Proyecto[] = [
     capturas: [],
   },
 ];
+
+function conEscenasDeVideo(proyecto: Proyecto): Proyecto {
+  const { video, videosAdicionales } = proyecto;
+  if (video === undefined) return proyecto;
+  if (proyecto.id === "baratazo") return { ...proyecto, capturas: [escenaDeVideo(video, "Video de la demo de Baratazo: una venta de principio a fin"), ...proyecto.capturas] };
+  if (proyecto.id === "lector") return { ...proyecto, capturas: [escenaDeVideo(video, "Video de Lector Filósofo: el reproductor siguiendo el texto de un libro"), ...proyecto.capturas] };
+  if (proyecto.id === "andessur") {
+    const cms = videosAdicionales?.at(0);
+    const publicas = proyecto.capturas.filter((captura) => captura.grupo !== "cms");
+    const deCms = proyecto.capturas.filter((captura) => captura.grupo === "cms");
+    const escenasCms = cms === undefined ? [] : [escenaDeVideo(cms, "Video del recorrido por el CMS propio de AndesSur", "cms")];
+    return { ...proyecto, capturas: [escenaDeVideo(video, "Video del recorrido por el sitio público de AndesSur", "publico"), ...publicas, ...escenasCms, ...deCms] };
+  }
+  return proyecto;
+}
+
+export const proyectos: readonly Proyecto[] = proyectosBase.map(conEscenasDeVideo);
 
 export const masProyectos: EnlaceExterno = { etiqueta: "Más proyectos en GitHub", url: "https://github.com/Brxyan02?tab=repositories" };
 

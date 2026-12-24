@@ -1,9 +1,10 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { Captura } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
 import { leyendaDe } from "../datos/leyendas.ts";
+import { ContextoMedio } from "../proyectos3d/contextoMedio.ts";
 import { PantallaCompleta } from "./PantallaCompleta.tsx";
 import { VisorImagen } from "./VisorImagen.tsx";
 
@@ -31,9 +32,11 @@ interface Propiedades {
   proyecto: string;
   capturas: readonly Captura[];
   marco?: (contexto: ContextoMarco) => ReactNode;
+  herramientas?: (contexto: ContextoMarco) => ReactNode;
 }
 
-export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
+export function GaleriaCapturas({ proyecto, capturas, marco, herramientas }: Propiedades) {
+  const medio = useContext(ContextoMedio);
   const [indice, setIndice] = useState(0);
   const [direccion, setDireccion] = useState(1);
   const [ampliada, setAmpliada] = useState(false);
@@ -119,7 +122,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
             />
           </AnimatePresence>
         ) : (
-          marco({ capturas, indice, direccion })
+          <ContextoMedio value={{ ...medio, detenido: medio.detenido || ampliada || completa }}>{marco({ capturas, indice, direccion })}</ContextoMedio>
         )}
         <button
           type="button"
@@ -135,6 +138,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
             </span>
           )}
         </button>
+        {marco === undefined ? null : herramientas?.({ capturas, indice, direccion })}
         {marco === undefined ? null : (
           <button
             type="button"
@@ -159,16 +163,18 @@ export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
       </p>
       {total > 1 ? (
         <div className="galeria-controles">
-          <button
-            type="button"
-            className="galeria-boton"
-            aria-label="Captura anterior"
-            onClick={() => {
-              irA(indice - 1);
-            }}
-          >
-            ←
-          </button>
+          {marco === undefined ? (
+            <button
+              type="button"
+              className="galeria-boton"
+              aria-label="Captura anterior"
+              onClick={() => {
+                irA(indice - 1);
+              }}
+            >
+              ←
+            </button>
+          ) : null}
           <ul className="galeria-miniaturas">
             {capturas.map((captura, posicion) => (
               <li key={captura.src}>
@@ -182,20 +188,23 @@ export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
                   }}
                 >
                   <img src={rutaPublica(captura.src)} alt="" width={captura.ancho} height={captura.alto} loading="lazy" decoding="async" />
+                  {captura.video === undefined ? null : <span className="galeria-play" aria-hidden="true" />}
                 </button>
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="galeria-boton"
-            aria-label="Captura siguiente"
-            onClick={() => {
-              irA(indice + 1);
-            }}
-          >
-            →
-          </button>
+          {marco === undefined ? (
+            <button
+              type="button"
+              className="galeria-boton"
+              aria-label="Captura siguiente"
+              onClick={() => {
+                irA(indice + 1);
+              }}
+            >
+              →
+            </button>
+          ) : null}
         </div>
       ) : null}
       {ampliada ? (
@@ -218,7 +227,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
             setCompleta(false);
           }}
         >
-          {marco({ capturas, indice, direccion })}
+          <ContextoMedio value={{ ...medio, detenido: false, completa: true }}>{marco({ capturas, indice, direccion })}</ContextoMedio>
         </PantallaCompleta>
       ) : null}
     </div>

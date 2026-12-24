@@ -127,6 +127,7 @@
 }
 
 .explorador-escenario {
+  --alto-escena: max(60svh, 26rem);
   position: relative;
   min-width: 0;
   overflow: hidden;
@@ -148,7 +149,7 @@
 
 .escena-visual {
   position: relative;
-  height: max(60svh, 26rem);
+  height: var(--alto-escena);
   overflow: hidden;
   border-bottom: 1px solid var(--borde);
   background:

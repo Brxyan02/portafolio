@@ -30,6 +30,7 @@ import "./explorador.css";
 
 const Ilustracion = lazy(() => import("./Ilustraciones.tsx").then((modulo) => ({ default: modulo.Ilustracion })));
 const Escenario3D = lazy(() => import("../proyectos3d/Escenario3D.tsx"));
+const CursorZonas = lazy(() => import("./CursorZonas.tsx"));
 
 const ids = proyectos.map((proyecto) => proyecto.id);
 const DESPLAZAMIENTO_ESCENA = 36;
@@ -98,12 +99,12 @@ function VisualPlano({ proyecto }: { proyecto: Proyecto }) {
   );
 }
 
-function Visual({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
+function Visual({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: boolean; activo: boolean }) {
   return (
     <div className="escena-visual" data-3d="true">
       <div className="escena-visual-interior">
         <Suspense fallback={<VisualPlano proyecto={proyecto} />}>
-          <Escenario3D proyecto={proyecto} reducido={reducido} />
+          <Escenario3D proyecto={proyecto} reducido={reducido} activo={activo} />
         </Suspense>
       </div>
     </div>
@@ -120,7 +121,7 @@ function BotonVideo({ video, alAbrir }: { video: VideoProyecto; alAbrir: () => v
   );
 }
 
-function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
+function Escena({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: boolean; activo: boolean }) {
   const resumen = resumenesProyectos[proyecto.id];
   const enlaces = enlacesDeProyecto(proyecto);
   const [videoAbierto, setVideoAbierto] = useState<VideoProyecto | null>(null);
@@ -136,7 +137,7 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
 
   return (
     <>
-      <Visual proyecto={proyecto} reducido={reducido} />
+      <Visual proyecto={proyecto} reducido={reducido} activo={activo} />
       <div className="escena-panel">
         <header className="escena-cabecera">
           <h3 className="escena-nombre">
@@ -246,6 +247,7 @@ export function ExploradorProyectos() {
   const barra = useRef<HTMLSpanElement>(null);
   const [reanudador] = useState(() => crearReanudador(ESPERA_REANUDACION_MS, setInteraccionReciente));
   const contenedor = useRef<HTMLDivElement>(null);
+  const escenario = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLDivElement>(null);
   const pestanas = useRef<(HTMLButtonElement | null)[]>([]);
   const total = proyectos.length;
@@ -262,13 +264,18 @@ export function ExploradorProyectos() {
     reanudador.registrar();
   }
 
-  function cambiarA(destino: number, escribirHash: boolean) {
-    if (destino !== indiceActual.current) setDireccion(direccionDeCambio(indiceActual.current, destino));
+  function cambiarA(destino: number, escribirHash: boolean, forzada?: 1 | -1) {
+    if (destino !== indiceActual.current) setDireccion(forzada ?? direccionDeCambio(indiceActual.current, destino));
     indiceActual.current = destino;
     setIndice(destino);
     pintarProgreso(0);
     const id = ids.at(destino);
     if (escribirHash && id !== undefined) window.history.replaceState(null, "", hashDeProyecto(id));
+  }
+
+  function irAProyecto(delta: 1 | -1) {
+    registrarInteraccion();
+    cambiarA((indiceActual.current + delta + total) % total, true, delta);
   }
 
   function elegirPorUsuario(destino: number, moverFoco: boolean) {
@@ -423,6 +430,7 @@ export function ExploradorProyectos() {
         )}
       </div>
       <div
+        ref={escenario}
         className="explorador-escenario"
         role="tabpanel"
         id="panel-proyecto"
@@ -444,6 +452,15 @@ export function ExploradorProyectos() {
           if (!evento.currentTarget.contains(evento.relatedTarget)) setFocoEnEscenario(false);
         }}
       >
+        <button type="button" className="escena-flecha escena-flecha-anterior" aria-label="Proyecto anterior" onClick={() => { irAProyecto(-1); }}>
+          <Icono nombre="flechaDerecha" tamano={30} />
+        </button>
+        <button type="button" className="escena-flecha escena-flecha-siguiente" aria-label="Proyecto siguiente" onClick={() => { irAProyecto(1); }}>
+          <Icono nombre="flechaDerecha" tamano={30} />
+        </button>
+        <Suspense fallback={null}>
+          <CursorZonas escenario={escenario} alAnterior={() => { irAProyecto(-1); }} alSiguiente={() => { irAProyecto(1); }} reducido={reducido} />
+        </Suspense>
         <AnimatePresence mode="popLayout" custom={direccion} initial={false}>
           <m.div
             key={actual.id}
@@ -455,7 +472,7 @@ export function ExploradorProyectos() {
             exit="salir"
             transition={{ duration: reducido ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Escena proyecto={actual} reducido={reducido} />
+            <Escena proyecto={actual} reducido={reducido} activo={enPantalla && pestanaVisible} />
           </m.div>
         </AnimatePresence>
       </div>

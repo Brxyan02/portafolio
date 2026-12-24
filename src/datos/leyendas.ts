@@ -1,4 +1,8 @@
 export const leyendasCapturas: Readonly<Record<string, string>> = {
+  "imagenes/proyectos/baratazo-demo-poster.webp": "Video: una venta de principio a fin",
+  "imagenes/proyectos/lector-demo-poster.webp": "Video: el reproductor siguiendo el texto",
+  "imagenes/proyectos/andessur-recorrido-sitio-poster.webp": "Video: recorrido por el sitio público",
+  "imagenes/proyectos/andessur-recorrido-cms-poster.webp": "Video: recorrido por el CMS propio",
   "imagenes/proyectos/baratazo-1-pago-mixto.webp": "Venta con carrito y pago mixto",
   "imagenes/proyectos/baratazo-2-descuento.webp": "Regla de descuento por porcentaje",
   "imagenes/proyectos/baratazo-3-anulacion.webp": "Comprobante interno y anulación con motivo",

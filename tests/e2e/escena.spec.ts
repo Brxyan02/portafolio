@@ -76,7 +76,7 @@ test("la pantalla completa también se cierra con su botón y no pausa para siem
   await expect(dialogo).toHaveCount(0);
 });
 
-test("AndesSur separa el sitio público del CMS propio y sus videos no se descargan antes de pulsar", async ({ page }) => {
+test("AndesSur separa el sitio público del CMS propio y su video del recorrido no se descarga otra vez al abrir el visor", async ({ page }) => {
   const peticiones: string[] = [];
   page.on("request", (peticion) => {
     if (/andessur.*\.(mp4|webm)$/.test(peticion.url())) peticiones.push(peticion.url());
@@ -84,14 +84,15 @@ test("AndesSur separa el sitio público del CMS propio y sus videos no se descar
   await abrirProyectos(page);
   await page.getByRole("tab", { name: /AndesSur/ }).click();
   const escena = visual(page);
-  await expect(escena.getByRole("group", { name: "Capturas de ONG AndesSur" }).locator(".galeria-miniatura")).toHaveCount(6);
+  await expect(escena.getByRole("group", { name: "Capturas de ONG AndesSur" }).locator(".galeria-miniatura")).toHaveCount(7);
   await escena.getByRole("button", { name: "CMS propio" }).click();
   await expect(escena.getByRole("button", { name: "CMS propio" })).toHaveAttribute("aria-pressed", "true");
-  await expect(escena.locator(".galeria-miniatura")).toHaveCount(4);
-  await expect(escena.locator(".galeria-pie")).toContainText("Páginas del sitio");
+  await expect(escena.locator(".galeria-miniatura")).toHaveCount(5);
+  await expect(escena.locator(".galeria-pie")).toContainText("Video: recorrido por el CMS propio");
   const panel = page.getByRole("tabpanel");
   await expect(panel.getByRole("button", { name: "Ver recorrido del sitio" })).toBeVisible();
-  expect(peticiones).toHaveLength(0);
+  expect(peticiones.every((url) => /recorrido-(sitio|cms)\.webm$/.test(url))).toBe(true);
+  const antes = peticiones.length;
   await panel.getByRole("button", { name: "Ver recorrido del CMS" }).click();
   const dialogo = page.getByRole("dialog", { name: /CMS propio de AndesSur/ });
   await expect(dialogo).toBeVisible();
@@ -103,7 +104,7 @@ test("AndesSur separa el sitio público del CMS propio y sus videos no se descar
   await expect(reproductor.locator("source").nth(1)).toHaveAttribute("type", "video/mp4");
   expect(await reproductor.evaluate((nodo: HTMLVideoElement) => nodo.autoplay)).toBe(false);
   await page.waitForTimeout(600);
-  expect(peticiones).toHaveLength(0);
+  expect(peticiones).toHaveLength(antes);
   await page.keyboard.press("Escape");
   await expect(dialogo).toHaveCount(0);
 });
@@ -168,4 +169,103 @@ test("el carrusel de logros se navega con teclado, botones y puntos, y solo el a
   await grupo.getByRole("button", { name: "Logro siguiente" }).click();
   await expect(logros.first()).toHaveAttribute("data-activo", "true");
   await expect(grupo.locator(".logros-cuenta")).toHaveText(/^1 \/ \d+$/);
+});
+
+function escenario(page: Page): Locator {
+  return page.locator(".explorador-escenario");
+}
+
+test("las flechas de proyecto están centradas verticalmente en la escena y cambian de proyecto", async ({ page }) => {
+  await abrirProyectos(page);
+  const centro = async (selector: Locator) => selector.evaluate((nodo) => nodo.getBoundingClientRect().top + nodo.getBoundingClientRect().height / 2);
+  const visualCentro = await centro(visual(page));
+  const anterior = page.getByRole("button", { name: "Proyecto anterior" });
+  const siguiente = page.getByRole("button", { name: "Proyecto siguiente" });
+  expect(Math.abs((await centro(anterior)) - visualCentro)).toBeLessThanOrEqual(8);
+  expect(Math.abs((await centro(siguiente)) - visualCentro)).toBeLessThanOrEqual(8);
+  const cajaA = await anterior.boundingBox();
+  const cajaS = await siguiente.boundingBox();
+  const cajaE = await escenario(page).boundingBox();
+  expect(cajaA?.width ?? 0).toBeGreaterThanOrEqual(56);
+  expect(cajaA?.x ?? 0).toBeLessThan((cajaE?.x ?? 0) + 40);
+  expect((cajaS?.x ?? 0) + (cajaS?.width ?? 0)).toBeGreaterThan((cajaE?.x ?? 0) + (cajaE?.width ?? 0) - 40);
+  const seleccionado = page.locator("#proyectos").getByRole("tab", { selected: true });
+  await expect(seleccionado).toContainText("Baratazo");
+  await siguiente.click();
+  await expect(seleccionado).toContainText("Lector");
+  await anterior.click();
+  await expect(seleccionado).toContainText("Baratazo");
+  await anterior.click();
+  await expect(seleccionado).toContainText("Este portafolio");
+});
+
+test("con puntero fino la zona derecha muestra el cursor-flecha y el clic avanza de proyecto", async ({ page }, info) => {
+  test.skip(info.project.name === "celular", "solo puntero fino");
+  await abrirProyectos(page);
+  const caja = await visual(page).boundingBox();
+  if (caja === null) throw new Error("sin caja");
+  const y = caja.y + caja.height * 0.3;
+  await page.mouse.move(caja.x + caja.width * 0.5, y);
+  await page.mouse.move(caja.x + caja.width * 0.8, y, { steps: 4 });
+  await expect(page.locator("html")).toHaveAttribute("data-cursor-flecha", "siguiente");
+  await expect(page.locator(".cursor-flecha")).toHaveAttribute("data-zona", "siguiente");
+  await page.mouse.click(caja.x + caja.width * 0.8, y);
+  await expect(page.locator("#proyectos").getByRole("tab", { selected: true })).toContainText("Lector");
+  await page.mouse.move(caja.x + caja.width * 0.5, y, { steps: 4 });
+  await expect(page.locator("html")).not.toHaveAttribute("data-cursor-flecha", /.+/);
+  await page.mouse.move(caja.x + caja.width * 0.1, y, { steps: 4 });
+  await expect(page.locator("html")).toHaveAttribute("data-cursor-flecha", "anterior");
+  await page.mouse.move(2, 2, { steps: 3 });
+  await expect(page.locator("html")).not.toHaveAttribute("data-cursor-flecha", /.+/);
+});
+
+test("el video del proyecto activo se reproduce en silencio y los demás no se descargan", async ({ page }) => {
+  const peticiones: string[] = [];
+  page.on("request", (peticion) => {
+    if (/(baratazo|lector|andessur).*\.(mp4|webm)$/.test(peticion.url())) peticiones.push(peticion.url());
+  });
+  await abrirProyectos(page);
+  const reproductor = visual(page).locator("video.medio-video");
+  await expect(reproductor).toHaveCount(1);
+  expect(await reproductor.evaluate((nodo: HTMLVideoElement) => ({ mudo: nodo.muted, bucle: nodo.loop, controles: nodo.controls }))).toEqual({ mudo: true, bucle: true, controles: false });
+  await expect(reproductor.locator("source").first()).toHaveAttribute("type", "video/webm");
+  await expect.poll(async () => reproductor.evaluate((nodo: HTMLVideoElement) => nodo.paused)).toBe(false);
+  expect(peticiones.every((url) => url.includes("baratazo"))).toBe(true);
+  await page.getByRole("button", { name: "Proyecto siguiente" }).click();
+  await expect(page.locator(".escena-visual")).toHaveCount(1);
+  await expect(page.locator("video.medio-video")).toHaveCount(1);
+  await expect(page.locator("video.medio-video source").first()).toHaveAttribute("src", /lector-demo\.webm$/);
+  await page.getByRole("tab", { name: /AstroTwin/ }).click();
+  await expect(page.locator("video.medio-video")).toHaveCount(0);
+  await visual(page).getByRole("button", { name: "Pantalla completa" }).click();
+  const completa = page.getByRole("dialog", { name: /en pantalla completa/ });
+  await expect(completa).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: /Baratazo/ }).click();
+  await visual(page).getByRole("button", { name: "Pantalla completa" }).click();
+  await expect(page.locator("video.medio-video")).toHaveCount(1);
+  expect(await page.locator("video.medio-video").evaluate((nodo: HTMLVideoElement) => nodo.controls)).toBe(true);
+  await page.keyboard.press("Escape");
+});
+
+test("el botón de pausa detiene el video y permite reanudarlo", async ({ page }) => {
+  await abrirProyectos(page);
+  await expect(visual(page).locator("video.medio-video")).toHaveCount(1);
+  await visual(page).getByRole("button", { name: "Pausar video" }).click();
+  await expect(visual(page).locator("video.medio-video")).toHaveCount(0);
+  await visual(page).getByRole("button", { name: "Reproducir video" }).click();
+  await expect(visual(page).locator("video.medio-video")).toHaveCount(1);
+});
+
+test.describe("con movimiento reducido", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("no hay autoplay y queda el póster con el botón de reproducir", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#proyectos").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await expect(page.locator("video.medio-video")).toHaveCount(0);
+    await expect(visual(page).getByRole("button", { name: "Reproducir video" })).toBeVisible();
+    await expect(visual(page).locator(".medio img").first()).toBeVisible();
+  });
 });
