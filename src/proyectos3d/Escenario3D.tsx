@@ -9,7 +9,7 @@ import { PantallaCompleta } from "../componentes/PantallaCompleta.tsx";
 import { ContextoMedio, conexionPermiteVideo } from "./contextoMedio.ts";
 import type { PreferenciaVideo } from "./contextoMedio.ts";
 import { BarraVideo } from "./BarraVideo.tsx";
-import { CapasPhinix, TerminalEnCapas } from "./Capas.tsx";
+import { DiagramaFlujo, DiagramaPhinix } from "./Diagramas.tsx";
 import { CarruselCurvo, Laptop, Navegador, Planeta, Telefono } from "./Dispositivos.tsx";
 import { INCLINACION_MAXIMA, indicePrincipal, partirCapturas } from "./escena3d.ts";
 import { useInclinacion } from "./useInclinacion.ts";
@@ -79,7 +79,7 @@ export default function Escenario3D({ proyecto, reducido, activo }: { proyecto: 
     setVideo((previo) => (entrando ? nodo : previo === nodo ? null : previo));
   }, []);
   const [permitido] = useState(() => !reducido && conexionPermiteVideo());
-  if (proyecto.capturas.length === 0) return <EscenaDecorativa proyecto={proyecto} reducido={reducido} />;
+  if (proyecto.capturas.length === 0) return <EscenaDecorativa proyecto={proyecto} reducido={reducido} activo={activo} />;
   const conGrupos = proyecto.capturas.some((captura) => captura.grupo === "cms");
   const capturas = conGrupos ? proyecto.capturas.filter((captura) => (captura.grupo ?? "publico") === grupo) : proyecto.capturas;
   const estado = { activo, detenido: false, completa: false, preferencia, permitido, alVideo };
@@ -146,14 +146,14 @@ export default function Escenario3D({ proyecto, reducido, activo }: { proyecto: 
   );
 }
 
-function EscenaDecorativa({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
+function EscenaDecorativa({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: boolean; activo: boolean }) {
   const [completa, setCompleta] = useState(false);
   const leyenda = leyendasDecorativas[proyecto.id] ?? proyecto.nombre;
-  const contenido = proyecto.id === "phinix" ? <CapasPhinix reducido={reducido} /> : <TerminalEnCapas />;
+  const contenido = proyecto.id === "phinix" ? <DiagramaPhinix reducido={reducido} activo={activo} /> : <DiagramaFlujo reducido={reducido} activo={activo} />;
   return (
     <div className="e3d-decorativa">
       <div className="e3d-marco">
-        <Escena3D reducido={reducido}>{contenido}</Escena3D>
+        {contenido}
         <button
           type="button"
           className="galeria-pantalla"
@@ -173,7 +173,7 @@ function EscenaDecorativa({ proyecto, reducido }: { proyecto: Proyecto; reducido
             setCompleta(false);
           }}
         >
-          <Escena3D reducido={reducido}>{contenido}</Escena3D>
+          {contenido}
         </PantallaCompleta>
       ) : null}
     </div>
