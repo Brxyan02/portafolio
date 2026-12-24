@@ -26,16 +26,17 @@ export interface ContextoMarco {
   capturas: readonly Captura[];
   indice: number;
   direccion: number;
+  irA: (destino: number) => void;
 }
 
 interface Propiedades {
   proyecto: string;
   capturas: readonly Captura[];
   marco?: (contexto: ContextoMarco) => ReactNode;
-  herramientas?: (contexto: ContextoMarco) => ReactNode;
+  barra?: (contexto: ContextoMarco) => ReactNode;
 }
 
-export function GaleriaCapturas({ proyecto, capturas, marco, herramientas }: Propiedades) {
+export function GaleriaCapturas({ proyecto, capturas, marco, barra }: Propiedades) {
   const medio = useContext(ContextoMedio);
   const [indice, setIndice] = useState(0);
   const [direccion, setDireccion] = useState(1);
@@ -63,6 +64,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco, herramientas }: Pro
   }
 
   if (actual === undefined) return null;
+  const contexto: ContextoMarco = { capturas, indice, direccion, irA };
 
   if (marco === undefined && capturas.every((captura) => captura.alto > captura.ancho)) {
     return (
@@ -122,7 +124,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco, herramientas }: Pro
             />
           </AnimatePresence>
         ) : (
-          <ContextoMedio value={{ ...medio, detenido: medio.detenido || ampliada || completa }}>{marco({ capturas, indice, direccion })}</ContextoMedio>
+          <ContextoMedio value={{ ...medio, detenido: medio.detenido || ampliada || completa }}>{marco(contexto)}</ContextoMedio>
         )}
         <button
           type="button"
@@ -138,7 +140,6 @@ export function GaleriaCapturas({ proyecto, capturas, marco, herramientas }: Pro
             </span>
           )}
         </button>
-        {marco === undefined ? null : herramientas?.({ capturas, indice, direccion })}
         {marco === undefined ? null : (
           <button
             type="button"
@@ -151,6 +152,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco, herramientas }: Pro
           </button>
         )}
       </div>
+      {marco === undefined ? null : barra?.(contexto)}
       <p className="galeria-pie" aria-live="polite">
         {marco === undefined ? (
           actual.alt
@@ -188,7 +190,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco, herramientas }: Pro
                   }}
                 >
                   <img src={rutaPublica(captura.src)} alt="" width={captura.ancho} height={captura.alto} loading="lazy" decoding="async" />
-                  {captura.video === undefined ? null : <span className="galeria-play" aria-hidden="true" />}
+                  {captura.video === undefined ? null : <span className="galeria-play" data-sonido={captura.video.tieneAudio} aria-hidden="true" />}
                 </button>
               </li>
             ))}
@@ -227,7 +229,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco, herramientas }: Pro
             setCompleta(false);
           }}
         >
-          <ContextoMedio value={{ ...medio, detenido: false, completa: true }}>{marco({ capturas, indice, direccion })}</ContextoMedio>
+          <ContextoMedio value={{ ...medio, detenido: false, completa: true }}>{marco(contexto)}</ContextoMedio>
         </PantallaCompleta>
       ) : null}
     </div>

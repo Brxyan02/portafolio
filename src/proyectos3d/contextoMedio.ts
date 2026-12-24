@@ -8,6 +8,7 @@ export interface EstadoMedio {
   completa: boolean;
   preferencia: PreferenciaVideo;
   permitido: boolean;
+  alVideo?: (nodo: HTMLVideoElement, entrando: boolean) => void;
 }
 
 export const ESTADO_MEDIO_INICIAL: EstadoMedio = { activo: false, detenido: false, completa: false, preferencia: "auto", permitido: false };

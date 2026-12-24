@@ -44,6 +44,12 @@ describe("medios de los proyectos", () => {
     }
   });
 
+  it("solo el video del Lector Filósofo declara audio", () => {
+    const conAudio = proyectos.flatMap((proyecto) => [proyecto.video, ...(proyecto.videosAdicionales ?? []), ...proyecto.capturas.map((captura) => captura.video)]).filter((video) => video?.tieneAudio === true);
+    expect(conAudio.length).toBeGreaterThan(0);
+    expect(conAudio.every((video) => video?.src.includes("lector-demo"))).toBe(true);
+  });
+
   it("el APK apunta a un archivo de la release v0.1.0", () => {
     const lector = proyectos.find((proyecto) => proyecto.id === "lector");
     expect(lector?.apk).toBe("https://github.com/Brxyan02/lector-filosofo/releases/download/v0.1.0/lector-filosofo.apk");

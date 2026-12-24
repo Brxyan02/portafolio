@@ -28,6 +28,7 @@ export interface VideoProyecto {
   ancho: number;
   alto: number;
   enlaceCompleto?: EnlaceExterno;
+  tieneAudio?: boolean;
 }
 
 export interface Proyecto {
@@ -431,9 +432,10 @@ const proyectosBase: readonly Proyecto[] = [
       poster: "imagenes/proyectos/lector-demo-poster.webp",
       etiqueta: "Ver video",
       titulo: "Lector Filósofo en el celular",
-      descripcion: "Video de 95 segundos, sin sonido, del reproductor siguiendo el texto de un libro.",
+      descripcion: "Video de 95 segundos, con sonido, del reproductor siguiendo el texto de un libro.",
       ancho: 360,
       alto: 820,
+      tieneAudio: true,
     },
     capturas: capturasLector,
   },

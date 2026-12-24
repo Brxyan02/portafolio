@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import type { VideoProyecto } from "../datos/contenido.ts";
+import { debeIniciarConSonido } from "../proyectos3d/preferenciaSonido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { Icono } from "./Icono.tsx";
@@ -49,6 +50,7 @@ export function VisorVideo({ video, alCerrar }: Propiedades) {
           className="visor-video-reproductor"
           data-vertical={vertical}
           controls
+          muted={!debeIniciarConSonido(video.tieneAudio)}
           playsInline
           preload="none"
           poster={rutaPublica(video.poster)}

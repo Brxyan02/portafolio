@@ -1,12 +1,14 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { GrupoCaptura, Proyecto } from "../datos/contenido.ts";
 import { leyendasDecorativas } from "../datos/leyendas.ts";
+import { Icono } from "../componentes/Icono.tsx";
 import { GaleriaCapturas } from "../componentes/GaleriaCapturas.tsx";
 import type { ContextoMarco } from "../componentes/GaleriaCapturas.tsx";
 import { PantallaCompleta } from "../componentes/PantallaCompleta.tsx";
-import { ContextoMedio, conexionPermiteVideo, debeReproducir } from "./contextoMedio.ts";
+import { ContextoMedio, conexionPermiteVideo } from "./contextoMedio.ts";
 import type { PreferenciaVideo } from "./contextoMedio.ts";
+import { BarraVideo } from "./BarraVideo.tsx";
 import { CapasPhinix, TerminalEnCapas } from "./Capas.tsx";
 import { CarruselCurvo, Laptop, Navegador, Planeta, Telefono } from "./Dispositivos.tsx";
 import { INCLINACION_MAXIMA, indicePrincipal, partirCapturas } from "./escena3d.ts";
@@ -72,12 +74,15 @@ const ordenGrupos: readonly GrupoCaptura[] = ["publico", "cms"];
 export default function Escenario3D({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: boolean; activo: boolean }) {
   const [grupo, setGrupo] = useState<GrupoCaptura>("publico");
   const [preferencia, setPreferencia] = useState<PreferenciaVideo>("auto");
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+  const alVideo = useCallback((nodo: HTMLVideoElement, entrando: boolean) => {
+    setVideo((previo) => (entrando ? nodo : previo === nodo ? null : previo));
+  }, []);
   const [permitido] = useState(() => !reducido && conexionPermiteVideo());
   if (proyecto.capturas.length === 0) return <EscenaDecorativa proyecto={proyecto} reducido={reducido} />;
   const conGrupos = proyecto.capturas.some((captura) => captura.grupo === "cms");
   const capturas = conGrupos ? proyecto.capturas.filter((captura) => (captura.grupo ?? "publico") === grupo) : proyecto.capturas;
-  const reproduciendo = debeReproducir({ activo: true, detenido: false, completa: false, preferencia, permitido }, true);
-  const estado = { activo, detenido: false, completa: false, preferencia, permitido };
+  const estado = { activo, detenido: false, completa: false, preferencia, permitido, alVideo };
   return (
     <ContextoMedio value={estado}>
     <div className="e3d-grupos" data-pestanas={conGrupos}>
@@ -102,20 +107,34 @@ export default function Escenario3D({ proyecto, reducido, activo }: { proyecto: 
         key={grupo}
         proyecto={proyecto.nombre}
         capturas={capturas}
-        herramientas={(contexto) =>
-          contexto.capturas.at(contexto.indice)?.video === undefined ? null : (
-            <button
-              type="button"
-              className="e3d-herramienta"
-              aria-label={reproduciendo ? "Pausar video" : "Reproducir video"}
-              onClick={() => {
-                setPreferencia(reproduciendo ? "pausar" : "reproducir");
-              }}
-            >
-              <span aria-hidden="true">{reproduciendo ? "❚❚" : "▶"}</span>
-            </button>
-          )
-        }
+        barra={(contexto) => (
+          <>
+            {contexto.capturas.at(contexto.indice)?.video === undefined ? null : (
+              <BarraVideo
+                video={video}
+                tieneAudio={contexto.capturas.at(contexto.indice)?.video?.tieneAudio === true}
+                alIniciar={() => {
+                  setPreferencia("reproducir");
+                }}
+              />
+            )}
+            {contexto.capturas.length < 2
+              ? null
+              : ([-1, 1] as const).map((paso) => (
+                  <button
+                    key={paso}
+                    type="button"
+                    className={paso < 0 ? "escena-flecha escena-flecha-anterior" : "escena-flecha escena-flecha-siguiente"}
+                    aria-label={paso < 0 ? "Captura anterior" : "Captura siguiente"}
+                    onClick={() => {
+                      contexto.irA(contexto.indice + paso);
+                    }}
+                  >
+                    <Icono nombre="flechaDerecha" tamano={30} />
+                  </button>
+                ))}
+          </>
+        )}
         marco={(contexto) => (
           <Escena3D reducido={reducido}>
             <Marco proyecto={proyecto} contexto={contexto} reducido={reducido} />

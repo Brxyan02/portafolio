@@ -7,35 +7,25 @@ import { Icono } from "./Icono.tsx";
 type Zona = "anterior" | "siguiente";
 
 interface Propiedades {
-  escenario: RefObject<HTMLElement | null>;
-  alAnterior: () => void;
-  alSiguiente: () => void;
+  raiz: RefObject<HTMLElement | null>;
+  alCambiar: (delta: 1 | -1) => void;
   reducido: boolean;
 }
 
-const BORDE_ZONA = 0.35;
-const EXCLUIDOS = "button:not(.galeria-ampliar), a, video, input, summary, [role='tab'], dialog, .e3d-pestanas, .galeria-controles";
-
-export function zonaDePuntero(relativo: number): Zona | null {
-  if (relativo <= BORDE_ZONA) return "anterior";
-  if (relativo >= 1 - BORDE_ZONA) return "siguiente";
-  return null;
-}
-
-export default function CursorZonas({ escenario, alAnterior, alSiguiente, reducido }: Propiedades) {
+export default function CursorZonas({ raiz, alCambiar, reducido }: Propiedades) {
   const flecha = useRef<HTMLDivElement>(null);
   const icono = useRef<HTMLSpanElement>(null);
-  const anterior = useEffectEvent(alAnterior);
-  const siguiente = useEffectEvent(alSiguiente);
+  const cambiar = useEffectEvent(alCambiar);
 
   useEffect(() => {
-    const contenedorNulo = escenario.current;
+    const contenedorNulo = raiz.current;
     const nodoNulo = flecha.current;
     if (contenedorNulo === null || nodoNulo === null) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const contenedor: HTMLElement = contenedorNulo;
     const nodo: HTMLDivElement = nodoNulo;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const raiz = document.documentElement;
+    const documento = document.documentElement;
+    const zonas = [...contenedor.querySelectorAll<HTMLElement>(".zona-lateral")];
     let zona: Zona | null = null;
     let x = puntero.x;
     let y = puntero.y;
@@ -43,17 +33,6 @@ export default function CursorZonas({ escenario, alAnterior, alSiguiente, reduci
     let velocidad = 0;
     let objetivo = 0;
     let cancelar: (() => void) | null = null;
-
-    function calcular(clienteX: number, clienteY: number, destino: EventTarget | null): Zona | null {
-      if (!(destino instanceof Element)) return null;
-      const visual = [...contenedor.querySelectorAll(".escena-visual")].at(-1);
-      if (visual === undefined) return null;
-      const caja = visual.getBoundingClientRect();
-      if (clienteX < caja.left || clienteX > caja.right || clienteY < caja.top || clienteY > caja.bottom) return null;
-      if (document.querySelector("dialog[open]") !== null) return null;
-      if (destino.closest(EXCLUIDOS) !== null) return null;
-      return zonaDePuntero((clienteX - caja.left) / caja.width);
-    }
 
     function tarea(): boolean {
       x = acercar(x, puntero.x, 0.4);
@@ -81,12 +60,19 @@ export default function CursorZonas({ escenario, alAnterior, alSiguiente, reduci
       zona = nueva;
       objetivo = nueva === null ? 0 : 1;
       if (nueva === null) {
-        delete raiz.dataset.cursorFlecha;
+        delete documento.dataset.cursorFlecha;
+        delete contenedor.dataset.borde;
       } else {
-        raiz.dataset.cursorFlecha = nueva;
+        documento.dataset.cursorFlecha = nueva;
+        contenedor.dataset.borde = nueva;
         nodo.setAttribute("data-zona", nueva);
       }
       cancelar ??= programar(tarea);
+    }
+
+    function zonaDe(elemento: Element | null): Zona | null {
+      const lado = elemento?.closest<HTMLElement>(".zona-lateral")?.dataset.zona;
+      return lado === "anterior" || lado === "siguiente" ? lado : null;
     }
 
     function alMover(evento: PointerEvent) {
@@ -94,24 +80,23 @@ export default function CursorZonas({ escenario, alAnterior, alSiguiente, reduci
         fijar(null);
         return;
       }
-      fijar(calcular(evento.clientX, evento.clientY, evento.target));
       if (zona !== null) cancelar ??= programar(tarea);
     }
 
+    function alEntrar(evento: PointerEvent) {
+      if (evento.pointerType !== "mouse") return;
+      fijar(zonaDe(evento.currentTarget instanceof Element ? evento.currentTarget : null));
+    }
+
     function alHacerClic(evento: MouseEvent) {
-      if (evento.detail === 0) return;
-      const destino = calcular(evento.clientX, evento.clientY, evento.target);
+      const destino = zonaDe(evento.currentTarget instanceof Element ? evento.currentTarget : null);
       if (destino === null) return;
-      evento.stopPropagation();
-      evento.preventDefault();
       if (!reducido) icono.current?.animate([{ transform: "scale(1)" }, { transform: "scale(1.4)" }, { transform: "scale(1)" }], { duration: 340, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-      if (destino === "anterior") anterior();
-      else siguiente();
+      cambiar(destino === "anterior" ? -1 : 1);
     }
 
     function alDesplazar() {
-      const bajo = document.elementFromPoint(puntero.x, puntero.y);
-      fijar(calcular(puntero.x, puntero.y, bajo));
+      fijar(zonaDe(document.elementFromPoint(puntero.x, puntero.y)));
     }
 
     function soltar() {
@@ -123,31 +108,66 @@ export default function CursorZonas({ escenario, alAnterior, alSiguiente, reduci
     }
 
     const dejar = suscribirPuntero(alMover);
-    contenedor.addEventListener("click", alHacerClic, true);
-    contenedor.addEventListener("pointerleave", soltar);
+    for (const elemento of zonas) {
+      elemento.addEventListener("pointerenter", alEntrar);
+      elemento.addEventListener("pointerleave", soltar);
+      elemento.addEventListener("click", alHacerClic);
+    }
     window.addEventListener("blur", soltar);
     window.addEventListener("scroll", alDesplazar, { passive: true });
-    document.documentElement.addEventListener("pointerleave", soltar);
+    documento.addEventListener("pointerleave", soltar);
     document.addEventListener("visibilitychange", alCambiarVisibilidad);
     return () => {
       dejar();
-      contenedor.removeEventListener("click", alHacerClic, true);
-      contenedor.removeEventListener("pointerleave", soltar);
+      for (const elemento of zonas) {
+        elemento.removeEventListener("pointerenter", alEntrar);
+        elemento.removeEventListener("pointerleave", soltar);
+        elemento.removeEventListener("click", alHacerClic);
+      }
       window.removeEventListener("blur", soltar);
       window.removeEventListener("scroll", alDesplazar);
-      document.documentElement.removeEventListener("pointerleave", soltar);
+      documento.removeEventListener("pointerleave", soltar);
       document.removeEventListener("visibilitychange", alCambiarVisibilidad);
       cancelar?.();
-      delete raiz.dataset.cursorFlecha;
+      delete documento.dataset.cursorFlecha;
+      delete contenedor.dataset.borde;
     };
-  }, [escenario, reducido]);
+  }, [raiz, reducido]);
 
-  return createPortal(
-    <div ref={flecha} className="cursor-flecha" aria-hidden="true">
-      <span ref={icono} className="cursor-flecha-icono">
-        <Icono nombre="flechaDerecha" tamano={30} />
-      </span>
-    </div>,
-    document.body,
+  return (
+    <>
+      {(["anterior", "siguiente"] as const).map((lado) => (
+        <div
+          key={lado}
+          className={`zona-lateral zona-lateral-${lado}`}
+          data-zona={lado}
+          aria-hidden="true"
+        />
+      ))}
+      <div className="explorador-saltos">
+        {([-1, 1] as const).map((delta) => (
+          <button
+            key={delta}
+            type="button"
+            className="explorador-salto"
+            aria-label={delta < 0 ? "Proyecto anterior" : "Proyecto siguiente"}
+            onClick={() => {
+              alCambiar(delta);
+            }}
+          >
+            <Icono nombre="flechaDerecha" tamano={20} clase={delta < 0 ? "explorador-salto-atras" : ""} />
+            {delta < 0 ? "Anterior" : "Siguiente"}
+          </button>
+        ))}
+      </div>
+      {createPortal(
+        <div ref={flecha} className="cursor-flecha" aria-hidden="true">
+          <span ref={icono} className="cursor-flecha-icono">
+            <Icono nombre="flechaDerecha" tamano={30} />
+          </span>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }

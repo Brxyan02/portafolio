@@ -1,22 +1,35 @@
-import { useContext, useState } from "react";
+import { useCallback, useContext, useState } from "react";
 import type { Captura, VideoProyecto } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
+import { debeIniciarConSonido } from "./preferenciaSonido.ts";
 import { ContextoMedio, debeReproducir } from "./contextoMedio.ts";
 
 function VideoEscena({ video, enEscena }: { video: VideoProyecto; enEscena: boolean }) {
   const estado = useContext(ContextoMedio);
   const [fallo, setFallo] = useState(false);
+  const { alVideo, completa } = estado;
+  const registrar = useCallback(
+    (nodo: HTMLVideoElement | null) => {
+      if (nodo === null || completa) return;
+      alVideo?.(nodo, true);
+      return () => {
+        alVideo?.(nodo, false);
+      };
+    },
+    [alVideo, completa],
+  );
 
   if (fallo || !debeReproducir(estado, enEscena)) return null;
   return (
     <video
       className="medio-video"
-      muted
+      muted={!(estado.completa && debeIniciarConSonido(video.tieneAudio))}
       loop
       playsInline
       autoPlay
       preload="auto"
       controls={estado.completa}
+      ref={registrar}
       poster={rutaPublica(video.poster)}
       aria-label={video.titulo}
       onError={() => {

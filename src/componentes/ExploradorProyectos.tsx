@@ -21,7 +21,6 @@ import { rutaPublica } from "../utilidades/rutas.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { GaleriaCapturas } from "./GaleriaCapturas.tsx";
-import { VisorVideo } from "./VisorVideo.tsx";
 import { Icono } from "./Icono.tsx";
 import { Fichas } from "./secciones.tsx";
 import { Texto } from "./Texto.tsx";
@@ -30,6 +29,7 @@ import "./explorador.css";
 
 const Ilustracion = lazy(() => import("./Ilustraciones.tsx").then((modulo) => ({ default: modulo.Ilustracion })));
 const Escenario3D = lazy(() => import("../proyectos3d/Escenario3D.tsx"));
+const VisorVideo = lazy(() => import("./VisorVideo.tsx").then((modulo) => ({ default: modulo.VisorVideo })));
 const CursorZonas = lazy(() => import("./CursorZonas.tsx"));
 
 const ids = proyectos.map((proyecto) => proyecto.id);
@@ -191,12 +191,14 @@ function Escena({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: 
         ) : null}
         {proyecto.notaApk === undefined ? null : <p className="nota-proyecto">{proyecto.notaApk}</p>}
         {videoAbierto === null ? null : (
+          <Suspense fallback={null}>
           <VisorVideo
             video={videoAbierto}
             alCerrar={() => {
               setVideoAbierto(null);
             }}
           />
+          </Suspense>
         )}
         <details className="escena-detalles">
           <summary>
@@ -429,6 +431,9 @@ export function ExploradorProyectos() {
           </div>
         )}
       </div>
+      <Suspense fallback={null}>
+        <CursorZonas raiz={contenedor} alCambiar={irAProyecto} reducido={reducido} />
+      </Suspense>
       <div
         ref={escenario}
         className="explorador-escenario"
@@ -452,15 +457,6 @@ export function ExploradorProyectos() {
           if (!evento.currentTarget.contains(evento.relatedTarget)) setFocoEnEscenario(false);
         }}
       >
-        <button type="button" className="escena-flecha escena-flecha-anterior" aria-label="Proyecto anterior" onClick={() => { irAProyecto(-1); }}>
-          <Icono nombre="flechaDerecha" tamano={30} />
-        </button>
-        <button type="button" className="escena-flecha escena-flecha-siguiente" aria-label="Proyecto siguiente" onClick={() => { irAProyecto(1); }}>
-          <Icono nombre="flechaDerecha" tamano={30} />
-        </button>
-        <Suspense fallback={null}>
-          <CursorZonas escenario={escenario} alAnterior={() => { irAProyecto(-1); }} alSiguiente={() => { irAProyecto(1); }} reducido={reducido} />
-        </Suspense>
         <AnimatePresence mode="popLayout" custom={direccion} initial={false}>
           <m.div
             key={actual.id}

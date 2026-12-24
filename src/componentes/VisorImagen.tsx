@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import type { Captura } from "../datos/contenido.ts";
+import { debeIniciarConSonido } from "../proyectos3d/preferenciaSonido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
 import { Icono } from "./Icono.tsx";
 
@@ -63,7 +64,7 @@ export function VisorImagen({ titulo, capturas, indice, alCambiar, alCerrar }: P
             className="visor-imagen-foto"
             controls
             playsInline
-            muted
+            muted={!debeIniciarConSonido(actual.video.tieneAudio)}
             preload="none"
             poster={rutaPublica(actual.video.poster)}
             width={actual.video.ancho}
