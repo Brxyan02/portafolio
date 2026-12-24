@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { hackatones } from "../datos/contenido.ts";
 import type { Hackaton } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
@@ -115,24 +116,25 @@ function LogroSecundario({ hackaton }: { hackaton: Hackaton }) {
 export function Hackatones() {
   return (
     <Seccion id="hackatones" titulo="Hackatones y logros" terminal="$ hackatones">
-      <ul className="logros">
-        {hackatones.map((hackaton) => {
+      <ul className="logros logros-pila">
+        {hackatones.map((hackaton, posicion) => {
+        const estilo = { "--i": posicion } as CSSProperties;
           if (hackaton.destacado === true) {
             return (
-              <li key={hackaton.nombre} className="logro logro-destacado">
+              <li key={hackaton.nombre} className="logro logro-destacado" style={estilo}>
                 <LogroDestacado hackaton={hackaton} />
               </li>
             );
           }
           if (hackaton.secundario === true) {
             return (
-              <li key={hackaton.nombre} className="logro logro-destacado">
+              <li key={hackaton.nombre} className="logro logro-destacado" style={estilo}>
                 <LogroSecundario hackaton={hackaton} />
               </li>
             );
           }
           return (
-            <li key={hackaton.nombre} className="logro">
+            <li key={hackaton.nombre} className="logro" style={estilo}>
               <article className="panel revelar">
                 <h3 className="subtitulo">
                   <Icono nombre="trofeo" clase="icono-tarjeta" />

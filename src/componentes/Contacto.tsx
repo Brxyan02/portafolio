@@ -7,16 +7,17 @@ export function Contacto() {
   return (
     <Seccion id="contacto" titulo="Contacto" terminal="> contacto">
       <div className="bloque-contacto revelar">
+        <p className="contacto-titular">Hablemos.</p>
         <p className="texto-largo">{contacto.texto}</p>
         <ul className="acciones">
           {enlacesPersonales.map((enlace, indice) => (
-            <li key={enlace.etiqueta}>
-              <EnlaceExterno url={enlace.url} marca={enlace.etiqueta} clase={indice === 0 ? "boton boton-principal" : "boton"}>
+            <li key={enlace.etiqueta} data-iman data-chispas>
+              <EnlaceExterno url={enlace.url} marca={enlace.etiqueta} clase={indice === 0 ? "boton boton-principal brillo-boton" : "boton"}>
                 {enlace.etiqueta}
               </EnlaceExterno>
             </li>
           ))}
-          <EnlaceCv />
+          <EnlaceCv imantado />
         </ul>
       </div>
     </Seccion>

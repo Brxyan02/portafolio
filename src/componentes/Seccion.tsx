@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { numeroDeSeccion } from "../diseno/secciones.ts";
+import { TextoPalabras } from "../diseno/TextoPalabras.tsx";
 import { TextoDecodificado } from "./TextoDecodificado.tsx";
 
 interface Propiedades {
@@ -15,12 +17,20 @@ export function Seccion({ id, titulo, terminal, children }: Propiedades) {
   return (
     <section id={id} tabIndex={-1} className="seccion" aria-labelledby={`${id}-titulo`}>
       <div className="contenedor">
-        <h2 id={`${id}-titulo`} className="titulo-seccion revelar" aria-label={titulo}>
-          <span className="prefijo-terminal" aria-hidden="true">
-            {prefijo}
-          </span>
-          <TextoDecodificado texto={nombre} />
-        </h2>
+        <header className="seccion-cabecera">
+          <p className="seccion-numero" aria-hidden="true">
+            {numeroDeSeccion(id)}
+          </p>
+          <div className="seccion-titulos">
+            <p className="seccion-ruta titulo-seccion" aria-hidden="true">
+              <span className="prefijo-terminal">{prefijo}</span>
+              <TextoDecodificado texto={nombre} />
+            </p>
+            <h2 id={`${id}-titulo`} className="seccion-titulo">
+              <TextoPalabras texto={titulo} />
+            </h2>
+          </div>
+        </header>
         {children}
       </div>
     </section>

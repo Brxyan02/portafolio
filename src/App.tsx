@@ -16,7 +16,8 @@ import type { Entrada } from "./componentes/PantallaEntrada.tsx";
 import { Portada } from "./componentes/Portada.tsx";
 import { Terminal } from "./componentes/Terminal.tsx";
 import { irASeccion } from "./utilidades/navegacion.ts";
-import { useLuzDePuntero } from "./utilidades/useLuzDePuntero.ts";
+import { Efectos } from "./efectos/Efectos.tsx";
+import { RielProgreso } from "./diseno/RielProgreso.tsx";
 import { persona } from "./datos/contenido.ts";
 import { efecto } from "./utilidades/sonido.ts";
 import { useMovimientoReducido } from "./utilidades/useMovimientoReducido.ts";
@@ -29,7 +30,6 @@ function esCampoDeTexto(objetivo: EventTarget | null): boolean {
 }
 
 export function App() {
-  useLuzDePuntero();
   useSonidosDeInterfaz();
   const movimientoReducido = useMovimientoReducido();
   const [entrada, setEntrada] = useState<Entrada>("pendiente");
@@ -139,8 +139,10 @@ export function App() {
   return (
     <LazyMotion features={cargarCaracteristicas}>
       <Fondo />
+      <Efectos />
       <div inert={sinDesplazamiento}>
         <Encabezado />
+        <RielProgreso />
         <main id="contenido">
           <Portada entrada={entrada} alIr={alIr} alAbrirTerminal={abrirPanel} />
           <Proyectos />
