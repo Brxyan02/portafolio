@@ -21,7 +21,7 @@ export function TextoPalabras({ texto, como: Etiqueta = "span", clase, umbral = 
 
   return (
     <Etiqueta ref={contenedor} className={clase === undefined ? "palabras" : `palabras ${clase}`} data-visto={reducido || visto}>
-      <span className="solo-lectores">{texto}</span>
+      <span className="palabras-lectura">{texto}</span>
       <span aria-hidden="true">
         {palabras.map((palabra, indice) => (
           <Fragment key={`${palabra}-${String(indice)}`}>

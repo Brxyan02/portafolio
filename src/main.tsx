@@ -4,6 +4,7 @@ import { App } from "./App.tsx";
 import { varianteDeBusqueda } from "./diseno/variante.ts";
 import "./estilos.css";
 import "./diseno/diseno.css";
+import "./diseno/variantes.css";
 
 
 document.documentElement.dataset.diseno = varianteDeBusqueda(window.location.search);

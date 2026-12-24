@@ -21,15 +21,15 @@ export function Seccion({ id, titulo, terminal, children }: Propiedades) {
           <p className="seccion-numero" aria-hidden="true">
             {numeroDeSeccion(id)}
           </p>
-          <div className="seccion-titulos">
-            <p className="seccion-ruta titulo-seccion" aria-hidden="true">
-              <span className="prefijo-terminal">{prefijo}</span>
+          <h2 id={`${id}-titulo`} className="seccion-titulos" aria-label={titulo}>
+            <span className="seccion-ruta titulo-seccion" aria-hidden="true">
+              <span className="prefijo-terminal" aria-hidden="true">
+                {prefijo}
+              </span>
               <TextoDecodificado texto={nombre} />
-            </p>
-            <h2 id={`${id}-titulo`} className="seccion-titulo">
-              <TextoPalabras texto={titulo} />
-            </h2>
-          </div>
+            </span>
+            <TextoPalabras texto={titulo} clase="seccion-titulo" />
+          </h2>
         </header>
         {children}
       </div>
