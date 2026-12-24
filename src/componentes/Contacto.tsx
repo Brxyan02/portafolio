@@ -5,9 +5,11 @@ import { Seccion } from "./Seccion.tsx";
 
 export function Contacto() {
   return (
-    <Seccion id="contacto" titulo="Contacto">
+    <Seccion id="contacto" titulo="Contacto" conCabecera={false}>
       <div className="bloque-contacto revelar">
-        <p className="contacto-titular">Hablemos.</p>
+        <h2 id="contacto-titulo" className="contacto-titular" aria-label="Contacto">
+          Hablemos.
+        </h2>
         <p className="texto-largo">{contacto.texto}</p>
         <ul className="acciones">
           {enlacesPersonales.map((enlace, indice) => (

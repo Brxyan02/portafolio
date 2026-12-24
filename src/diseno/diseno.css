@@ -650,6 +650,7 @@ body[data-cursor="nativo"] .cursor-anillo {
 
 .contacto-titular {
   max-width: none;
+  margin: 0;
   background: linear-gradient(100deg, var(--texto) 30%, var(--acento) 50%, var(--texto) 70%);
   background-clip: text;
   background-size: 250% 100%;
@@ -919,18 +920,10 @@ html[data-cursor-flecha] .cursor-anillo {
 
 
 .cab {
-  position: relative;
   display: grid;
   gap: 1rem;
   justify-items: start;
   margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
-}
-
-.cab-marco {
-  position: relative;
-  z-index: 1;
-  max-width: 100%;
-  padding: clamp(0.9rem, 2vw, 1.4rem) clamp(1rem, 2.5vw, 1.75rem);
 }
 
 .cab-titulo {
@@ -939,212 +932,13 @@ html[data-cursor-flecha] .cursor-anillo {
   color: #dcfce7;
   font: 700 clamp(2rem, 5vw, 3.75rem) / 1.08 var(--fuente-titulo);
   letter-spacing: -0.03em;
-  text-shadow: 0 0 22px rgb(74 222 128 / 0.35);
   text-wrap: balance;
 }
 
-.matrix {
-  display: block;
-}
-
-.matrix-palabra {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.mx {
-  display: inline-block;
-  width: calc(1ch - 0.03em);
-  clip-path: inset(-0.3em 0);
-  text-align: center;
-}
-
-.matrix[data-matrix="pendiente"] .mx,
-.matrix[data-matrix="activo"]:not([data-listo]) .mx,
-.mx[data-fase="oculta"] {
-  opacity: 0;
-}
-
-.mx[data-fase="glifo"] {
-  color: #4ade80;
-  text-shadow: 0 0 12px #4ade80;
-}
-
-.cab-esquina {
-  position: absolute;
-  width: 1.1rem;
-  height: 1.1rem;
-  pointer-events: none;
-}
-
-.cab-esquina::before,
-.cab-esquina::after {
-  content: "";
-  position: absolute;
-  background: var(--acento);
-  opacity: 0.85;
-}
-
-.cab-esquina::before {
-  right: 0;
-  left: 0;
-  height: 1px;
-  transform: scaleX(0);
-}
-
-.cab-esquina::after {
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  transform: scaleY(0);
-}
-
-.cab-esquina-ai {
-  top: 0;
-  left: 0;
-}
-
-.cab-esquina-ad {
-  top: 0;
-  right: 0;
-}
-
-.cab-esquina-bi {
-  bottom: 0;
-  left: 0;
-}
-
-.cab-esquina-bd {
-  right: 0;
-  bottom: 0;
-}
-
-.cab-esquina-ai::before,
-.cab-esquina-ad::before {
-  top: 0;
-}
-
-.cab-esquina-bi::before,
-.cab-esquina-bd::before {
-  bottom: 0;
-}
-
-.cab-esquina-ai::after,
-.cab-esquina-bi::after {
-  left: 0;
-}
-
-.cab-esquina-ad::after,
-.cab-esquina-bd::after {
-  right: 0;
-}
-
-.cab-esquina-ai::before,
-.cab-esquina-bi::before {
-  transform-origin: left;
-}
-
-.cab-esquina-ad::before,
-.cab-esquina-bd::before {
-  transform-origin: right;
-}
-
-.cab-esquina-ai::after,
-.cab-esquina-ad::after {
-  transform-origin: top;
-}
-
-.cab-esquina-bi::after,
-.cab-esquina-bd::after {
-  transform-origin: bottom;
-}
-
-.cab[data-visto="true"] .cab-esquina::before {
-  transform: none;
-  transition: transform 520ms var(--curva) 120ms;
-}
-
-.cab[data-visto="true"] .cab-esquina::after {
-  transform: none;
-  transition: transform 520ms var(--curva) 320ms;
-}
-
 .cab-linea {
-  position: absolute;
-  right: 0;
-  bottom: -0.15rem;
-  left: 0;
-  height: 1px;
-  overflow: hidden;
-  background: rgb(74 222 128 / 0.2);
-  pointer-events: none;
-}
-
-.cab-destello {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 22%;
-  background: linear-gradient(90deg, transparent, #bbf7d0, transparent);
-  opacity: 0;
-  transform: translateX(-100%);
-}
-
-.cab[data-visto="true"] .cab-destello {
-  animation: cab-barrido 1.5s ease-in-out 500ms 1 both;
-}
-
-@keyframes cab-barrido {
-  0% {
-    opacity: 1;
-    transform: translateX(-100%);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateX(460%);
-  }
-}
-
-.cab-lluvia {
-  position: absolute;
-  inset: -1.5rem 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent);
-}
-
-.cab-lluvia-columna {
-  position: absolute;
-  top: 0;
-  left: var(--x);
-  color: var(--acento);
-  font: 400 0.9rem / 1.15 var(--fuente-titulo);
-  opacity: 0.1;
-  white-space: pre;
-  animation: cab-lluvia var(--dur) linear var(--retraso) infinite;
-}
-
-@keyframes cab-lluvia {
-  from {
-    transform: translateY(-100%);
-  }
-
-  to {
-    transform: translateY(120%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cab-destello,
-  .cab-lluvia-columna {
-    animation: none;
-  }
-
-  .cab-esquina::before,
-  .cab-esquina::after {
-    transform: none;
-  }
+  width: 4rem;
+  height: 2px;
+  background: var(--acento);
 }
 
 .explorador {
