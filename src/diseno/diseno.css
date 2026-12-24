@@ -713,12 +713,6 @@ body[data-cursor="nativo"] .cursor-anillo {
   margin-top: 2.5rem;
 }
 
-@media (min-width: 1000px) {
-  .explorador {
-    gap: 2rem;
-  }
-}
-
 .boton-flotante {
   z-index: 40;
 }
@@ -769,11 +763,7 @@ html {
 
 @media (min-width: 1000px) {
   .explorador-escenario {
-    --alto-escena: clamp(34rem, 82svh, 64rem);
-  }
-
-  .explorador {
-    gap: 1.25rem;
+    --alto-escena: clamp(34rem, 78svh, 62rem);
   }
 }
 
@@ -978,13 +968,20 @@ html[data-cursor-flecha] .cursor-anillo {
   outline-offset: 2px;
 }
 
-@media (max-width: 1099px), (hover: none), (pointer: coarse) {
+@media (max-width: 999px), (hover: none), (pointer: coarse) {
   .explorador-saltos {
     display: flex;
   }
 }
 
-.explorador-escenario::before,
+@media (min-width: 1000px) {
+  .explorador-saltos {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+.explorador-lista::before,
 .explorador-escenario::after {
   content: "";
   position: absolute;
@@ -996,7 +993,7 @@ html[data-cursor-flecha] .cursor-anillo {
   transition: opacity 200ms ease-out;
 }
 
-.explorador-escenario::before {
+.explorador-lista::before {
   background: linear-gradient(90deg, rgb(74 222 128 / 0.16), transparent 18%);
   box-shadow:
     inset 3px 0 0 var(--acento),
@@ -1010,14 +1007,14 @@ html[data-cursor-flecha] .cursor-anillo {
     inset -36px 0 48px -22px rgb(74 222 128 / 0.65);
 }
 
-.explorador[data-borde="anterior"] .explorador-escenario::before,
+.explorador[data-borde="anterior"] .explorador-lista::before,
 .explorador[data-borde="siguiente"] .explorador-escenario::after {
   opacity: 1;
 }
 
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   .explorador {
-    --margen-zona: clamp(7rem, 10vw, 11rem);
+    --margen-zona: clamp(5.5rem, 7vw, 9rem);
     width: min(100%, 100vw - 2 * var(--margen-zona) - 1rem);
     margin-inline: auto;
   }
@@ -1042,6 +1039,6 @@ html[data-cursor-flecha] .cursor-anillo {
 
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
   .zona-lateral-siguiente {
-    width: calc(var(--margen-zona) - 3.5rem);
+    width: calc(var(--margen-zona) - 2.75rem);
   }
 }
