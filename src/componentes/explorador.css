@@ -127,9 +127,9 @@
 }
 
 .explorador-escenario {
+  --alto-escena: max(60svh, 26rem);
   position: relative;
   min-width: 0;
-  min-height: 52rem;
   overflow: hidden;
   border: 1px solid var(--borde);
   border-radius: var(--radio);
@@ -145,12 +145,11 @@
   display: grid;
   grid-template-rows: auto 1fr;
   width: 100%;
-  min-height: inherit;
 }
 
 .escena-visual {
   position: relative;
-  height: 17rem;
+  height: var(--alto-escena);
   overflow: hidden;
   border-bottom: 1px solid var(--borde);
   background:
@@ -217,6 +216,13 @@
   gap: 0.9rem;
   align-content: start;
   padding: 1.25rem;
+}
+
+.escena-cuerpo,
+.escena-lado {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
 }
 
 .escena-cabecera {
@@ -374,15 +380,25 @@
 @media (min-width: 1000px) {
   .explorador {
     gap: 1.5rem;
-    grid-template-columns: 21rem minmax(0, 1fr);
+    grid-template-columns: 18rem minmax(0, 1fr);
     align-items: start;
   }
 
   .explorador-lista {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
     padding: 0.5rem;
+    overflow: hidden;
     border: 1px solid var(--borde);
     border-radius: var(--radio);
     background: var(--vidrio-solido);
+  }
+
+  .explorador-escenario {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    container-type: inline-size;
   }
 
   .explorador-pestanas {
@@ -472,12 +488,13 @@
     text-overflow: ellipsis;
   }
 
-  .escena-visual {
-    height: 20rem;
+  .explorador-rotacion {
+    flex-wrap: wrap;
+    padding: 0.75rem 0.5rem 0.25rem;
   }
 
-  .explorador-escenario {
-    min-height: 52rem;
+  .explorador-rotacion .rotacion-pista {
+    flex-basis: 100%;
   }
 
   .escena-linea {
@@ -492,6 +509,19 @@
   .escena-linea-texto {
     grid-column: 3;
   }
+
+  .escena-panel {
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+@container (min-width: 52rem) {
+  .escena-cuerpo {
+    display: grid;
+    gap: 1.5rem 3rem;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
 @keyframes explorador-brillo {
@@ -501,24 +531,6 @@
 
   to {
     opacity: 1;
-  }
-}
-
-@media (max-width: 999px) {
-  .explorador-escenario {
-    min-height: 78rem;
-  }
-}
-
-@media (min-width: 1000px) and (max-width: 1299px) {
-  .explorador-escenario {
-    min-height: 58rem;
-  }
-}
-
-@media (min-width: 1300px) {
-  .explorador-escenario {
-    min-height: 54rem;
   }
 }
 

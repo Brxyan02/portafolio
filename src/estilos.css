@@ -836,6 +836,7 @@ video {
 .bloque-contacto {
   display: grid;
   gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .linea-tiempo {
@@ -2483,7 +2484,7 @@ video {
 .galeria-controles {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 0.5rem;
 }
 
@@ -2495,6 +2496,7 @@ video {
 }
 
 .galeria-miniatura {
+  position: relative;
   display: block;
   width: clamp(3.5rem, 12vw, 5.5rem);
   padding: 0;

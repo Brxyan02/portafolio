@@ -27,7 +27,7 @@ test("con movimiento reducido muestra la imagen y no el video", async ({ page })
   await page.goto("/");
   await expect(page.getByRole("img", { name: /terno negro/ })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Activar sonido" })).toBeVisible();
+  await expect(page.locator("#inicio").getByRole("button", { name: "Activar sonido" })).toBeVisible();
 });
 
 test("con movimiento normal pide entrar y luego muestra el video", async ({ page }) => {
@@ -37,7 +37,7 @@ test("con movimiento normal pide entrar y luego muestra el video", async ({ page
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("video")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: /Silenciar|Activar sonido/ })).toBeVisible();
+  await expect(page.locator("#inicio").getByRole("button", { name: /Silenciar|Activar sonido/ })).toBeVisible();
 });
 
 test("Escape también entra", async ({ page }) => {
@@ -45,7 +45,7 @@ test("Escape también entra", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Silenciar|Activar sonido/ })).toBeVisible();
+  await expect(page.locator("#inicio").getByRole("button", { name: /Silenciar|Activar sonido/ })).toBeVisible();
 });
 
 test("con movimiento reducido no hay pantalla de entrada", async ({ page }) => {
@@ -148,13 +148,13 @@ test("el botón de sonido alterna y recuerda la preferencia", async ({ page }) =
     window.localStorage.setItem("portafolio:sonido", "0");
   });
   await entrar(page);
-  const boton = page.getByRole("button", { name: "Activar sonido" });
+  const boton = page.locator("#inicio").getByRole("button", { name: "Activar sonido" });
   await expect(boton).toHaveAttribute("aria-pressed", "false");
   await boton.click();
-  await expect(page.getByRole("button", { name: "Silenciar" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#inicio").getByRole("button", { name: "Silenciar" })).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => window.localStorage.getItem("portafolio:sonido"))).toBe("1");
-  await page.getByRole("button", { name: "Silenciar" }).click();
-  await expect(page.getByRole("button", { name: "Activar sonido" })).toHaveAttribute("aria-pressed", "false");
+  await page.locator("#inicio").getByRole("button", { name: "Silenciar" }).click();
+  await expect(page.locator("#inicio").getByRole("button", { name: "Activar sonido" })).toHaveAttribute("aria-pressed", "false");
   expect(await page.evaluate(() => window.localStorage.getItem("portafolio:sonido"))).toBe("0");
 });
 
@@ -207,7 +207,7 @@ test("con movimiento reducido el menú de música funciona sin música automáti
 
 test("los chips de tecnologías muestran su texto junto al icono", async ({ page }) => {
   await entrar(page);
-  const fichas = page.locator("#tecnologias .rejilla-tecnologias .ficha");
+  const fichas = page.locator("#tecnologias .tec-grupos .ficha");
   await expect(fichas.first()).toBeAttached();
   for (const nombre of ["JavaScript", "PostgreSQL", "Scrum", "Git y GitHub"]) {
     const ficha = fichas.filter({ hasText: nombre }).first();
@@ -249,7 +249,7 @@ test("el menú de música se puede recorrer con el teclado de la primera a la ú
 
 test("las secciones siguen el orden pensado para el reclutador", async ({ page }) => {
   await entrar(page);
-  const titulos = await page.locator("main h2").evaluateAll((nodos) => nodos.map((nodo) => nodo.getAttribute("aria-label")));
+  const titulos = await page.locator("main h2").evaluateAll((nodos) => nodos.map((nodo) => nodo.ariaLabel ?? nodo.textContent));
   expect(titulos).toEqual([
     "Proyectos",
     "Experiencia",
@@ -305,21 +305,6 @@ test("la marca del encabezado es una insignia SVG accesible y el favicon es SVG"
   expect(svg.status()).toBe(200);
 });
 
-test("los títulos de sección usan prefijo de terminal y conservan su nombre accesible", async ({ page }) => {
-  await entrar(page);
-  const titulo = page.getByRole("heading", { level: 2, name: "Proyectos" });
-  await expect(titulo.locator(".prefijo-terminal")).toHaveText("~/");
-  await expect(titulo.locator(".prefijo-terminal")).toHaveAttribute("aria-hidden", "true");
-  await expect(titulo.locator(".decodificado")).toHaveAttribute("aria-hidden", "true");
-  await expect(page.getByRole("heading", { level: 2, name: "IA agéntica" }).locator(".prefijo-terminal")).toHaveText("> ");
-});
-
-test("el texto decodificado termina siempre en el texto real", async ({ page }) => {
-  await entrar(page);
-  await page.locator("#proyectos").scrollIntoViewIfNeeded();
-  await expect(page.locator("#proyectos-titulo .decodificado")).toHaveText("proyectos", { timeout: 3000 });
-});
-
 test("el glitch del nombre tiene copias decorativas ocultas y no tiene bucle", async ({ page }) => {
   await entrar(page);
   const copias = page.locator("#titulo-portada .glitch-copia");
@@ -336,7 +321,6 @@ test("con movimiento reducido no hay ráfagas de glitch ni animaciones del logo"
   await page.waitForTimeout(600);
   const activas = await page.evaluate(() => document.getAnimations().filter((animacion) => (animacion as CSSAnimation).animationName.includes("glitch") || (animacion as CSSAnimation).animationName.includes("parpadeo")).length);
   expect(activas).toBe(0);
-  await expect(page.locator("#proyectos-titulo .decodificado")).toHaveText("proyectos");
 });
 
 test("las palabras clave se resaltan con una marca", async ({ page }) => {
@@ -437,11 +421,14 @@ test("la formación incluye congresos y foros", async ({ page }) => {
   await expect(page.locator("#formacion")).toContainText("Foro de Desarrollo Económico");
 });
 
-test("sobre mí tiene tres bloques y una línea de tiempo", async ({ page }) => {
+test("sobre mí tiene una línea de tiempo de seis etapas y el texto largo bajo demanda", async ({ page }) => {
   await entrar(page);
-  await expect(page.locator("#sobre-mi article")).toHaveCount(3);
-  await expect(page.locator("#sobre-mi .etapa")).toHaveCount(6);
-  await expect(page.locator("#sobre-mi")).toContainText("Inglés");
+  await expect(page.locator("#sobre-mi .hito")).toHaveCount(6);
+  const detalles = page.locator("#sobre-mi details.leer-mas");
+  await expect(detalles).not.toHaveAttribute("open", "");
+  await expect(detalles.getByText("Inglés")).toBeHidden();
+  await detalles.getByText("Leer más sobre mí").click();
+  await expect(detalles.getByText("Inglés")).toBeVisible();
 });
 
 test("la consola refleja el nuevo contenido de proyectos y hackatones", async ({ page }) => {
@@ -465,6 +452,8 @@ test("la terminal completa abre el sexto proyecto con proyecto 6", async ({ page
 
 test("la galería de AstroTwin cambia de captura con los botones y el teclado", async ({ page }) => {
   await entrar(page);
+  const siguiente = page.locator("#hackatones").getByRole("button", { name: "Logro siguiente" });
+  if ((await siguiente.count()) > 0) await siguiente.click();
   const galeria = page.locator("#hackatones").getByRole("group", { name: "Capturas de AstroTwin" });
   await galeria.scrollIntoViewIfNeeded();
   const principal = galeria.locator(".galeria-imagen:not([inert])");

@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "motion/react";
 import { Fragment, Suspense, lazy, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { enlacesDeProyecto, etiquetasEstado, proyectos } from "../datos/contenido.ts";
 import type { Proyecto, VideoProyecto } from "../datos/contenido.ts";
 import { resumenesProyectos } from "../datos/resumenProyectos.ts";
@@ -8,7 +8,6 @@ import {
   ESPERA_REANUDACION_MS,
   avanzarProgreso,
   crearReanudador,
-  desplazamientoParallax,
   direccionDeCambio,
   hashDeProyecto,
   idDesdeHash,
@@ -19,10 +18,10 @@ import {
   valorContado,
 } from "../utilidades/exploradorProyectos.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
+import { useConsulta } from "../utilidades/useConsulta.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { GaleriaCapturas } from "./GaleriaCapturas.tsx";
-import { VisorVideo } from "./VisorVideo.tsx";
 import { Icono } from "./Icono.tsx";
 import { Fichas } from "./secciones.tsx";
 import { Texto } from "./Texto.tsx";
@@ -30,6 +29,9 @@ import { TextoDecodificado } from "./TextoDecodificado.tsx";
 import "./explorador.css";
 
 const Ilustracion = lazy(() => import("./Ilustraciones.tsx").then((modulo) => ({ default: modulo.Ilustracion })));
+const Escenario3D = lazy(() => import("../proyectos3d/Escenario3D.tsx"));
+const VisorVideo = lazy(() => import("./VisorVideo.tsx").then((modulo) => ({ default: modulo.VisorVideo })));
+const CursorZonas = lazy(() => import("./CursorZonas.tsx"));
 
 const ids = proyectos.map((proyecto) => proyecto.id);
 const DESPLAZAMIENTO_ESCENA = 36;
@@ -88,32 +90,23 @@ function CifraContada({ valor, etiqueta }: { valor: number; etiqueta: string }) 
   );
 }
 
-function Visual({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
-  const interior = useRef<HTMLDivElement>(null);
-
-  function mover(evento: PointerEvent<HTMLDivElement>) {
-    const elemento = interior.current;
-    if (reducido || elemento === null || evento.pointerType !== "mouse") return;
-    const caja = evento.currentTarget.getBoundingClientRect();
-    const x = desplazamientoParallax(evento.clientX - caja.left, caja.width);
-    const y = desplazamientoParallax(evento.clientY - caja.top, caja.height);
-    elemento.style.transform = `translate3d(${String(x)}px, ${String(y)}px, 0)`;
-  }
-
-  function soltar() {
-    if (interior.current !== null) interior.current.style.transform = "";
-  }
-
+function VisualPlano({ proyecto }: { proyecto: Proyecto }) {
+  if (proyecto.capturas.length > 0) return <GaleriaCapturas proyecto={proyecto.nombre} capturas={proyecto.capturas} />;
+  if (proyecto.ilustracion === undefined) return null;
   return (
-    <div className="escena-visual" onPointerMove={mover} onPointerLeave={soltar}>
-      <div ref={interior} className="escena-visual-interior">
-        {proyecto.capturas.length > 0 ? (
-          <GaleriaCapturas proyecto={proyecto.nombre} capturas={proyecto.capturas} />
-        ) : proyecto.ilustracion === undefined ? null : (
-          <Suspense fallback={null}>
-            <Ilustracion id={proyecto.ilustracion} />
-          </Suspense>
-        )}
+    <Suspense fallback={null}>
+      <Ilustracion id={proyecto.ilustracion} />
+    </Suspense>
+  );
+}
+
+function Visual({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: boolean; activo: boolean }) {
+  return (
+    <div className="escena-visual" data-3d="true">
+      <div className="escena-visual-interior">
+        <Suspense fallback={<VisualPlano proyecto={proyecto} />}>
+          <Escenario3D proyecto={proyecto} reducido={reducido} activo={activo} />
+        </Suspense>
       </div>
     </div>
   );
@@ -129,10 +122,10 @@ function BotonVideo({ video, alAbrir }: { video: VideoProyecto; alAbrir: () => v
   );
 }
 
-function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
+function Escena({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: boolean; activo: boolean }) {
   const resumen = resumenesProyectos[proyecto.id];
   const enlaces = enlacesDeProyecto(proyecto);
-  const [videoAbierto, setVideoAbierto] = useState(false);
+  const [videoAbierto, setVideoAbierto] = useState<VideoProyecto | null>(null);
   const posicionVideo = proyecto.videoAntesDelRepositorio === true ? enlaces.findIndex((enlace) => enlace.url === proyecto.repositorio) : enlaces.length;
   const lineas =
     resumen === undefined
@@ -145,7 +138,7 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
 
   return (
     <>
-      <Visual proyecto={proyecto} reducido={reducido} />
+      <Visual proyecto={proyecto} reducido={reducido} activo={activo} />
       <div className="escena-panel">
         <header className="escena-cabecera">
           <h3 className="escena-nombre">
@@ -158,6 +151,7 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
           </p>
         </header>
         <p className="escena-eslogan">{proyecto.eslogan}</p>
+        <div className="escena-cuerpo">
         <ul className="escena-lineas">
           {lineas.map((linea, posicion) => (
             <li key={linea.clave} className="escena-linea" style={{ animationDelay: `${String(posicion * 70 + 120)}ms` }}>
@@ -169,13 +163,14 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
             </li>
           ))}
         </ul>
+        <div className="escena-lado">
         {resumen?.cifra === undefined ? null : <CifraContada valor={resumen.cifra.valor} etiqueta={resumen.cifra.etiqueta} />}
         {proyecto.tecnologias.length > 0 ? <Fichas elementos={proyecto.tecnologias} /> : null}
         {enlaces.length > 0 || proyecto.video !== undefined ? (
           <ul className="acciones acciones-proyecto">
             {enlaces.map((enlace, indice) => (
               <Fragment key={enlace.url}>
-                {proyecto.video !== undefined && indice === posicionVideo ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(true); }} /> : null}
+                {proyecto.video !== undefined && indice === posicionVideo ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(proyecto.video ?? null); }} /> : null}
                 <li>
                   <EnlaceExterno url={enlace.url} clase={indice === 0 && (proyecto.demo !== undefined || proyecto.apk !== undefined) ? "boton boton-principal" : "boton"}>
                     {enlace.etiqueta}
@@ -183,18 +178,29 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
                 </li>
               </Fragment>
             ))}
-            {proyecto.video !== undefined && posicionVideo >= enlaces.length ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(true); }} /> : null}
+            {proyecto.video !== undefined && posicionVideo >= enlaces.length ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(proyecto.video ?? null); }} /> : null}
+            {(proyecto.videosAdicionales ?? []).map((adicional) => (
+              <BotonVideo
+                key={adicional.src}
+                video={adicional}
+                alAbrir={() => {
+                  setVideoAbierto(adicional);
+                }}
+              />
+            ))}
           </ul>
         ) : null}
         {proyecto.notaApk === undefined ? null : <p className="nota-proyecto">{proyecto.notaApk}</p>}
-        {videoAbierto && proyecto.video !== undefined ? (
+        {videoAbierto === null ? null : (
+          <Suspense fallback={null}>
           <VisorVideo
-            video={proyecto.video}
+            video={videoAbierto}
             alCerrar={() => {
-              setVideoAbierto(false);
+              setVideoAbierto(null);
             }}
           />
-        ) : null}
+          </Suspense>
+        )}
         <details className="escena-detalles">
           <summary>
             <span>Ver detalles</span>
@@ -222,6 +228,8 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
             {proyecto.nota === undefined ? null : <p className="nota-proyecto">{proyecto.nota}</p>}
           </div>
         </details>
+        </div>
+        </div>
       </div>
     </>
   );
@@ -229,6 +237,7 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
 
 export function ExploradorProyectos() {
   const reducido = useMovimientoReducido();
+  const vertical = useConsulta("(min-width: 1000px)");
   const [indice, setIndice] = useState(indiceInicial);
   const [direccion, setDireccion] = useState<1 | -1>(1);
   const [pausaPermanente, setPausaPermanente] = useState(false);
@@ -242,6 +251,7 @@ export function ExploradorProyectos() {
   const barra = useRef<HTMLSpanElement>(null);
   const [reanudador] = useState(() => crearReanudador(ESPERA_REANUDACION_MS, setInteraccionReciente));
   const contenedor = useRef<HTMLDivElement>(null);
+  const escenario = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLDivElement>(null);
   const pestanas = useRef<(HTMLButtonElement | null)[]>([]);
   const total = proyectos.length;
@@ -258,13 +268,18 @@ export function ExploradorProyectos() {
     reanudador.registrar();
   }
 
-  function cambiarA(destino: number, escribirHash: boolean) {
-    if (destino !== indiceActual.current) setDireccion(direccionDeCambio(indiceActual.current, destino));
+  function cambiarA(destino: number, escribirHash: boolean, forzada?: 1 | -1) {
+    if (destino !== indiceActual.current) setDireccion(forzada ?? direccionDeCambio(indiceActual.current, destino));
     indiceActual.current = destino;
     setIndice(destino);
     pintarProgreso(0);
     const id = ids.at(destino);
     if (escribirHash && id !== undefined) window.history.replaceState(null, "", hashDeProyecto(id));
+  }
+
+  function irAProyecto(delta: 1 | -1) {
+    registrarInteraccion();
+    cambiarA((indiceActual.current + delta + total) % total, true, delta);
   }
 
   function elegirPorUsuario(destino: number, moverFoco: boolean) {
@@ -366,7 +381,7 @@ export function ExploradorProyectos() {
       onKeyDown={alPulsarExplorador}
     >
       <div className="explorador-lista">
-        <div ref={lista} className="explorador-pestanas" role="tablist" aria-label="Proyectos" aria-orientation="vertical" onKeyDown={alPulsarLista}>
+        <div ref={lista} className="explorador-pestanas" role="tablist" aria-label="Proyectos" aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={alPulsarLista}>
           <span className="fila-barra" aria-hidden="true" style={{ transform: `translateY(${String(indice * 100)}%)` }} />
           {proyectos.map((proyecto, posicion) => {
             const seleccionado = posicion === indice;
@@ -418,7 +433,11 @@ export function ExploradorProyectos() {
           </div>
         )}
       </div>
+      <Suspense fallback={null}>
+        <CursorZonas raiz={contenedor} alCambiar={irAProyecto} reducido={reducido} />
+      </Suspense>
       <div
+        ref={escenario}
         className="explorador-escenario"
         role="tabpanel"
         id="panel-proyecto"
@@ -451,7 +470,7 @@ export function ExploradorProyectos() {
             exit="salir"
             transition={{ duration: reducido ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Escena proyecto={actual} reducido={reducido} />
+            <Escena proyecto={actual} reducido={reducido} activo={enPantalla && pestanaVisible} />
           </m.div>
         </AnimatePresence>
       </div>

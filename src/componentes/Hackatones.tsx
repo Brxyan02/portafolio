@@ -6,13 +6,14 @@ import { GaleriaCapturas } from "./GaleriaCapturas.tsx";
 import { Icono } from "./Icono.tsx";
 import { TextoGlitch } from "./TextoGlitch.tsx";
 import { Seccion } from "./Seccion.tsx";
+import "./logros.css";
 
 function LogroDestacado({ hackaton }: { hackaton: Hackaton }) {
   const { imagen, datos, detalles } = hackaton;
   return (
     <article className="panel logro-tarjeta" aria-labelledby="logro-destacado-titulo">
       {imagen === undefined ? null : (
-        <figure className="logro-foto revelar">
+        <figure className="logro-foto">
           <img src={rutaPublica(imagen.src)} alt={imagen.alt} width={imagen.ancho} height={imagen.alto} loading="lazy" decoding="async" />
         </figure>
       )}
@@ -60,7 +61,7 @@ function LogroDestacado({ hackaton }: { hackaton: Hackaton }) {
 function LogroSecundario({ hackaton }: { hackaton: Hackaton }) {
   const { roles, enlaces, capturas } = hackaton;
   return (
-    <article className="panel logro-secundario-tarjeta revelar" aria-labelledby="logro-secundario-titulo">
+    <article className="panel logro-secundario-tarjeta" aria-labelledby="logro-secundario-titulo">
       <div className="logro-cuerpo">
         <div className="logro-cabecera">
           <p className="sello sello-suave">
@@ -112,37 +113,36 @@ function LogroSecundario({ hackaton }: { hackaton: Hackaton }) {
   );
 }
 
-export function Hackatones() {
+function LogroSimple({ hackaton }: { hackaton: Hackaton }) {
   return (
-    <Seccion id="hackatones" titulo="Hackatones y logros" terminal="$ hackatones">
-      <ul className="logros">
-        {hackatones.map((hackaton) => {
-          if (hackaton.destacado === true) {
-            return (
-              <li key={hackaton.nombre} className="logro logro-destacado">
-                <LogroDestacado hackaton={hackaton} />
-              </li>
-            );
-          }
-          if (hackaton.secundario === true) {
-            return (
-              <li key={hackaton.nombre} className="logro logro-destacado">
-                <LogroSecundario hackaton={hackaton} />
-              </li>
-            );
-          }
-          return (
-            <li key={hackaton.nombre} className="logro">
-              <article className="panel revelar">
-                <h3 className="subtitulo">
-                  <Icono nombre="trofeo" clase="icono-tarjeta" />
-                  {hackaton.nombre}
-                </h3>
-                <p>{hackaton.descripcion}</p>
-              </article>
-            </li>
-          );
-        })}
+    <article className="panel logro-simple">
+      <h3 className="subtitulo">
+        <Icono nombre="trofeo" clase="icono-tarjeta" />
+        {hackaton.nombre}
+      </h3>
+      <p>{hackaton.descripcion}</p>
+    </article>
+  );
+}
+
+export function Hackatones() {
+  const destacados = hackatones.filter((hackaton) => hackaton.destacado === true || hackaton.secundario === true);
+  const simples = hackatones.filter((hackaton) => hackaton.destacado !== true && hackaton.secundario !== true);
+  return (
+    <Seccion id="hackatones" titulo="Hackatones y logros">
+      <ul className="logros logros-destacados">
+        {destacados.map((hackaton) => (
+          <li key={hackaton.nombre} className="logro logro-destacado">
+            {hackaton.destacado === true ? <LogroDestacado hackaton={hackaton} /> : <LogroSecundario hackaton={hackaton} />}
+          </li>
+        ))}
+      </ul>
+      <ul className="logros logros-simples">
+        {simples.map((hackaton) => (
+          <li key={hackaton.nombre} className="logro">
+            <LogroSimple hackaton={hackaton} />
+          </li>
+        ))}
       </ul>
     </Seccion>
   );

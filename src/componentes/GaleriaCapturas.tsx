@@ -1,8 +1,11 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { useState } from "react";
-import type { KeyboardEvent } from "react";
+import { useContext, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import type { Captura } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
+import { leyendaDe } from "../datos/leyendas.ts";
+import { ContextoMedio } from "../proyectos3d/contextoMedio.ts";
+import { PantallaCompleta } from "./PantallaCompleta.tsx";
 import { VisorImagen } from "./VisorImagen.tsx";
 
 const DESPLAZAMIENTO = 40;
@@ -19,15 +22,26 @@ const variantesReducidas = {
   salir: { opacity: 0 },
 };
 
+export interface ContextoMarco {
+  capturas: readonly Captura[];
+  indice: number;
+  direccion: number;
+  irA: (destino: number) => void;
+}
+
 interface Propiedades {
   proyecto: string;
   capturas: readonly Captura[];
+  marco?: (contexto: ContextoMarco) => ReactNode;
+  barra?: (contexto: ContextoMarco) => ReactNode;
 }
 
-export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
+export function GaleriaCapturas({ proyecto, capturas, marco, barra }: Propiedades) {
+  const medio = useContext(ContextoMedio);
   const [indice, setIndice] = useState(0);
   const [direccion, setDireccion] = useState(1);
   const [ampliada, setAmpliada] = useState(false);
+  const [completa, setCompleta] = useState(false);
   const reducido = useReducedMotion() ?? false;
   const total = capturas.length;
   const actual = capturas.at(indice);
@@ -50,8 +64,9 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
   }
 
   if (actual === undefined) return null;
+  const contexto: ContextoMarco = { capturas, indice, direccion, irA };
 
-  if (capturas.every((captura) => captura.alto > captura.ancho)) {
+  if (marco === undefined && capturas.every((captura) => captura.alto > captura.ancho)) {
     return (
       <div className="galeria galeria-telefonos" role="group" aria-label={`Capturas de ${proyecto}`}>
         <ul className="galeria-fila">
@@ -88,25 +103,29 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
 
   return (
     <div className="galeria" role="group" aria-roledescription="carrusel" aria-label={`Capturas de ${proyecto}`} onKeyDown={alPulsar}>
-      <div className="galeria-marco">
-        <AnimatePresence mode="popLayout" custom={direccion} initial={false}>
-          <m.img
-            key={actual.src}
-            className="galeria-imagen"
-            src={rutaPublica(actual.src)}
-            alt={actual.alt}
-            width={actual.ancho}
-            height={actual.alto}
-            loading="lazy"
-            decoding="async"
-            custom={direccion}
-            variants={reducido ? variantesReducidas : variantes}
-            initial="entrar"
-            animate="centro"
-            exit="salir"
-            transition={{ duration: reducido ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
-          />
-        </AnimatePresence>
+      <div className={marco === undefined ? "galeria-marco" : "galeria-marco galeria-marco-3d"}>
+        {marco === undefined ? (
+          <AnimatePresence mode="popLayout" custom={direccion} initial={false}>
+            <m.img
+              key={actual.src}
+              className="galeria-imagen"
+              src={rutaPublica(actual.src)}
+              alt={actual.alt}
+              width={actual.ancho}
+              height={actual.alto}
+              loading="lazy"
+              decoding="async"
+              custom={direccion}
+              variants={reducido ? variantesReducidas : variantes}
+              initial="entrar"
+              animate="centro"
+              exit="salir"
+              transition={{ duration: reducido ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </AnimatePresence>
+        ) : (
+          <ContextoMedio value={{ ...medio, detenido: medio.detenido || ampliada || completa }}>{marco(contexto)}</ContextoMedio>
+        )}
         <button
           type="button"
           className="galeria-ampliar"
@@ -114,23 +133,50 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
           onClick={() => {
             setAmpliada(true);
           }}
-        />
+        >
+          {marco === undefined ? null : (
+            <span className="galeria-ampliar-etiqueta" aria-hidden="true">
+              Ampliar
+            </span>
+          )}
+        </button>
+        {marco === undefined ? null : (
+          <button
+            type="button"
+            className="galeria-pantalla"
+            onClick={() => {
+              setCompleta(true);
+            }}
+          >
+            Pantalla completa
+          </button>
+        )}
       </div>
+      {marco === undefined ? null : barra?.(contexto)}
       <p className="galeria-pie" aria-live="polite">
-        {actual.alt}
+        {marco === undefined ? (
+          actual.alt
+        ) : (
+          <>
+            <span className="solo-lectores">{actual.alt}</span>
+            <span aria-hidden="true">{leyendaDe(actual.src) ?? actual.alt}</span>
+          </>
+        )}
       </p>
       {total > 1 ? (
         <div className="galeria-controles">
-          <button
-            type="button"
-            className="galeria-boton"
-            aria-label="Captura anterior"
-            onClick={() => {
-              irA(indice - 1);
-            }}
-          >
-            ←
-          </button>
+          {marco === undefined ? (
+            <button
+              type="button"
+              className="galeria-boton"
+              aria-label="Captura anterior"
+              onClick={() => {
+                irA(indice - 1);
+              }}
+            >
+              ←
+            </button>
+          ) : null}
           <ul className="galeria-miniaturas">
             {capturas.map((captura, posicion) => (
               <li key={captura.src}>
@@ -144,20 +190,23 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
                   }}
                 >
                   <img src={rutaPublica(captura.src)} alt="" width={captura.ancho} height={captura.alto} loading="lazy" decoding="async" />
+                  {captura.video === undefined ? null : <span className="galeria-play" data-sonido={captura.video.tieneAudio} aria-hidden="true" />}
                 </button>
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="galeria-boton"
-            aria-label="Captura siguiente"
-            onClick={() => {
-              irA(indice + 1);
-            }}
-          >
-            →
-          </button>
+          {marco === undefined ? (
+            <button
+              type="button"
+              className="galeria-boton"
+              aria-label="Captura siguiente"
+              onClick={() => {
+                irA(indice + 1);
+              }}
+            >
+              →
+            </button>
+          ) : null}
         </div>
       ) : null}
       {ampliada ? (
@@ -170,6 +219,18 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
             setAmpliada(false);
           }}
         />
+      ) : null}
+      {completa && marco !== undefined ? (
+        <PantallaCompleta
+          titulo={proyecto}
+          leyenda={leyendaDe(actual.src) ?? actual.alt}
+          navegacion={{ capturas, indice, irA }}
+          alCerrar={() => {
+            setCompleta(false);
+          }}
+        >
+          <ContextoMedio value={{ ...medio, detenido: false, completa: true }}>{marco(contexto)}</ContextoMedio>
+        </PantallaCompleta>
       ) : null}
     </div>
   );

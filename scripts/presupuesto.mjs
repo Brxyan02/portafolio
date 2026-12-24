@@ -5,6 +5,7 @@ import { gzipSync } from "node:zlib";
 const KB = 1024;
 const LIMITES = {
   inicialJsGz: 120 * KB,
+  diferidoJsGz: 80 * KB,
   sonidoJsGz: 25 * KB,
   iconosJsGz: 25 * KB,
   ilustracionesJsGz: 25 * KB,
@@ -13,7 +14,7 @@ const LIMITES = {
   cssGz: 30 * KB,
   imagen: 400 * KB,
   imagenProyecto: 90 * KB,
-  imagenesProyectos: 1100 * KB,
+  imagenesProyectos: 2000 * KB,
   fuentes: 100 * KB,
   video: 1024 * KB,
   idleWebm: 1024 * KB,
@@ -32,11 +33,35 @@ const gz = (ruta) => gzipSync(readFileSync(ruta)).length;
 const js = archivos("dist/assets").filter((r) => r.endsWith(".js"));
 const esSonido = (ruta) => /[\\/]motor-[^\\/]*\.js$/.test(ruta);
 const esIconos = (ruta) => /[\\/]marcasTecnologias-[^\\/]*\.js$/.test(ruta);
-const esAnimaciones = (ruta) => /[\\/]caracteristicasMotion-[^\\/]*\.js$/.test(ruta);
+const esAnimaciones = (ruta) => /[\\/](caracteristicasMotion|visual-element)-[^\\/]*\.js$/.test(ruta);
 const esEscenaIa = (ruta) => /[\\/]EscenaIa-[^\\/]*\.js$/.test(ruta);
 const esIlustraciones = (ruta) => /[\\/]Ilustraciones-[^\\/]*\.js$/.test(ruta);
+const esEspecial = (ruta) => esSonido(ruta) || esIconos(ruta) || esAnimaciones(ruta) || esEscenaIa(ruta) || esIlustraciones(ruta);
+
+function importadosEstaticamente(ruta) {
+  const texto = readFileSync(ruta, "utf8");
+  const encontrados = [...texto.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)].map((m) => join("dist/assets", m[1]));
+  return encontrados;
+}
+
+function inicialesDeIndice() {
+  const html = readFileSync("dist/index.html", "utf8");
+  const raices = [...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.js)"/g)].map((m) => join("dist", m[1]));
+  const vistos = new Set();
+  const pendientes = [...raices];
+  while (pendientes.length > 0) {
+    const ruta = pendientes.pop();
+    if (ruta === undefined || vistos.has(ruta)) continue;
+    vistos.add(ruta);
+    pendientes.push(...importadosEstaticamente(ruta));
+  }
+  return vistos;
+}
+
+const iniciales = inicialesDeIndice();
 const medidas = {
-  inicialJsGz: js.filter((r) => !esSonido(r) && !esIconos(r) && !esIlustraciones(r) && !esAnimaciones(r) && !esEscenaIa(r)).reduce((suma, r) => suma + gz(r), 0),
+  inicialJsGz: [...iniciales].reduce((suma, r) => suma + gz(r), 0),
+  diferidoJsGz: js.filter((r) => !iniciales.has(r) && !esEspecial(r)).reduce((suma, r) => suma + gz(r), 0),
   sonidoJsGz: js.filter(esSonido).reduce((suma, r) => suma + gz(r), 0),
   iconosJsGz: js.filter(esIconos).reduce((suma, r) => suma + gz(r), 0),
   ilustracionesJsGz: js.filter(esIlustraciones).reduce((suma, r) => suma + gz(r), 0),

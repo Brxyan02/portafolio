@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import type { VideoProyecto } from "../datos/contenido.ts";
+import { debeIniciarConSonido } from "../proyectos3d/preferenciaSonido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { Icono } from "./Icono.tsx";
@@ -49,14 +50,22 @@ export function VisorVideo({ video, alCerrar }: Propiedades) {
           className="visor-video-reproductor"
           data-vertical={vertical}
           controls
+          muted={!debeIniciarConSonido(video.tieneAudio)}
           playsInline
           preload="none"
           poster={rutaPublica(video.poster)}
           width={video.ancho}
           height={video.alto}
-          src={rutaPublica(video.src)}
+          src={video.srcWebm === undefined ? rutaPublica(video.src) : undefined}
           aria-label={video.titulo}
-        />
+        >
+          {video.srcWebm === undefined ? null : (
+            <>
+              <source src={rutaPublica(video.srcWebm)} type="video/webm" />
+              <source src={rutaPublica(video.src)} type="video/mp4" />
+            </>
+          )}
+        </video>
         <p className="visor-imagen-pie">
           <span>{video.descripcion}</span>
         </p>

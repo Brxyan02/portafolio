@@ -13,15 +13,18 @@ function explorador(page: Page) {
 
 test("Baratazo muestra su galería real y cambia con el teclado", async ({ page }) => {
   await entrar(page);
+  await explorador(page).getByRole("tab", { name: /Baratazo/ }).click();
   const galeria = explorador(page).getByRole("group", { name: "Capturas de Baratazo" });
   await galeria.scrollIntoViewIfNeeded();
-  await expect(galeria.locator(".galeria-miniatura")).toHaveCount(6);
+  await expect(galeria.locator(".galeria-miniatura")).toHaveCount(7);
   await expect(galeria.locator(".galeria-miniatura").first()).toHaveAttribute("aria-current", "true");
+  await expect(galeria.locator(".galeria-miniatura").first().locator(".galeria-play")).toHaveCount(1);
   await galeria.locator(".galeria-miniatura").first().focus();
   await page.keyboard.press("ArrowRight");
-  await expect(galeria.locator(".galeria-miniatura").nth(1)).toHaveAttribute("aria-current", "true");
-  await expect(galeria.locator(".galeria-imagen").last()).toHaveAttribute("alt", /descuento/);
-  await galeria.getByRole("button", { name: "Ampliar captura 2 de 6" }).click();
+  await page.keyboard.press("ArrowRight");
+  await expect(galeria.locator(".galeria-miniatura").nth(2)).toHaveAttribute("aria-current", "true");
+  await expect(galeria.locator("img[alt*='descuento']")).toHaveCount(1);
+  await galeria.getByRole("button", { name: "Ampliar captura 3 de 7" }).click();
   const visor = page.getByRole("dialog", { name: "Captura ampliada de Baratazo" });
   await expect(visor).toBeVisible();
   await page.keyboard.press("Escape");
@@ -34,11 +37,11 @@ test("Lector Filósofo muestra sus capturas de móvil, el APK de la release y un
     if (peticion.url().endsWith(".mp4")) peticionesVideo.push(peticion.url());
   });
   await entrar(page);
-  await explorador(page).getByRole("tab").nth(1).click();
   const panel = explorador(page).getByRole("tabpanel");
   const galeria = panel.getByRole("group", { name: "Capturas de Lector Filósofo" });
   await galeria.scrollIntoViewIfNeeded();
-  await expect(galeria.getByRole("button", { name: /Ampliar captura/ })).toHaveCount(3);
+  await expect(galeria.getByRole("button", { name: /Ver captura/ })).toHaveCount(4);
+  await expect(galeria.getByRole("button", { name: /Ampliar captura/ })).toHaveCount(1);
   await expect(panel.getByRole("link", { name: "Descargar APK" })).toHaveAttribute("href", /\/releases\/download\/v0\.1\.0\/lector-filosofo\.apk$/);
   await expect(panel).toContainText("36,5 MB");
   expect(peticionesVideo).toHaveLength(0);
@@ -58,20 +61,21 @@ test("Lector Filósofo muestra sus capturas de móvil, el APK de la release y un
 
 test("el video de Baratazo es un fragmento autoalojado con enlace al completo en GitHub", async ({ page }) => {
   await entrar(page);
+  await explorador(page).getByRole("tab", { name: /Baratazo/ }).click();
   const panel = explorador(page).getByRole("tabpanel");
   await panel.getByRole("button", { name: "Ver video de la demo" }).scrollIntoViewIfNeeded();
   await panel.getByRole("button", { name: "Ver video de la demo" }).click();
   const dialogo = page.getByRole("dialog", { name: /Baratazo: una venta/ });
-  await expect(dialogo.locator("video")).toHaveAttribute("src", /baratazo-demo\.mp4$/);
+  await expect(dialogo.locator("video source[type='video/mp4']")).toHaveAttribute("src", /baratazo-demo\.mp4$/);
   await expect(dialogo.getByRole("link", { name: /video completo/ })).toHaveAttribute("href", "https://github.com/Brxyan02/POS/blob/main/docs/video/baratazo-demo.mp4");
 });
 
-test("AndesSur muestra capturas reales de su sitio público", async ({ page }) => {
+test("AndesSur muestra capturas reales de su sitio público y de su CMS", async ({ page }) => {
   await entrar(page);
   await explorador(page).getByRole("tab").nth(3).click();
   const galeria = explorador(page).getByRole("group", { name: "Capturas de ONG AndesSur" });
   await galeria.scrollIntoViewIfNeeded();
-  await expect(galeria.locator(".galeria-miniatura")).toHaveCount(3);
+  await expect(galeria.locator(".galeria-miniatura")).toHaveCount(7);
   await expect(explorador(page).getByRole("link", { name: "Ver sitio" })).toHaveAttribute("href", "https://andessur.vercel.app/");
   await expect(explorador(page)).not.toContainText("panel de administración con datos");
 });
@@ -79,13 +83,13 @@ test("AndesSur muestra capturas reales de su sitio público", async ({ page }) =
 test("la rotación se detiene mientras el visor ampliado está abierto", async ({ page }) => {
   await page.clock.install();
   await entrar(page);
-  const galeria = explorador(page).getByRole("group", { name: "Capturas de Baratazo" });
+  const galeria = explorador(page).getByRole("group", { name: "Capturas de Lector Filósofo" });
   await galeria.scrollIntoViewIfNeeded();
   await page.mouse.move(2, 2);
-  await galeria.getByRole("button", { name: "Ampliar captura 1 de 6" }).click();
-  await expect(page.getByRole("dialog", { name: "Captura ampliada de Baratazo" })).toBeVisible();
+  await galeria.getByRole("button", { name: "Ampliar captura 1 de 4" }).click();
+  await expect(page.getByRole("dialog", { name: "Captura ampliada de Lector Filósofo" })).toBeVisible();
   await page.clock.runFor(25000);
-  await expect(page.getByRole("dialog", { name: "Captura ampliada de Baratazo" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Captura ampliada de Lector Filósofo" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(explorador(page).getByRole("tab").first()).toHaveAttribute("aria-selected", "true");
 });

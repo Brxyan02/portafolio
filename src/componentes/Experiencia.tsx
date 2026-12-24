@@ -155,7 +155,7 @@ export function Experiencia() {
   const recorrido = useRef<HTMLDivElement>(null);
 
   return (
-    <Seccion id="experiencia" titulo="Experiencia" terminal="$ experiencia">
+    <Seccion id="experiencia" titulo="Experiencia">
       <div className="experiencia-recorrido" ref={recorrido}>
         {reducido
           ? <span className="experiencia-trazo" aria-hidden="true" />

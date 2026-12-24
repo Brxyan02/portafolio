@@ -10,7 +10,7 @@ describe("medios de los proyectos", () => {
   const conCapturas = proyectos.filter((proyecto) => proyecto.capturas.length > 0);
 
   it("Baratazo, Lector Filósofo, AstroTwin y AndesSur tienen capturas y Phinix ninguna", () => {
-    expect(conCapturas.map((proyecto) => proyecto.id)).toEqual(["baratazo", "lector", "astrotwin", "andessur"]);
+    expect(conCapturas.map((proyecto) => proyecto.id)).toEqual(["lector", "baratazo", "astrotwin", "andessur"]);
     expect(proyectos.find((proyecto) => proyecto.id === "phinix")?.capturas).toHaveLength(0);
     expect(proyectos.find((proyecto) => proyecto.id === "phinix")?.video).toBeUndefined();
   });
@@ -34,13 +34,44 @@ describe("medios de los proyectos", () => {
     }
   });
 
+  it("el video es la primera escena de Baratazo, Lector Filósofo y AndesSur, con webm y mp4", () => {
+    for (const id of ["lector", "baratazo", "andessur"]) {
+      const proyecto = proyectos.find((candidato) => candidato.id === id);
+      const primera = proyecto?.capturas.at(0);
+      expect(primera?.video, id).toBeDefined();
+      expect(primera?.video?.srcWebm, id).toBeDefined();
+      expect(primera?.src).toBe(primera?.video?.poster);
+    }
+  });
+
+  it("solo el video del Lector Filósofo declara audio", () => {
+    const conAudio = proyectos.flatMap((proyecto) => [proyecto.video, ...(proyecto.videosAdicionales ?? []), ...proyecto.capturas.map((captura) => captura.video)]).filter((video) => video?.tieneAudio === true);
+    expect(conAudio.length).toBeGreaterThan(0);
+    expect(conAudio.every((video) => video?.src.includes("lector-demo"))).toBe(true);
+  });
+
   it("el APK apunta a un archivo de la release v0.1.0", () => {
     const lector = proyectos.find((proyecto) => proyecto.id === "lector");
     expect(lector?.apk).toBe("https://github.com/Brxyan02/lector-filosofo/releases/download/v0.1.0/lector-filosofo.apk");
   });
 
-  it("las capturas de AndesSur no incluyen el panel de administración", () => {
+  it("AndesSur reparte sus capturas entre el sitio público y el CMS propio", () => {
     const andessur = proyectos.find((proyecto) => proyecto.id === "andessur");
-    for (const captura of andessur?.capturas ?? []) expect(captura.alt.toLowerCase()).not.toContain("administración");
+    const capturas = andessur?.capturas ?? [];
+    expect(capturas).toHaveLength(12);
+    expect(capturas.filter((captura) => captura.grupo === "publico")).toHaveLength(7);
+    expect(capturas.filter((captura) => captura.grupo === "cms")).toHaveLength(5);
+    for (const captura of capturas) expect(captura.alt).not.toMatch(/@|\b\d{9}\b|contraseña|iniciar sesión/i);
+  });
+
+  it("los videos de AndesSur tienen mp4 y webm de 1 MB o menos y póster pequeño", () => {
+    const andessur = proyectos.find((proyecto) => proyecto.id === "andessur");
+    const videos = [andessur?.video, ...(andessur?.videosAdicionales ?? [])];
+    expect(videos).toHaveLength(2);
+    for (const video of videos) {
+      expect(video?.srcWebm).toBeDefined();
+      for (const ruta of [video?.src ?? "", video?.srcWebm ?? ""]) expect(statSync(publico(ruta)).size, ruta).toBeLessThanOrEqual(1024 * KB);
+      expect(statSync(publico(video?.poster ?? "")).size).toBeLessThanOrEqual(90 * KB);
+    }
   });
 });
