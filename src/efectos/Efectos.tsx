@@ -1,18 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from "react";
-import { puedeFondoReactivo } from "./capacidades.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 
-const FondoPuntos = lazy(() => import("./FondoPuntos.tsx"));
 const EfectosPuntero = lazy(() => import("./EfectosPuntero.tsx"));
-
-interface ConexionConAhorro {
-  saveData?: boolean;
-}
-
-interface NavegadorConMemoria {
-  deviceMemory?: number;
-  connection?: ConexionConAhorro;
-}
 
 function esperarMomentoLibre(accion: () => void): () => void {
   const conIdle: Partial<Pick<Window, "requestIdleCallback" | "cancelIdleCallback">> = window;
@@ -41,19 +30,10 @@ export function Efectos() {
   }, [reducido]);
 
   if (reducido || !listo) return null;
-  const navegador = navigator as Navigator & NavegadorConMemoria;
-  const puedeFondo = puedeFondoReactivo({
-    movimientoReducido: reducido,
-    ahorroDatos: navegador.connection?.saveData === true,
-    nucleos: navegador.hardwareConcurrency,
-    memoria: navegador.deviceMemory,
-    tactil: window.matchMedia("(pointer: coarse)").matches,
-  });
   const punteroFino = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   return (
     <Suspense fallback={null}>
-      {puedeFondo ? <FondoPuntos /> : null}
       {punteroFino ? <EfectosPuntero /> : null}
     </Suspense>
   );

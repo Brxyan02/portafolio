@@ -15,14 +15,10 @@ interface Iman {
 }
 
 export default function EfectosPuntero() {
-  const halo = useRef<HTMLDivElement>(null);
   const anillo = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const haloElemento = halo.current;
     const anilloElemento = anillo.current;
-    let haloX = puntero.x;
-    let haloY = puntero.y;
     let anilloX = puntero.x;
     let anilloY = puntero.y;
     let escalaAnillo = 1;
@@ -48,12 +44,9 @@ export default function EfectosPuntero() {
 
     function tarea(ahora: number): boolean {
       let imanActivo = false;
-      haloX = acercar(haloX, puntero.x, 0.14);
-      haloY = acercar(haloY, puntero.y, 0.14);
       anilloX = acercar(anilloX, puntero.x, 0.32);
       anilloY = acercar(anilloY, puntero.y, 0.32);
       escalaAnillo = acercar(escalaAnillo, objetivoEscala, 0.2);
-      if (haloElemento !== null) haloElemento.style.transform = `translate3d(${haloX.toFixed(1)}px, ${haloY.toFixed(1)}px, 0)`;
       if (anilloElemento !== null) anilloElemento.style.transform = `translate3d(${anilloX.toFixed(1)}px, ${anilloY.toFixed(1)}px, 0) scale(${escalaAnillo.toFixed(3)})`;
       if (tarjeta !== null) {
         const caja = tarjeta.getBoundingClientRect();
@@ -75,7 +68,7 @@ export default function EfectosPuntero() {
         iman.elemento.style.transform = `translate3d(${iman.x.toFixed(1)}px, ${iman.y.toFixed(1)}px, 0)`;
       }
       const moviendo = ahora - puntero.instante < 300;
-      const asentado = haloX === puntero.x && haloY === puntero.y && anilloX === puntero.x && anilloY === puntero.y && escalaAnillo === objetivoEscala;
+      const asentado = anilloX === puntero.x && anilloY === puntero.y && escalaAnillo === objetivoEscala;
       return moviendo || !asentado || imanActivo;
     }
 
@@ -124,7 +117,6 @@ export default function EfectosPuntero() {
 
   return (
     <>
-      <div ref={halo} className="halo-puntero" aria-hidden="true" />
       <div ref={anillo} className="cursor-anillo" aria-hidden="true" />
     </>
   );

@@ -309,29 +309,6 @@ p {
   opacity: 1;
 }
 
-.fondo-puntos,
-.halo-puntero {
-  position: fixed;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.fondo-puntos {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.halo-puntero {
-  top: 0;
-  left: 0;
-  width: 36rem;
-  height: 36rem;
-  margin: -18rem 0 0 -18rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(74 222 128 / 0.1), transparent 62%);
-}
-
 .cursor-anillo {
   position: fixed;
   top: 0;
@@ -888,8 +865,7 @@ html[data-cursor-flecha] .zona-lateral {
   cursor: none;
 }
 
-html[data-cursor-flecha] .cursor-anillo,
-html[data-cursor-flecha] .halo-puntero {
+html[data-cursor-flecha] .cursor-anillo {
   opacity: 0;
 }
 
