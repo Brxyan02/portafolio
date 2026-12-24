@@ -1,0 +1,162 @@
+.logros {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.logro-simple {
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+  height: 100%;
+}
+
+.logro-contenido {
+  display: grid;
+  height: 100%;
+}
+
+.logro-contenido > .panel {
+  align-self: stretch;
+}
+
+.seccion .logros .panel {
+  position: relative;
+  padding: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--brillo), transparent 45%),
+    var(--vidrio-solido);
+  box-shadow:
+    inset 0 1px 0 var(--brillo),
+    0 20px 50px rgb(0 0 0 / 0.4);
+}
+
+.seccion .logros .logro-tarjeta,
+.seccion .logros .logro-secundario-tarjeta {
+  padding: 0;
+}
+
+.logros-controles {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .logros-vista {
+    container-type: inline-size;
+    overflow: hidden;
+    padding-block: 1.5rem;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+
+  .logros-vista .logros {
+    --ancho: min(84cqw, 62rem);
+    --hueco: clamp(1.5rem, 3cqw, 3rem);
+    display: flex;
+    width: max-content;
+    align-items: start;
+    gap: var(--hueco);
+    transform: translateX(calc(50cqw - (var(--activa) + 0.5) * (var(--ancho) + var(--hueco))));
+    transition: transform 620ms var(--curva);
+  }
+
+  .logro {
+    flex: none;
+    width: var(--ancho);
+    opacity: 0.38;
+    transform: scale(0.9);
+    transition:
+      transform 620ms var(--curva),
+      opacity 420ms ease-out;
+    cursor: pointer;
+  }
+
+  .logro[data-activo="true"] {
+    opacity: 1;
+    transform: none;
+    cursor: auto;
+  }
+
+  .logros-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .logros-flecha {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--borde-fuerte);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--acento);
+    font: 400 1.1rem/1 var(--fuente-titulo);
+    cursor: pointer;
+    transition:
+      transform 160ms var(--curva),
+      background-color 200ms ease-out;
+  }
+
+  .logros-flecha:active {
+    transform: scale(0.94);
+  }
+
+  .logros-flecha:hover {
+    background: rgb(74 222 128 / 0.14);
+  }
+
+  .logros-puntos {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .logros-punto {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .logros-punto::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--borde-fuerte);
+    transform: translate(-50%, -50%);
+    transition:
+      transform 220ms var(--curva),
+      background-color 220ms ease-out;
+  }
+
+  .logros-punto[aria-current="true"]::after {
+    background: var(--acento);
+    transform: translate(-50%, -50%) scale(1.5);
+  }
+
+  .logros-cuenta {
+    min-width: 4ch;
+    color: var(--suave);
+    font: 400 0.95rem/1 var(--fuente-titulo);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logros,
+  .logro,
+  .logros-punto::after,
+  .logros-flecha {
+    transition: none;
+  }
+}

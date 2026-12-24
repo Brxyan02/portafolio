@@ -1,19 +1,22 @@
-import type { CSSProperties } from "react";
+import { useId, useState } from "react";
+import type { CSSProperties, KeyboardEvent } from "react";
 import { hackatones } from "../datos/contenido.ts";
 import type { Hackaton } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
+import { useConsulta } from "../utilidades/useConsulta.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { GaleriaCapturas } from "./GaleriaCapturas.tsx";
 import { Icono } from "./Icono.tsx";
 import { TextoGlitch } from "./TextoGlitch.tsx";
 import { Seccion } from "./Seccion.tsx";
+import "./logros.css";
 
 function LogroDestacado({ hackaton }: { hackaton: Hackaton }) {
   const { imagen, datos, detalles } = hackaton;
   return (
     <article className="panel logro-tarjeta" aria-labelledby="logro-destacado-titulo">
       {imagen === undefined ? null : (
-        <figure className="logro-foto revelar">
+        <figure className="logro-foto">
           <img src={rutaPublica(imagen.src)} alt={imagen.alt} width={imagen.ancho} height={imagen.alto} loading="lazy" decoding="async" />
         </figure>
       )}
@@ -61,7 +64,7 @@ function LogroDestacado({ hackaton }: { hackaton: Hackaton }) {
 function LogroSecundario({ hackaton }: { hackaton: Hackaton }) {
   const { roles, enlaces, capturas } = hackaton;
   return (
-    <article className="panel logro-secundario-tarjeta revelar" aria-labelledby="logro-secundario-titulo">
+    <article className="panel logro-secundario-tarjeta" aria-labelledby="logro-secundario-titulo">
       <div className="logro-cuerpo">
         <div className="logro-cabecera">
           <p className="sello sello-suave">
@@ -113,39 +116,121 @@ function LogroSecundario({ hackaton }: { hackaton: Hackaton }) {
   );
 }
 
+function tipoDeLogro(hackaton: Hackaton): string {
+  if (hackaton.destacado === true) return "logro logro-destacado";
+  if (hackaton.secundario === true) return "logro logro-destacado";
+  return "logro";
+}
+
+function ContenidoLogro({ hackaton }: { hackaton: Hackaton }) {
+  if (hackaton.destacado === true) return <LogroDestacado hackaton={hackaton} />;
+  if (hackaton.secundario === true) return <LogroSecundario hackaton={hackaton} />;
+  return (
+    <article className="panel logro-simple">
+      <h3 className="subtitulo">
+        <Icono nombre="trofeo" clase="icono-tarjeta" />
+        {hackaton.nombre}
+      </h3>
+      <p>{hackaton.descripcion}</p>
+    </article>
+  );
+}
+
 export function Hackatones() {
+  const [activo, setActivo] = useState(0);
+  const carrusel = useConsulta("(min-width: 1000px)");
+  const identificador = useId();
+  const total = hackatones.length;
+
+  function ir(destino: number) {
+    setActivo(((destino % total) + total) % total);
+  }
+
+  function alPulsar(evento: KeyboardEvent<HTMLDivElement>) {
+    if (!carrusel || evento.defaultPrevented || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+    if (evento.key === "ArrowRight") ir(activo + 1);
+    else if (evento.key === "ArrowLeft") ir(activo - 1);
+    else if (evento.key === "Home") ir(0);
+    else if (evento.key === "End") ir(total - 1);
+    else return;
+    evento.preventDefault();
+  }
+
   return (
     <Seccion id="hackatones" titulo="Hackatones y logros" terminal="$ hackatones">
-      <ul className="logros logros-pila">
-        {hackatones.map((hackaton, posicion) => {
-        const estilo = { "--i": posicion } as CSSProperties;
-          if (hackaton.destacado === true) {
-            return (
-              <li key={hackaton.nombre} className="logro logro-destacado" style={estilo}>
-                <LogroDestacado hackaton={hackaton} />
-              </li>
-            );
-          }
-          if (hackaton.secundario === true) {
-            return (
-              <li key={hackaton.nombre} className="logro logro-destacado" style={estilo}>
-                <LogroSecundario hackaton={hackaton} />
-              </li>
-            );
-          }
-          return (
-            <li key={hackaton.nombre} className="logro" style={estilo}>
-              <article className="panel revelar">
-                <h3 className="subtitulo">
-                  <Icono nombre="trofeo" clase="icono-tarjeta" />
-                  {hackaton.nombre}
-                </h3>
-                <p>{hackaton.descripcion}</p>
-              </article>
-            </li>
-          );
-        })}
-      </ul>
+      <div
+        className="logros-carrusel"
+        data-carrusel={carrusel}
+        role={carrusel ? "group" : undefined}
+        aria-roledescription={carrusel ? "carrusel" : undefined}
+        aria-label={carrusel ? "Hackatones y logros" : undefined}
+        onKeyDown={alPulsar}
+      >
+        <div className="logros-vista">
+          <ul className="logros" style={{ "--activa": activo } as CSSProperties}>
+            {hackatones.map((hackaton, posicion) => {
+              const esActivo = !carrusel || posicion === activo;
+              return (
+                <li
+                  key={hackaton.nombre}
+                  id={`${identificador}-${String(posicion)}`}
+                  className={tipoDeLogro(hackaton)}
+                  data-activo={esActivo}
+                  onClick={() => {
+                    if (carrusel && !esActivo) ir(posicion);
+                  }}
+                >
+                  <div className="logro-contenido" inert={!esActivo}>
+                    <ContenidoLogro hackaton={hackaton} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        {carrusel ? (
+          <div className="logros-controles">
+            <button
+              type="button"
+              className="logros-flecha"
+              aria-label="Logro anterior"
+              onClick={() => {
+                ir(activo - 1);
+              }}
+            >
+              ←
+            </button>
+            <ul className="logros-puntos">
+              {hackatones.map((hackaton, posicion) => (
+                <li key={hackaton.nombre}>
+                  <button
+                    type="button"
+                    className="logros-punto"
+                    aria-label={`Ver ${hackaton.nombre}`}
+                    aria-current={posicion === activo}
+                    onClick={() => {
+                      ir(posicion);
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="logros-flecha"
+              aria-label="Logro siguiente"
+              onClick={() => {
+                ir(activo + 1);
+              }}
+            >
+              →
+            </button>
+            <p className="logros-cuenta" aria-live="polite">
+              {activo + 1} / {total}
+            </p>
+          </div>
+        ) : null}
+      </div>
     </Seccion>
   );
 }
