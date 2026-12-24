@@ -42,7 +42,7 @@ export interface CifraRepositorio {
 
 export const cifrasRepositorio: readonly CifraRepositorio[] = [
   { clave: "unitarias", valor: "170", etiqueta: "pruebas unitarias", etiquetaCorta: "unitarias", lectura: "170 pruebas unitarias" },
-  { clave: "e2e", valor: "104", etiqueta: "pruebas e2e", etiquetaCorta: "e2e", lectura: "104 pruebas e2e, ejecutadas en escritorio y en celular" },
+  { clave: "e2e", valor: "112", etiqueta: "pruebas e2e", etiquetaCorta: "e2e", lectura: "112 pruebas e2e, ejecutadas en escritorio y en celular" },
   { clave: "js", valor: "120", etiqueta: "KB tope de JS", etiquetaCorta: "KB de JS", lectura: "tope de 120 KB de JavaScript inicial comprimido, verificado en cada cambio" },
   { clave: "trackers", valor: "0", etiqueta: "trackers", etiquetaCorta: "trackers", lectura: "0 rastreadores de terceros" },
 ];
