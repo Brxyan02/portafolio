@@ -20,7 +20,7 @@ test("las cabeceras de sección no llevan prefijo de terminal ni números decora
   const textos = await cabeceras.evaluateAll((nodos) => nodos.map((nodo) => nodo.textContent));
   for (const texto of textos) {
     expect(texto).not.toMatch(/~\/|\$ |> |\d/);
-    expect(texto).toContain("SECCIÓN");
+    expect(texto).not.toContain("SECCIÓN");
   }
   expect(await page.locator(".seccion-numero, .prefijo-terminal, .seccion-ruta").count()).toBe(0);
   const lectores = await page.evaluate(() => [...document.querySelectorAll(".seccion h2")].map((h) => String(h.getAttribute("aria-label"))));

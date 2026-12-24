@@ -926,37 +926,6 @@ html[data-cursor-flecha] .cursor-anillo {
   margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
 }
 
-.cab-chip {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.2rem 0.8rem;
-  border: 1px solid rgb(74 222 128 / 0.35);
-  border-radius: 999px;
-  background: rgb(74 222 128 / 0.08);
-  color: var(--acento);
-  font: 600 0.75rem / 1.5 var(--fuente-titulo);
-  letter-spacing: 0.2em;
-}
-
-.cab-punto {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--acento);
-  box-shadow: 0 0 8px var(--acento);
-  animation: cab-pulso 1.8s ease-in-out infinite;
-}
-
-@keyframes cab-pulso {
-  50% {
-    opacity: 0.35;
-    transform: scale(0.7);
-  }
-}
-
 .cab-marco {
   position: relative;
   z-index: 1;
@@ -1167,7 +1136,6 @@ html[data-cursor-flecha] .cursor-anillo {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cab-punto,
   .cab-destello,
   .cab-lluvia-columna {
     animation: none;

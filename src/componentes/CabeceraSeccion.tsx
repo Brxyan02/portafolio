@@ -53,10 +53,6 @@ export function CabeceraSeccion({ id, titulo }: Propiedades) {
 
   return (
     <header ref={cabecera} className="cab" data-visto={reducido || visto}>
-      <p className="cab-chip" aria-hidden="true">
-        <span className="cab-punto" />
-        SECCIÓN
-      </p>
       {lluvia ? (
         <Suspense fallback={null}>
           <LluviaGlifos semilla={id} />
