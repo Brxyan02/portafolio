@@ -18,11 +18,11 @@ export function LineaTiempo() {
     }
     return suscribirDesplazamiento(() => {
       const caja = elemento.getBoundingClientRect();
-      const progreso = progresoDeLinea(caja.height, caja.top, window.innerHeight);
+      const progreso = progresoDeLinea(caja.height, caja.top, window.innerHeight, 0.85);
       if (trazo.current !== null) trazo.current.style.transform = `scaleY(${progreso.toFixed(3)})`;
       for (const etapa of elemento.querySelectorAll<HTMLElement>("[data-hito]")) {
         const arriba = etapa.getBoundingClientRect().top;
-        etapa.dataset.encendida = String(arriba < window.innerHeight * 0.62);
+        etapa.dataset.encendida = String(arriba < window.innerHeight * 0.85);
       }
     });
   }, [reducido]);
@@ -33,10 +33,10 @@ export function LineaTiempo() {
       {sobreMi.trayectoria.map((etapa) => (
         <li key={etapa.titulo} className="hito" data-hito data-encendida="false">
           <span className="hito-nodo" aria-hidden="true" />
-          <h3 className="hito-titulo">
+          <h4 className="hito-titulo">
             {etapa.titulo}
             {etapa.periodo === undefined ? null : <span className="hito-periodo">{etapa.periodo}</span>}
-          </h3>
+          </h4>
           <p>{etapa.texto}</p>
         </li>
       ))}

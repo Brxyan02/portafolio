@@ -28,8 +28,8 @@ export const leyendasCapturas: Readonly<Record<string, string>> = {
 };
 
 export const leyendasDecorativas: Readonly<Record<string, string>> = {
-  phinix: "Tres sistemas en capas: ERP, app móvil y call logger",
-  portafolio: "Pruebas y reglas que protegen cada cambio",
+  phinix: "Tres módulos conectados a un mismo centro de datos",
+  portafolio: "Cada cambio recorre el mismo camino hasta el despliegue",
 };
 
 export function leyendaDe(src: string): string | undefined {

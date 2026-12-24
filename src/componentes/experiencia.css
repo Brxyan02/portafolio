@@ -3,7 +3,7 @@
   --experiencia-nodo: clamp(1.75rem, 4vw, 2.5rem);
   --experiencia-separacion: clamp(0.4rem, 1.5vw, 1.25rem);
   --experiencia-tinta: color-mix(in srgb, var(--acento) 9%, var(--superficie));
-  font-size: 1.0625rem;
+  font-size: var(--texto-cuerpo);
   line-height: 1.7;
 }
 
@@ -86,7 +86,7 @@
   max-inline-size: 30ch;
   color: var(--texto);
   font-family: var(--fuente-titulo);
-  font-size: clamp(1.25rem, 3.2vw, 2rem);
+  font-size: var(--titulo-sub);
   font-weight: 700;
   line-height: 1.25;
   text-wrap: balance;
@@ -173,7 +173,7 @@
 
 #experiencia .experiencia-tecnologias .ficha {
   max-inline-size: 100%;
-  font-size: 1.0625rem;
+  font-size: var(--texto-cuerpo);
   line-height: 1.7;
   white-space: normal;
 }
@@ -212,7 +212,7 @@
 }
 
 .experiencia-otras-titulo {
-  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  font-size: var(--titulo-sub);
   line-height: 1.4;
 }
 
@@ -302,7 +302,7 @@
 .experiencia-panel p,
 .experiencia-cita p {
   max-inline-size: 62ch;
-  font-size: 1.0625rem;
+  font-size: var(--texto-cuerpo);
   line-height: 1.7;
 }
 

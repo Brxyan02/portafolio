@@ -3,17 +3,24 @@
   --aire-seccion: clamp(5rem, 12vw, 9rem);
   --ancho-pagina: 75rem;
   --ancho-lectura: 62ch;
+  --texto-cuerpo: 1.0625rem;
+  --texto-lead: 1.25rem;
+  --texto-pequeno: 0.9375rem;
+  --texto-etiqueta: 0.8125rem;
+  --titulo-hero: clamp(2.25rem, 6vw, 4.25rem);
+  --titulo-seccion: clamp(2rem, 5vw, 3.5rem);
+  --titulo-sub: clamp(1.35rem, 2.6vw, 1.875rem);
 }
 
 body {
-  font: 400 1.125rem/1.75 var(--fuente-texto);
+  font: 400 var(--texto-cuerpo)/1.75 var(--fuente-texto);
 }
 
 p,
 dd,
 .lista-logros li,
 .texto-largo {
-  font-size: 1.125rem;
+  font-size: var(--texto-cuerpo);
   line-height: 1.75;
 }
 
@@ -102,7 +109,7 @@ p {
 }
 
 .seccion .subtitulo {
-  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-size: var(--titulo-sub);
 }
 
 .seccion .rejilla {
@@ -111,7 +118,7 @@ p {
 
 .seccion .ficha {
   background: none;
-  font-size: 1rem;
+  font-size: var(--texto-cuerpo);
 }
 
 .saltar {
@@ -297,7 +304,7 @@ p {
   border-radius: 999px;
   background: var(--vidrio-solido);
   color: var(--suave);
-  font: 400 0.8rem/1.4 var(--fuente-titulo);
+  font: 400 var(--texto-etiqueta)/1.4 var(--fuente-titulo);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-50%);
@@ -427,7 +434,7 @@ body[data-cursor="nativo"] .cursor-anillo {
   gap: 0.75rem;
   margin-right: clamp(2.5rem, 5vw, 4rem);
   color: var(--suave);
-  font: 600 1.125rem/1.4 var(--fuente-titulo);
+  font: 600 var(--texto-cuerpo)/1.4 var(--fuente-titulo);
   white-space: nowrap;
 }
 
@@ -465,7 +472,7 @@ body[data-cursor="nativo"] .cursor-anillo {
   border-radius: 999px;
   background: transparent;
   color: var(--suave);
-  font: 400 0.9rem/1.2 var(--fuente-titulo);
+  font: 400 var(--texto-pequeno)/1.2 var(--fuente-titulo);
   cursor: pointer;
 }
 
@@ -506,7 +513,7 @@ body[data-cursor="nativo"] .cursor-anillo {
   align-items: center;
   gap: 0.6rem;
   color: var(--acento);
-  font: 600 1rem/1.3 var(--fuente-titulo);
+  font: 600 var(--texto-cuerpo)/1.3 var(--fuente-titulo);
   letter-spacing: 0.02em;
 }
 
@@ -518,130 +525,8 @@ body[data-cursor="nativo"] .cursor-anillo {
   padding: 0;
   border: 0;
   color: var(--texto);
-  font-size: 1.0625rem;
+  font-size: var(--texto-cuerpo);
   white-space: normal;
-}
-
-.sobre-mi {
-  display: grid;
-  gap: clamp(2.5rem, 5vw, 4rem);
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 48rem;
-}
-
-@media (min-width: 900px) {
-  .sobre-mi {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .sobre-mi > :nth-child(2) {
-    grid-row: auto;
-  }
-}
-
-.parrafo-lineas {
-  max-width: 46ch;
-  color: var(--texto);
-  font: 500 clamp(1.375rem, 2.6vw, 2rem) / 1.6 var(--fuente-texto);
-  transition: opacity 120ms linear;
-}
-
-.subtitulo-suave {
-  color: var(--acento);
-  font: 600 1rem/1.4 var(--fuente-titulo);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.hitos {
-  position: relative;
-  display: grid;
-  gap: clamp(2rem, 4vw, 3rem);
-  padding-left: 3rem;
-}
-
-.hitos::before,
-.hitos-trazo {
-  position: absolute;
-  top: 0.6rem;
-  bottom: 0.6rem;
-  left: 0.55rem;
-  width: 2px;
-}
-
-.hitos::before {
-  content: "";
-  background: var(--borde);
-}
-
-.hitos-trazo {
-  background: var(--acento);
-  box-shadow: 0 0 14px rgb(74 222 128 / 0.6);
-  transform: scaleY(0);
-  transform-origin: top;
-}
-
-.hito {
-  position: relative;
-}
-
-.hito-nodo {
-  position: absolute;
-  top: 0.45rem;
-  left: -3rem;
-  width: 1.15rem;
-  height: 1.15rem;
-  border: 2px solid var(--borde-fuerte);
-  border-radius: 50%;
-  background: var(--fondo);
-  transition:
-    transform 400ms var(--curva),
-    background-color 400ms var(--curva),
-    border-color 400ms var(--curva);
-}
-
-.hito[data-encendida="true"] .hito-nodo {
-  border-color: var(--acento);
-  background: var(--acento);
-  box-shadow: 0 0 14px rgb(74 222 128 / 0.8);
-  transform: scale(1.15);
-}
-
-.hito-titulo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.9rem;
-  margin-bottom: 0.4rem;
-  font: 600 1.25rem/1.4 var(--fuente-titulo);
-}
-
-.hito-periodo {
-  color: var(--acento);
-  font: 400 0.95rem/1.4 var(--fuente-titulo);
-}
-
-.hito p {
-  color: var(--suave);
-}
-
-.leer-mas {
-  border-top: 1px solid var(--borde);
-}
-
-.leer-mas > summary {
-  padding-inline: 0;
-  color: var(--acento);
-}
-
-.leer-mas-cuerpo {
-  display: grid;
-  gap: 1.5rem;
-  padding-block: 1rem 0.5rem;
-}
-
-.leer-mas-cuerpo p {
-  color: var(--suave);
 }
 
 .bloque-contacto {
@@ -655,7 +540,7 @@ body[data-cursor="nativo"] .cursor-anillo {
   background-clip: text;
   background-size: 250% 100%;
   color: transparent;
-  font: 700 clamp(3.25rem, 12vw, 9rem) / 1 var(--fuente-titulo);
+  font: 700 var(--titulo-seccion) / 1 var(--fuente-titulo);
   letter-spacing: -0.05em;
   animation: brillo-texto 6s ease-in-out infinite alternate;
 }
@@ -736,7 +621,7 @@ body[data-cursor="nativo"] .cursor-anillo {
   min-height: 0;
   justify-self: center;
   color: var(--suave);
-  font: 400 0.95rem/1.4 var(--fuente-titulo);
+  font: 400 var(--texto-pequeno)/1.4 var(--fuente-titulo);
   text-align: center;
 }
 
@@ -748,7 +633,7 @@ body[data-cursor="nativo"] .cursor-anillo {
   border-radius: 999px;
   background: rgb(3 9 7 / 0.75);
   color: var(--texto);
-  font: 400 0.8rem/1.4 var(--fuente-titulo);
+  font: 400 var(--texto-etiqueta)/1.4 var(--fuente-titulo);
   opacity: 0.8;
 }
 
@@ -773,7 +658,7 @@ html {
   border-radius: 999px;
   background: rgb(3 9 7 / 0.78);
   color: var(--texto);
-  font: 400 0.85rem/1.4 var(--fuente-titulo);
+  font: 400 var(--texto-etiqueta)/1.4 var(--fuente-titulo);
 }
 
 .galeria-pantalla {
@@ -920,7 +805,7 @@ html[data-cursor-flecha] .cursor-anillo {
   max-width: 18ch;
   margin: 0;
   color: #dcfce7;
-  font: 700 clamp(2rem, 5vw, 3.75rem) / 1.08 var(--fuente-titulo);
+  font: 700 var(--titulo-seccion) / 1.08 var(--fuente-titulo);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -955,7 +840,7 @@ html[data-cursor-flecha] .cursor-anillo {
   border-radius: 999px;
   background: rgb(3 9 7 / 0.55);
   color: var(--texto);
-  font: 600 0.9rem/1.2 var(--fuente-titulo);
+  font: 600 var(--texto-pequeno)/1.2 var(--fuente-titulo);
   cursor: pointer;
 }
 

@@ -99,11 +99,11 @@ test("cada proyecto conserva sus enlaces y notas", async ({ page }) => {
 test("solo se monta el escenario 3D del proyecto activo", async ({ page }) => {
   await entrar(page);
   const pestanas = explorador(page).getByRole("tab");
-  await expect(explorador(page).locator(".capas")).toHaveCount(0);
+  await expect(explorador(page).locator(".diagrama")).toHaveCount(0);
   await pestanas.nth(4).click();
-  await expect(explorador(page).locator(".capas")).toHaveCount(1);
+  await expect(explorador(page).locator(".diagrama")).toHaveCount(1);
   await pestanas.nth(2).click();
-  await expect(explorador(page).locator(".capas")).toHaveCount(0);
+  await expect(explorador(page).locator(".diagrama")).toHaveCount(0);
   await expect(explorador(page).getByRole("group", { name: "Capturas de AstroTwin" })).toBeVisible();
 });
 
@@ -208,13 +208,73 @@ test("con movimiento reducido no hay rotación ni animaciones del escenario", as
   await expect(explorador(page).locator(".rotacion-barra")).toHaveCount(0);
   await expect(explorador(page).getByRole("button", { name: /rotación/ })).toHaveCount(0);
   await explorador(page).getByRole("tab").nth(4).click();
-  await expect(explorador(page).locator(".e3d[data-plano='true'] .capas")).toBeAttached();
-  expect(await explorador(page).locator(".capa").first().evaluate((nodo) => getComputedStyle(nodo).transitionDuration)).toBe("0s");
-  expect(await explorador(page).locator(".capas-pila").evaluate((nodo) => getComputedStyle(nodo).transform)).toBe("none");
+  const diagrama = explorador(page).locator(".diagrama[data-reducido='true']");
+  await expect(diagrama).toBeAttached();
+  await expect(diagrama.locator(".diagrama-nodo").first()).toBeVisible();
+  await expect(diagrama.locator(".paquete")).toHaveCount(0);
+  expect(await diagrama.locator(".diagrama-nodo").first().evaluate((nodo) => getComputedStyle(nodo).transitionDuration)).toBe("0s");
+  expect(await diagrama.evaluate((nodo) => nodo.getAnimations({ subtree: true }).length)).toBe(0);
+  await explorador(page).getByRole("tab").nth(5).click();
+  await expect(explorador(page).locator(".diagrama[data-reducido='true'] .diagrama-nodo")).toHaveCount(5);
+  await explorador(page).getByRole("tab").nth(4).click();
   const linea = explorador(page).locator(".escena-linea").first();
   expect(await linea.evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
   await explorador(page).getByRole("tab").nth(1).click();
   await expect(explorador(page).getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
+});
+
+const diagramas = [
+  { posicion: 4, tipo: "phinix", nodos: 4, pasos: 3 },
+  { posicion: 5, tipo: "portafolio", nodos: 5, pasos: 5 },
+];
+
+for (const { posicion, tipo, nodos, pasos } of diagramas) {
+  test(`el diagrama de ${tipo} aparece, cabe en pantalla y tiene resumen de texto`, async ({ page }) => {
+    await entrar(page);
+    await explorador(page).getByRole("tab").nth(posicion).click();
+    await expect(explorador(page).locator(".escena")).toHaveCount(1);
+    const diagrama = explorador(page).locator(`.diagrama[data-diagrama='${tipo}']`);
+    await expect(diagrama).toBeVisible();
+    const lienzo = diagrama.locator(".diagrama-lienzo");
+    await expect(lienzo).toHaveAttribute("aria-hidden", "true");
+    await expect(lienzo.locator(".diagrama-nodo")).toHaveCount(nodos);
+    await expect(diagrama.locator("ol.solo-lectores > li")).toHaveCount(pasos);
+    const area = await diagrama.locator(".diagrama-area").boundingBox();
+    if (area === null) throw new Error("sin área");
+    const cajas = await lienzo.locator(".diagrama-nodo").evaluateAll((elementos) =>
+      elementos.map((elemento) => {
+        const caja = elemento.getBoundingClientRect();
+        const recortado = [...elemento.querySelectorAll("strong, .diagrama-detalle")].some((texto) => {
+          const interior = texto.getBoundingClientRect();
+          return interior.left < caja.left - 1 || interior.right > caja.right + 1 || interior.top < caja.top - 1 || interior.bottom > caja.bottom + 1;
+        });
+        return { izquierda: caja.left, derecha: caja.right, arriba: caja.top, abajo: caja.bottom, recortado };
+      }),
+    );
+    for (const caja of cajas) {
+      expect(caja.recortado).toBe(false);
+      expect(caja.izquierda).toBeGreaterThanOrEqual(area.x - 3);
+      expect(caja.derecha).toBeLessThanOrEqual(area.x + area.width + 3);
+      expect(caja.arriba).toBeGreaterThanOrEqual(area.y - 6);
+      expect(caja.abajo).toBeLessThanOrEqual(area.y + area.height + 3);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const escena = await explorador(page).locator(".escena-visual").first().boundingBox();
+    const marco = await diagrama.boundingBox();
+    if (escena === null || marco === null) throw new Error("sin cajas");
+    expect(marco.x).toBeGreaterThanOrEqual(escena.x - 1);
+    expect(marco.x + marco.width).toBeLessThanOrEqual(escena.x + escena.width + 1);
+  });
+}
+
+test("el diagrama del portafolio muestra cifras reales y un paquete de luz que viaja", async ({ page }) => {
+  await entrar(page);
+  await explorador(page).getByRole("tab").nth(5).click();
+  const diagrama = explorador(page).locator(".diagrama[data-diagrama='portafolio']");
+  await expect(diagrama.locator(".diagrama-cifra")).toHaveCount(4);
+  await expect(diagrama.locator(".diagrama-cifras")).toContainText("0");
+  await expect(diagrama.locator(".diagrama-nodo[data-activo='true']")).toHaveCount(1);
+  await expect.poll(() => diagrama.evaluate((nodo) => nodo.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
 });
 
 test("en móvil las pestañas son una fila desplazable de objetivos táctiles", async ({ page }, info) => {
