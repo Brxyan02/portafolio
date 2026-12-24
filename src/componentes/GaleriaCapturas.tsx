@@ -1,8 +1,9 @@
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import type { Captura } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
+import { leyendaDe } from "../datos/leyendas.ts";
 import { VisorImagen } from "./VisorImagen.tsx";
 
 const DESPLAZAMIENTO = 40;
@@ -19,12 +20,19 @@ const variantesReducidas = {
   salir: { opacity: 0 },
 };
 
+export interface ContextoMarco {
+  capturas: readonly Captura[];
+  indice: number;
+  direccion: number;
+}
+
 interface Propiedades {
   proyecto: string;
   capturas: readonly Captura[];
+  marco?: (contexto: ContextoMarco) => ReactNode;
 }
 
-export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
+export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
   const [indice, setIndice] = useState(0);
   const [direccion, setDireccion] = useState(1);
   const [ampliada, setAmpliada] = useState(false);
@@ -51,7 +59,7 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
 
   if (actual === undefined) return null;
 
-  if (capturas.every((captura) => captura.alto > captura.ancho)) {
+  if (marco === undefined && capturas.every((captura) => captura.alto > captura.ancho)) {
     return (
       <div className="galeria galeria-telefonos" role="group" aria-label={`Capturas de ${proyecto}`}>
         <ul className="galeria-fila">
@@ -88,25 +96,29 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
 
   return (
     <div className="galeria" role="group" aria-roledescription="carrusel" aria-label={`Capturas de ${proyecto}`} onKeyDown={alPulsar}>
-      <div className="galeria-marco">
-        <AnimatePresence mode="popLayout" custom={direccion} initial={false}>
-          <m.img
-            key={actual.src}
-            className="galeria-imagen"
-            src={rutaPublica(actual.src)}
-            alt={actual.alt}
-            width={actual.ancho}
-            height={actual.alto}
-            loading="lazy"
-            decoding="async"
-            custom={direccion}
-            variants={reducido ? variantesReducidas : variantes}
-            initial="entrar"
-            animate="centro"
-            exit="salir"
-            transition={{ duration: reducido ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
-          />
-        </AnimatePresence>
+      <div className={marco === undefined ? "galeria-marco" : "galeria-marco galeria-marco-3d"}>
+        {marco === undefined ? (
+          <AnimatePresence mode="popLayout" custom={direccion} initial={false}>
+            <m.img
+              key={actual.src}
+              className="galeria-imagen"
+              src={rutaPublica(actual.src)}
+              alt={actual.alt}
+              width={actual.ancho}
+              height={actual.alto}
+              loading="lazy"
+              decoding="async"
+              custom={direccion}
+              variants={reducido ? variantesReducidas : variantes}
+              initial="entrar"
+              animate="centro"
+              exit="salir"
+              transition={{ duration: reducido ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </AnimatePresence>
+        ) : (
+          marco({ capturas, indice, direccion })
+        )}
         <button
           type="button"
           className="galeria-ampliar"
@@ -114,10 +126,23 @@ export function GaleriaCapturas({ proyecto, capturas }: Propiedades) {
           onClick={() => {
             setAmpliada(true);
           }}
-        />
+        >
+          {marco === undefined ? null : (
+            <span className="galeria-ampliar-etiqueta" aria-hidden="true">
+              Ampliar
+            </span>
+          )}
+        </button>
       </div>
       <p className="galeria-pie" aria-live="polite">
-        {actual.alt}
+        {marco === undefined ? (
+          actual.alt
+        ) : (
+          <>
+            <span className="solo-lectores">{actual.alt}</span>
+            <span aria-hidden="true">{leyendaDe(actual.src) ?? actual.alt}</span>
+          </>
+        )}
       </p>
       {total > 1 ? (
         <div className="galeria-controles">

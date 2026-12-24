@@ -1,6 +1,6 @@
 import { AnimatePresence, m } from "motion/react";
 import { Fragment, Suspense, lazy, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { enlacesDeProyecto, etiquetasEstado, proyectos } from "../datos/contenido.ts";
 import type { Proyecto, VideoProyecto } from "../datos/contenido.ts";
 import { resumenesProyectos } from "../datos/resumenProyectos.ts";
@@ -8,7 +8,6 @@ import {
   ESPERA_REANUDACION_MS,
   avanzarProgreso,
   crearReanudador,
-  desplazamientoParallax,
   direccionDeCambio,
   hashDeProyecto,
   idDesdeHash,
@@ -30,6 +29,7 @@ import { TextoDecodificado } from "./TextoDecodificado.tsx";
 import "./explorador.css";
 
 const Ilustracion = lazy(() => import("./Ilustraciones.tsx").then((modulo) => ({ default: modulo.Ilustracion })));
+const Escenario3D = lazy(() => import("../proyectos3d/Escenario3D.tsx"));
 
 const ids = proyectos.map((proyecto) => proyecto.id);
 const DESPLAZAMIENTO_ESCENA = 36;
@@ -88,32 +88,23 @@ function CifraContada({ valor, etiqueta }: { valor: number; etiqueta: string }) 
   );
 }
 
-function Visual({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
-  const interior = useRef<HTMLDivElement>(null);
-
-  function mover(evento: PointerEvent<HTMLDivElement>) {
-    const elemento = interior.current;
-    if (reducido || elemento === null || evento.pointerType !== "mouse") return;
-    const caja = evento.currentTarget.getBoundingClientRect();
-    const x = desplazamientoParallax(evento.clientX - caja.left, caja.width);
-    const y = desplazamientoParallax(evento.clientY - caja.top, caja.height);
-    elemento.style.transform = `translate3d(${String(x)}px, ${String(y)}px, 0)`;
-  }
-
-  function soltar() {
-    if (interior.current !== null) interior.current.style.transform = "";
-  }
-
+function VisualPlano({ proyecto }: { proyecto: Proyecto }) {
+  if (proyecto.capturas.length > 0) return <GaleriaCapturas proyecto={proyecto.nombre} capturas={proyecto.capturas} />;
+  if (proyecto.ilustracion === undefined) return null;
   return (
-    <div className="escena-visual" onPointerMove={mover} onPointerLeave={soltar}>
-      <div ref={interior} className="escena-visual-interior">
-        {proyecto.capturas.length > 0 ? (
-          <GaleriaCapturas proyecto={proyecto.nombre} capturas={proyecto.capturas} />
-        ) : proyecto.ilustracion === undefined ? null : (
-          <Suspense fallback={null}>
-            <Ilustracion id={proyecto.ilustracion} />
-          </Suspense>
-        )}
+    <Suspense fallback={null}>
+      <Ilustracion id={proyecto.ilustracion} />
+    </Suspense>
+  );
+}
+
+function Visual({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
+  return (
+    <div className="escena-visual" data-3d="true">
+      <div className="escena-visual-interior">
+        <Suspense fallback={<VisualPlano proyecto={proyecto} />}>
+          <Escenario3D proyecto={proyecto} reducido={reducido} />
+        </Suspense>
       </div>
     </div>
   );

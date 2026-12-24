@@ -1,0 +1,87 @@
+import { useRef } from "react";
+import type { ReactNode } from "react";
+import type { Proyecto } from "../datos/contenido.ts";
+import { leyendasDecorativas } from "../datos/leyendas.ts";
+import { varianteActual } from "../diseno/variante.ts";
+import { GaleriaCapturas } from "../componentes/GaleriaCapturas.tsx";
+import type { ContextoMarco } from "../componentes/GaleriaCapturas.tsx";
+import { CapasPhinix, TerminalEnCapas } from "./Capas.tsx";
+import { CarruselCurvo, Laptop, Navegador, Planeta, Telefono } from "./Dispositivos.tsx";
+import { indicePrincipal, maximoDeInclinacion, partirCapturas } from "./escena3d.ts";
+import { useInclinacion } from "./useInclinacion.ts";
+import "./escenario3d.css";
+
+function Marco({ proyecto, contexto, reducido }: { proyecto: Proyecto; contexto: ContextoMarco; reducido: boolean }) {
+  const { capturas, indice, direccion } = contexto;
+  const { principales, moviles } = partirCapturas(capturas);
+  const actual = capturas.at(indice);
+  const movil = moviles.at(0);
+  const posicionPrincipal = indicePrincipal(capturas, indice);
+  const principal = principales.at(posicionPrincipal);
+  const enfocaMovil = movil !== undefined && actual?.src === movil.src;
+
+  switch (proyecto.id) {
+    case "baratazo":
+      return (
+        <>
+          {principal === undefined ? null : <Laptop captura={principal} direccion={direccion} reducido={reducido} />}
+          {movil === undefined ? null : <Telefono captura={movil} indice={enfocaMovil ? indice : -1} direccion={direccion} reducido={reducido} clase="tel-frente-lateral" girar={enfocaMovil} />}
+        </>
+      );
+    case "lector":
+      return actual === undefined ? null : <Telefono captura={actual} indice={indice} direccion={direccion} reducido={reducido} siguiente={capturas.at((indice + 1) % capturas.length)} clase="tel-central" />;
+    case "andessur":
+      return (
+        <>
+          <Navegador capturas={principales} indice={posicionPrincipal} />
+          {movil === undefined ? null : <Telefono captura={movil} indice={enfocaMovil ? indice : -1} direccion={direccion} reducido={reducido} clase="tel-lateral-derecho" girar={enfocaMovil} />}
+        </>
+      );
+    case "astrotwin":
+      return (
+        <>
+          <Planeta />
+          <CarruselCurvo capturas={capturas} indice={indice} reducido={reducido} />
+        </>
+      );
+    default:
+      return null;
+  }
+}
+
+function Escena3D({ children, reducido }: { children: ReactNode; reducido: boolean }) {
+  const zona = useRef<HTMLDivElement>(null);
+  const grupo = useRef<HTMLDivElement>(null);
+  useInclinacion(zona, grupo, maximoDeInclinacion(varianteActual()), !reducido);
+  return (
+    <div ref={zona} className="e3d" data-plano={reducido}>
+      <div ref={grupo} className="e3d-grupo">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export default function Escenario3D({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
+  if (proyecto.capturas.length > 0) {
+    return (
+      <GaleriaCapturas
+        proyecto={proyecto.nombre}
+        capturas={proyecto.capturas}
+        marco={(contexto) => (
+          <Escena3D reducido={reducido}>
+            <Marco proyecto={proyecto} contexto={contexto} reducido={reducido} />
+          </Escena3D>
+        )}
+      />
+    );
+  }
+  return (
+    <div className="e3d-decorativa">
+      <div className="e3d-marco">
+        <Escena3D reducido={reducido}>{proyecto.id === "phinix" ? <CapasPhinix reducido={reducido} /> : <TerminalEnCapas />}</Escena3D>
+      </div>
+      <p className="galeria-pie">{leyendasDecorativas[proyecto.id]}</p>
+    </div>
+  );
+}

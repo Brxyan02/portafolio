@@ -94,14 +94,14 @@ test("cada proyecto conserva sus enlaces y notas", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Más proyectos en GitHub/ })).toHaveAttribute("href", "https://github.com/Brxyan02?tab=repositories");
 });
 
-test("solo se carga la ilustración del proyecto activo", async ({ page }) => {
+test("solo se monta el escenario 3D del proyecto activo", async ({ page }) => {
   await entrar(page);
   const pestanas = explorador(page).getByRole("tab");
-  await expect(explorador(page).locator(".ilustracion-svg")).toHaveCount(0);
+  await expect(explorador(page).locator(".capas")).toHaveCount(0);
   await pestanas.nth(4).click();
-  await expect(explorador(page).locator(".ilustracion-svg")).toHaveCount(1);
+  await expect(explorador(page).locator(".capas")).toHaveCount(1);
   await pestanas.nth(2).click();
-  await expect(explorador(page).locator(".ilustracion-svg")).toHaveCount(0);
+  await expect(explorador(page).locator(".capas")).toHaveCount(0);
   await expect(explorador(page).getByRole("group", { name: "Capturas de AstroTwin" })).toBeVisible();
 });
 
@@ -206,9 +206,9 @@ test("con movimiento reducido no hay rotación ni animaciones del escenario", as
   await expect(explorador(page).locator(".rotacion-barra")).toHaveCount(0);
   await expect(explorador(page).getByRole("button", { name: /rotación/ })).toHaveCount(0);
   await explorador(page).getByRole("tab").nth(4).click();
-  await expect(explorador(page).locator(".il-nodo").first()).toBeAttached();
-  expect(await explorador(page).locator(".il-nodo").first().evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
-  expect(await explorador(page).locator(".il-paquete").first().evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
+  await expect(explorador(page).locator(".e3d[data-plano='true'] .capas")).toBeAttached();
+  expect(await explorador(page).locator(".capa").first().evaluate((nodo) => getComputedStyle(nodo).transitionDuration)).toBe("0s");
+  expect(await explorador(page).locator(".capas-pila").evaluate((nodo) => getComputedStyle(nodo).transform)).toBe("none");
   const linea = explorador(page).locator(".escena-linea").first();
   expect(await linea.evaluate((nodo) => getComputedStyle(nodo).animationName)).toBe("none");
   await explorador(page).getByRole("tab").nth(1).click();
@@ -260,7 +260,7 @@ test("la fuente de lectura es Space Grotesk y solo se descarga ella", async ({ p
 test("el texto de lectura usa 17 px o más y líneas de hasta 62 caracteres", async ({ page }) => {
   await entrar(page);
   const medidas = await page.evaluate(() => {
-    const parrafo = document.querySelector("#sobre-mi .texto-largo p, #sobre-mi p");
+    const parrafo = document.querySelector("#sobre-mi .parrafo-lineas, #sobre-mi .hito p");
     if (parrafo === null) return null;
     const estilo = getComputedStyle(parrafo);
     return { tamano: Number.parseFloat(estilo.fontSize), interlinea: Number.parseFloat(estilo.lineHeight) / Number.parseFloat(estilo.fontSize), ancho: parrafo.getBoundingClientRect().width / Number.parseFloat(estilo.fontSize) };

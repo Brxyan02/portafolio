@@ -1,11 +1,7 @@
 import { useEffect, useRef } from "react";
 import { programar } from "../efectos/cuadroCompartido.ts";
+import { velocidadDeMarquesina } from "./velocidadMarquesina.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
-
-export function velocidadDeMarquesina(base: number, deltaScroll: number, dt: number): number {
-  const impulso = dt > 0 ? Math.abs(deltaScroll) / dt : 0;
-  return base + Math.min(impulso * 0.35, 900);
-}
 
 interface Propiedades {
   texto: string;

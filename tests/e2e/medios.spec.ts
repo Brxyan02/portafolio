@@ -20,7 +20,7 @@ test("Baratazo muestra su galería real y cambia con el teclado", async ({ page 
   await galeria.locator(".galeria-miniatura").first().focus();
   await page.keyboard.press("ArrowRight");
   await expect(galeria.locator(".galeria-miniatura").nth(1)).toHaveAttribute("aria-current", "true");
-  await expect(galeria.locator(".galeria-imagen").last()).toHaveAttribute("alt", /descuento/);
+  await expect(galeria.locator("img[alt*='descuento']")).toHaveCount(1);
   await galeria.getByRole("button", { name: "Ampliar captura 2 de 6" }).click();
   const visor = page.getByRole("dialog", { name: "Captura ampliada de Baratazo" });
   await expect(visor).toBeVisible();
@@ -38,7 +38,8 @@ test("Lector Filósofo muestra sus capturas de móvil, el APK de la release y un
   const panel = explorador(page).getByRole("tabpanel");
   const galeria = panel.getByRole("group", { name: "Capturas de Lector Filósofo" });
   await galeria.scrollIntoViewIfNeeded();
-  await expect(galeria.getByRole("button", { name: /Ampliar captura/ })).toHaveCount(3);
+  await expect(galeria.getByRole("button", { name: /Ver captura/ })).toHaveCount(3);
+  await expect(galeria.getByRole("button", { name: /Ampliar captura/ })).toHaveCount(1);
   await expect(panel.getByRole("link", { name: "Descargar APK" })).toHaveAttribute("href", /\/releases\/download\/v0\.1\.0\/lector-filosofo\.apk$/);
   await expect(panel).toContainText("36,5 MB");
   expect(peticionesVideo).toHaveLength(0);

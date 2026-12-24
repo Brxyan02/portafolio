@@ -1,0 +1,26 @@
+export const leyendasCapturas: Readonly<Record<string, string>> = {
+  "imagenes/proyectos/baratazo-1-pago-mixto.webp": "Venta con carrito y pago mixto",
+  "imagenes/proyectos/baratazo-2-descuento.webp": "Regla de descuento por porcentaje",
+  "imagenes/proyectos/baratazo-3-anulacion.webp": "Comprobante interno y anulación con motivo",
+  "imagenes/proyectos/baratazo-4-cierre-caja.webp": "Cierre de caja con conteo del efectivo",
+  "imagenes/proyectos/baratazo-5-panel.webp": "Panel de ventas de los últimos 7 días",
+  "imagenes/proyectos/baratazo-6-movil.webp": "Baratazo en el celular",
+  "imagenes/proyectos/lector-1-reproductor.webp": "Reproductor con el texto resaltado",
+  "imagenes/proyectos/lector-2-biblioteca.webp": "Biblioteca y avance del libro",
+  "imagenes/proyectos/lector-3-ajustes.webp": "Ajustes: qué partes se leen en voz alta",
+  "imagenes/proyectos/astrotwin-1.webp": "Signos vitales con silueta 3D",
+  "imagenes/proyectos/astrotwin-2.webp": "Sueño, ejercicio, hidratación y radiación",
+  "imagenes/proyectos/astrotwin-3.webp": "Plan del día con tareas, puntos y racha",
+  "imagenes/proyectos/andessur-1-inicio.webp": "Portada del sitio de la ONG",
+  "imagenes/proyectos/andessur-2-programa.webp": "Programa Adopta un pueblo",
+  "imagenes/proyectos/andessur-3-movil.webp": "El sitio en el celular",
+};
+
+export const leyendasDecorativas: Readonly<Record<string, string>> = {
+  phinix: "Tres sistemas en capas: ERP, app móvil y call logger",
+  portafolio: "Pruebas y reglas que protegen cada cambio",
+};
+
+export function leyendaDe(src: string): string | undefined {
+  return Object.hasOwn(leyendasCapturas, src) ? leyendasCapturas[src] : undefined;
+}

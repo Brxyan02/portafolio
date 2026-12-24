@@ -207,7 +207,7 @@ test("con movimiento reducido el menú de música funciona sin música automáti
 
 test("los chips de tecnologías muestran su texto junto al icono", async ({ page }) => {
   await entrar(page);
-  const fichas = page.locator("#tecnologias .rejilla-tecnologias .ficha");
+  const fichas = page.locator("#tecnologias .tec-grupos .ficha");
   await expect(fichas.first()).toBeAttached();
   for (const nombre of ["JavaScript", "PostgreSQL", "Scrum", "Git y GitHub"]) {
     const ficha = fichas.filter({ hasText: nombre }).first();
@@ -437,11 +437,14 @@ test("la formación incluye congresos y foros", async ({ page }) => {
   await expect(page.locator("#formacion")).toContainText("Foro de Desarrollo Económico");
 });
 
-test("sobre mí tiene tres bloques y una línea de tiempo", async ({ page }) => {
+test("sobre mí tiene una línea de tiempo de seis etapas y el texto largo bajo demanda", async ({ page }) => {
   await entrar(page);
-  await expect(page.locator("#sobre-mi article")).toHaveCount(3);
-  await expect(page.locator("#sobre-mi .etapa")).toHaveCount(6);
-  await expect(page.locator("#sobre-mi")).toContainText("Inglés");
+  await expect(page.locator("#sobre-mi .hito")).toHaveCount(6);
+  const detalles = page.locator("#sobre-mi details.leer-mas");
+  await expect(detalles).not.toHaveAttribute("open", "");
+  await expect(detalles.getByText("Inglés")).toBeHidden();
+  await detalles.getByText("Leer más sobre mí").click();
+  await expect(detalles.getByText("Inglés")).toBeVisible();
 });
 
 test("la consola refleja el nuevo contenido de proyectos y hackatones", async ({ page }) => {
