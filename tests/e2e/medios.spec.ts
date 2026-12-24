@@ -67,12 +67,12 @@ test("el video de Baratazo es un fragmento autoalojado con enlace al completo en
   await expect(dialogo.getByRole("link", { name: /video completo/ })).toHaveAttribute("href", "https://github.com/Brxyan02/POS/blob/main/docs/video/baratazo-demo.mp4");
 });
 
-test("AndesSur muestra capturas reales de su sitio público", async ({ page }) => {
+test("AndesSur muestra capturas reales de su sitio público y de su CMS", async ({ page }) => {
   await entrar(page);
   await explorador(page).getByRole("tab").nth(3).click();
   const galeria = explorador(page).getByRole("group", { name: "Capturas de ONG AndesSur" });
   await galeria.scrollIntoViewIfNeeded();
-  await expect(galeria.locator(".galeria-miniatura")).toHaveCount(3);
+  await expect(galeria.locator(".galeria-miniatura")).toHaveCount(6);
   await expect(explorador(page).getByRole("link", { name: "Ver sitio" })).toHaveAttribute("href", "https://andessur.vercel.app/");
   await expect(explorador(page)).not.toContainText("panel de administración con datos");
 });

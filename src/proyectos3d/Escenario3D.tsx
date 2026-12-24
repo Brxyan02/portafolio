@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import type { Proyecto } from "../datos/contenido.ts";
+import type { GrupoCaptura, Proyecto } from "../datos/contenido.ts";
 import { leyendasDecorativas } from "../datos/leyendas.ts";
 import { GaleriaCapturas } from "../componentes/GaleriaCapturas.tsx";
 import type { ContextoMarco } from "../componentes/GaleriaCapturas.tsx";
@@ -30,13 +30,15 @@ function Marco({ proyecto, contexto, reducido }: { proyecto: Proyecto; contexto:
       );
     case "lector":
       return actual === undefined ? null : <Telefono captura={actual} indice={indice} direccion={direccion} reducido={reducido} siguiente={capturas.at((indice + 1) % capturas.length)} clase="tel-central" />;
-    case "andessur":
+    case "andessur": {
+      const movilVisible = enfocaMovil ? actual : movil;
       return (
         <>
-          <Navegador capturas={principales} indice={posicionPrincipal} />
-          {movil === undefined ? null : <Telefono captura={movil} indice={enfocaMovil ? indice : -1} direccion={direccion} reducido={reducido} clase="tel-lateral-derecho" girar={enfocaMovil} />}
+          <Navegador capturas={principales} indice={posicionPrincipal} solo={movil === undefined} />
+          {movilVisible === undefined ? null : <Telefono captura={movilVisible} indice={enfocaMovil ? indice : -1} direccion={direccion} reducido={reducido} clase="tel-lateral-derecho" girar={enfocaMovil} />}
         </>
       );
+    }
     case "astrotwin":
       return (
         <>
@@ -62,21 +64,45 @@ function Escena3D({ children, reducido }: { children: ReactNode; reducido: boole
   );
 }
 
+const etiquetasGrupo: Readonly<Record<GrupoCaptura, string>> = { publico: "Sitio público", cms: "CMS propio" };
+const ordenGrupos: readonly GrupoCaptura[] = ["publico", "cms"];
+
 export default function Escenario3D({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
-  if (proyecto.capturas.length > 0) {
-    return (
+  const [grupo, setGrupo] = useState<GrupoCaptura>("publico");
+  if (proyecto.capturas.length === 0) return <EscenaDecorativa proyecto={proyecto} reducido={reducido} />;
+  const conGrupos = proyecto.capturas.some((captura) => captura.grupo === "cms");
+  const capturas = conGrupos ? proyecto.capturas.filter((captura) => (captura.grupo ?? "publico") === grupo) : proyecto.capturas;
+  return (
+    <div className="e3d-grupos">
+      {conGrupos ? (
+        <div className="e3d-pestanas" role="group" aria-label="Qué mostrar">
+          {ordenGrupos.map((opcion) => (
+            <button
+              key={opcion}
+              type="button"
+              className="e3d-pestana"
+              aria-pressed={opcion === grupo}
+              onClick={() => {
+                setGrupo(opcion);
+              }}
+            >
+              {etiquetasGrupo[opcion]}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <GaleriaCapturas
+        key={grupo}
         proyecto={proyecto.nombre}
-        capturas={proyecto.capturas}
+        capturas={capturas}
         marco={(contexto) => (
           <Escena3D reducido={reducido}>
             <Marco proyecto={proyecto} contexto={contexto} reducido={reducido} />
           </Escena3D>
         )}
       />
-    );
-  }
-  return <EscenaDecorativa proyecto={proyecto} reducido={reducido} />;
+    </div>
+  );
 }
 
 function EscenaDecorativa({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {

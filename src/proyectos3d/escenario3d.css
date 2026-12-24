@@ -749,3 +749,49 @@
     left: 4%;
   }
 }
+
+.e3d-grupos {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.e3d-pestanas {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.75rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.e3d-pestana {
+  min-height: 2.75rem;
+  padding: 0.2rem 1rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+  background: rgb(3 9 7 / 0.78);
+  color: var(--suave);
+  font: 400 0.9rem/1.2 var(--fuente-titulo);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--curva),
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+.e3d-pestana:active {
+  transform: scale(0.96);
+}
+
+.e3d-pestana[aria-pressed="true"] {
+  border-color: var(--acento);
+  background: rgb(74 222 128 / 0.2);
+  color: var(--texto);
+}
+
+.nav3d[data-solo="true"] {
+  left: 50%;
+  width: min(86cqw, 150cqh);
+}

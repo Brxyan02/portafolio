@@ -7,15 +7,19 @@ export type EstadoProyecto = "produccion" | "demo" | "desarrollo" | "privado";
 
 export type IdIlustracion = "baratazo" | "lector" | "andessur" | "phinix" | "portafolio";
 
+export type GrupoCaptura = "publico" | "cms";
+
 export interface Captura {
   src: string;
   alt: string;
   ancho: number;
   alto: number;
+  grupo?: GrupoCaptura;
 }
 
 export interface VideoProyecto {
   src: string;
+  srcWebm?: string;
   poster: string;
   etiqueta: string;
   titulo: string;
@@ -43,6 +47,7 @@ export interface Proyecto {
   notaApk?: string;
   videoPresentacion?: string;
   video?: VideoProyecto;
+  videosAdicionales?: readonly VideoProyecto[];
   videoAntesDelRepositorio?: boolean;
   nota?: string;
   notaDemo?: string;
@@ -342,25 +347,21 @@ export const capturasLector: readonly Captura[] = [
   },
 ];
 
+function capturaAndesSur(archivo: string, alt: string, ancho: number, alto: number, grupo: GrupoCaptura): Captura {
+  return { src: `imagenes/proyectos/${archivo}`, alt, ancho, alto, grupo };
+}
+
 export const capturasAndesSur: readonly Captura[] = [
-  {
-    src: "imagenes/proyectos/andessur-1-inicio.webp",
-    alt: "Sitio de la ONG AndesSur: portada con el lema sobre el desarrollo de comunidades andinas",
-    ancho: 1100,
-    alto: 688,
-  },
-  {
-    src: "imagenes/proyectos/andessur-2-programa.webp",
-    alt: "Sitio de la ONG AndesSur: página del programa Adopta un pueblo y su museo en Cotahuasi",
-    ancho: 1400,
-    alto: 875,
-  },
-  {
-    src: "imagenes/proyectos/andessur-3-movil.webp",
-    alt: "Sitio de la ONG AndesSur en el celular: portada con el menú compacto",
-    ancho: 390,
-    alto: 844,
-  },
+  capturaAndesSur("andessur-1-inicio.webp", "Sitio de la ONG AndesSur en escritorio: portada con el lema «Desarrollo con raíces en las comunidades andinas»", 1300, 812, "publico"),
+  capturaAndesSur("andessur-2-nosotros.webp", "Sitio de la ONG AndesSur en escritorio: página Nosotros con el banner de Adopta un pueblo y la sección «¿Qué es Andes Sur?»", 1400, 875, "publico"),
+  capturaAndesSur("andessur-3-programa.webp", "Sitio de la ONG AndesSur en escritorio: página del programa Adopta un pueblo y el museo El hilo de la unión, en Cotahuasi", 1400, 875, "publico"),
+  capturaAndesSur("andessur-4-movil-inicio.webp", "Sitio de la ONG AndesSur en el celular: portada con el menú compacto", 540, 1169, "publico"),
+  capturaAndesSur("andessur-5-movil-menu.webp", "Sitio de la ONG AndesSur en el celular: menú desplegado con las secciones del sitio", 540, 1169, "publico"),
+  capturaAndesSur("andessur-6-movil-programa.webp", "Sitio de la ONG AndesSur en el celular: página del programa Adopta un pueblo", 540, 1169, "publico"),
+  capturaAndesSur("andessur-cms-1-paginas.webp", "CMS propio de AndesSur: lista de páginas con nombre y ruta, ordenables arrastrando, con tres páginas anidadas bajo Proyectos", 1400, 875, "cms"),
+  capturaAndesSur("andessur-cms-2-editor.webp", "CMS propio de AndesSur: editor visual de la página Nosotros con la barra de componentes: texto, imagen, video, botón, línea, línea de tiempo, mapa y fondo", 1400, 875, "cms"),
+  capturaAndesSur("andessur-cms-3-reglas.webp", "CMS propio de AndesSur: el editor con la regla, la cuadrícula y las líneas guía activadas", 1400, 875, "cms"),
+  capturaAndesSur("andessur-cms-4-editor-celular.webp", "CMS propio de AndesSur: editor en vista móvil con la lista de bloques, la vista del celular y el panel de ajustes", 1400, 875, "cms"),
 ];
 
 export const notaDatosDeEjemplo = "Los datos que muestra la app son de ejemplo (la propia app lo indica con «Sample data»).";
@@ -458,15 +459,38 @@ export const proyectos: readonly Proyecto[] = [
       "La organización necesitaba un sitio institucional y poder actualizar su contenido por sí misma, sin pedirle cada cambio a un desarrollador.",
     queHace: [
       "Sitio web institucional diseñado tras levantar requerimientos con las distintas áreas.",
-      "CMS propio, al estilo WordPress, para editar y actualizar el contenido.",
-      "Editor de contenido por bloques con panel de administración.",
+      "CMS propio, al estilo WordPress: editor visual de páginas con texto, imagen, video, botón, línea, línea de tiempo, mapa y fondo.",
+      "Vista previa móvil del editor y reglas de edición: regla, cuadrícula y líneas inteligentes.",
+      "Páginas ordenables arrastrando, con páginas anidadas en menús desplegables.",
     ],
     tecnologias: ["Nuxt", "Vue", "TypeScript", "Supabase", "Tailwind CSS"],
     estado: "produccion",
     detalleEstado: "Sitio en línea · práctica en curso desde abril de 2026",
     demo: "https://andessur.vercel.app/",
     etiquetaDemo: "Ver sitio",
-    nota: "Repositorio privado. Las capturas son del sitio público; no incluyen el panel de administración.",
+    nota: "Repositorio privado. Las capturas muestran el sitio público y el CMS propio, sin datos personales.",
+    video: {
+      src: "imagenes/proyectos/andessur-recorrido-sitio.mp4",
+      srcWebm: "imagenes/proyectos/andessur-recorrido-sitio.webm",
+      poster: "imagenes/proyectos/andessur-recorrido-sitio-poster.webp",
+      etiqueta: "Ver recorrido del sitio",
+      titulo: "Recorrido por el sitio público de AndesSur",
+      descripcion: "Recorrido de 26 segundos, sin sonido, por la portada, los proyectos, Nosotros y el pie del sitio.",
+      ancho: 960,
+      alto: 600,
+    },
+    videosAdicionales: [
+      {
+        src: "imagenes/proyectos/andessur-recorrido-cms.mp4",
+        srcWebm: "imagenes/proyectos/andessur-recorrido-cms.webm",
+        poster: "imagenes/proyectos/andessur-recorrido-cms-poster.webp",
+        etiqueta: "Ver recorrido del CMS",
+        titulo: "Recorrido por el CMS propio de AndesSur",
+        descripcion: "Recorrido de 27 segundos, sin sonido, por la lista de páginas y el editor visual.",
+        ancho: 960,
+        alto: 600,
+      },
+    ],
     capturas: capturasAndesSur,
   },
   {

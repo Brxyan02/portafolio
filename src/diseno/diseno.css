@@ -884,3 +884,23 @@ html {
     background: rgb(20 60 40 / 0.9);
   }
 }
+
+@media (max-width: 599px) {
+  .galeria-pantalla {
+    top: auto;
+    right: auto;
+    bottom: 0.4rem;
+    left: 0.4rem;
+  }
+
+  .e3d-marco .galeria-pantalla {
+    right: auto;
+  }
+
+  .escena-visual .galeria-ampliar-etiqueta {
+    top: auto;
+    right: auto;
+    bottom: 0.9rem;
+    left: 12.2rem;
+  }
+}

@@ -39,8 +39,23 @@ describe("medios de los proyectos", () => {
     expect(lector?.apk).toBe("https://github.com/Brxyan02/lector-filosofo/releases/download/v0.1.0/lector-filosofo.apk");
   });
 
-  it("las capturas de AndesSur no incluyen el panel de administración", () => {
+  it("AndesSur reparte sus capturas entre el sitio público y el CMS propio", () => {
     const andessur = proyectos.find((proyecto) => proyecto.id === "andessur");
-    for (const captura of andessur?.capturas ?? []) expect(captura.alt.toLowerCase()).not.toContain("administración");
+    const capturas = andessur?.capturas ?? [];
+    expect(capturas).toHaveLength(10);
+    expect(capturas.filter((captura) => captura.grupo === "publico")).toHaveLength(6);
+    expect(capturas.filter((captura) => captura.grupo === "cms")).toHaveLength(4);
+    for (const captura of capturas) expect(captura.alt).not.toMatch(/@|\b\d{9}\b|contraseña|iniciar sesión/i);
+  });
+
+  it("los videos de AndesSur tienen mp4 y webm de 1 MB o menos y póster pequeño", () => {
+    const andessur = proyectos.find((proyecto) => proyecto.id === "andessur");
+    const videos = [andessur?.video, ...(andessur?.videosAdicionales ?? [])];
+    expect(videos).toHaveLength(2);
+    for (const video of videos) {
+      expect(video?.srcWebm).toBeDefined();
+      for (const ruta of [video?.src ?? "", video?.srcWebm ?? ""]) expect(statSync(publico(ruta)).size, ruta).toBeLessThanOrEqual(1024 * KB);
+      expect(statSync(publico(video?.poster ?? "")).size).toBeLessThanOrEqual(90 * KB);
+    }
   });
 });

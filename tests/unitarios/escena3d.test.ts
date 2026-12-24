@@ -44,14 +44,16 @@ describe("reparto de capturas", () => {
     expect(principales).toHaveLength(5);
     expect(moviles).toHaveLength(1);
     expect(partirCapturas(capturasLector).principales).toHaveLength(0);
-    expect(partirCapturas(capturasAndesSur).moviles).toHaveLength(1);
+    expect(partirCapturas(capturasAndesSur).moviles).toHaveLength(3);
+    expect(partirCapturas(capturasAndesSur).principales).toHaveLength(7);
   });
 
   it("el índice principal ignora las capturas móviles", () => {
     expect(indicePrincipal(capturasBaratazo, 0)).toBe(0);
     expect(indicePrincipal(capturasBaratazo, 3)).toBe(3);
     expect(indicePrincipal(capturasBaratazo, 5)).toBe(4);
-    expect(indicePrincipal(capturasAndesSur, 2)).toBe(1);
+    expect(indicePrincipal(capturasAndesSur, 4)).toBe(2);
+    expect(indicePrincipal(capturasAndesSur, 7)).toBe(4);
   });
 
   it("reconoce capturas verticales", () => {

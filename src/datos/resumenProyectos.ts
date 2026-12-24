@@ -33,7 +33,7 @@ export const resumenesProyectos: Readonly<Record<string, ResumenProyecto>> = {
   andessur: {
     linea: "Sitio web y CMS para una ONG",
     problema: "La ONG no podía **actualizar su sitio** sin depender de un desarrollador.",
-    solucion: "Sitio institucional y **CMS propio** con editor por bloques.",
+    solucion: "Sitio institucional y **CMS propio** con editor visual de páginas.",
     resultado: "**Sitio en línea**; práctica en curso desde abril de 2026.",
     etiquetaResultado: "Estado",
   },

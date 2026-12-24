@@ -135,10 +135,10 @@ export function Laptop({ captura, direccion, reducido }: PropiedadesPantalla) {
   );
 }
 
-export function Navegador({ capturas, indice }: { capturas: readonly Captura[]; indice: number }) {
+export function Navegador({ capturas, indice, solo = false }: { capturas: readonly Captura[]; indice: number; solo?: boolean }) {
   const total = capturas.length;
   return (
-    <div className="nav3d">
+    <div className="nav3d" data-solo={solo}>
       <div className="nav3d-barra" aria-hidden="true">
         <span />
         <span />

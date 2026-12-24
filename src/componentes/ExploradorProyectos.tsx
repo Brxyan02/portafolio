@@ -123,7 +123,7 @@ function BotonVideo({ video, alAbrir }: { video: VideoProyecto; alAbrir: () => v
 function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
   const resumen = resumenesProyectos[proyecto.id];
   const enlaces = enlacesDeProyecto(proyecto);
-  const [videoAbierto, setVideoAbierto] = useState(false);
+  const [videoAbierto, setVideoAbierto] = useState<VideoProyecto | null>(null);
   const posicionVideo = proyecto.videoAntesDelRepositorio === true ? enlaces.findIndex((enlace) => enlace.url === proyecto.repositorio) : enlaces.length;
   const lineas =
     resumen === undefined
@@ -168,7 +168,7 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
           <ul className="acciones acciones-proyecto">
             {enlaces.map((enlace, indice) => (
               <Fragment key={enlace.url}>
-                {proyecto.video !== undefined && indice === posicionVideo ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(true); }} /> : null}
+                {proyecto.video !== undefined && indice === posicionVideo ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(proyecto.video ?? null); }} /> : null}
                 <li>
                   <EnlaceExterno url={enlace.url} clase={indice === 0 && (proyecto.demo !== undefined || proyecto.apk !== undefined) ? "boton boton-principal" : "boton"}>
                     {enlace.etiqueta}
@@ -176,18 +176,27 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
                 </li>
               </Fragment>
             ))}
-            {proyecto.video !== undefined && posicionVideo >= enlaces.length ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(true); }} /> : null}
+            {proyecto.video !== undefined && posicionVideo >= enlaces.length ? <BotonVideo video={proyecto.video} alAbrir={() => { setVideoAbierto(proyecto.video ?? null); }} /> : null}
+            {(proyecto.videosAdicionales ?? []).map((adicional) => (
+              <BotonVideo
+                key={adicional.src}
+                video={adicional}
+                alAbrir={() => {
+                  setVideoAbierto(adicional);
+                }}
+              />
+            ))}
           </ul>
         ) : null}
         {proyecto.notaApk === undefined ? null : <p className="nota-proyecto">{proyecto.notaApk}</p>}
-        {videoAbierto && proyecto.video !== undefined ? (
+        {videoAbierto === null ? null : (
           <VisorVideo
-            video={proyecto.video}
+            video={videoAbierto}
             alCerrar={() => {
-              setVideoAbierto(false);
+              setVideoAbierto(null);
             }}
           />
-        ) : null}
+        )}
         <details className="escena-detalles">
           <summary>
             <span>Ver detalles</span>

@@ -54,9 +54,16 @@ export function VisorVideo({ video, alCerrar }: Propiedades) {
           poster={rutaPublica(video.poster)}
           width={video.ancho}
           height={video.alto}
-          src={rutaPublica(video.src)}
+          src={video.srcWebm === undefined ? rutaPublica(video.src) : undefined}
           aria-label={video.titulo}
-        />
+        >
+          {video.srcWebm === undefined ? null : (
+            <>
+              <source src={rutaPublica(video.srcWebm)} type="video/webm" />
+              <source src={rutaPublica(video.src)} type="video/mp4" />
+            </>
+          )}
+        </video>
         <p className="visor-imagen-pie">
           <span>{video.descripcion}</span>
         </p>
