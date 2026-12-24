@@ -13,6 +13,7 @@ function explorador(page: Page) {
 
 test("Baratazo muestra su galería real y cambia con el teclado", async ({ page }) => {
   await entrar(page);
+  await explorador(page).getByRole("tab", { name: /Baratazo/ }).click();
   const galeria = explorador(page).getByRole("group", { name: "Capturas de Baratazo" });
   await galeria.scrollIntoViewIfNeeded();
   await expect(galeria.locator(".galeria-miniatura")).toHaveCount(7);
@@ -36,7 +37,6 @@ test("Lector Filósofo muestra sus capturas de móvil, el APK de la release y un
     if (peticion.url().endsWith(".mp4")) peticionesVideo.push(peticion.url());
   });
   await entrar(page);
-  await explorador(page).getByRole("tab").nth(1).click();
   const panel = explorador(page).getByRole("tabpanel");
   const galeria = panel.getByRole("group", { name: "Capturas de Lector Filósofo" });
   await galeria.scrollIntoViewIfNeeded();
@@ -61,6 +61,7 @@ test("Lector Filósofo muestra sus capturas de móvil, el APK de la release y un
 
 test("el video de Baratazo es un fragmento autoalojado con enlace al completo en GitHub", async ({ page }) => {
   await entrar(page);
+  await explorador(page).getByRole("tab", { name: /Baratazo/ }).click();
   const panel = explorador(page).getByRole("tabpanel");
   await panel.getByRole("button", { name: "Ver video de la demo" }).scrollIntoViewIfNeeded();
   await panel.getByRole("button", { name: "Ver video de la demo" }).click();
@@ -82,13 +83,13 @@ test("AndesSur muestra capturas reales de su sitio público y de su CMS", async 
 test("la rotación se detiene mientras el visor ampliado está abierto", async ({ page }) => {
   await page.clock.install();
   await entrar(page);
-  const galeria = explorador(page).getByRole("group", { name: "Capturas de Baratazo" });
+  const galeria = explorador(page).getByRole("group", { name: "Capturas de Lector Filósofo" });
   await galeria.scrollIntoViewIfNeeded();
   await page.mouse.move(2, 2);
-  await galeria.getByRole("button", { name: "Ampliar captura 1 de 7" }).click();
-  await expect(page.getByRole("dialog", { name: "Captura ampliada de Baratazo" })).toBeVisible();
+  await galeria.getByRole("button", { name: "Ampliar captura 1 de 4" }).click();
+  await expect(page.getByRole("dialog", { name: "Captura ampliada de Lector Filósofo" })).toBeVisible();
   await page.clock.runFor(25000);
-  await expect(page.getByRole("dialog", { name: "Captura ampliada de Baratazo" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Captura ampliada de Lector Filósofo" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(explorador(page).getByRole("tab").first()).toHaveAttribute("aria-selected", "true");
 });

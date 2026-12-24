@@ -27,7 +27,7 @@ test("con movimiento reducido muestra la imagen y no el video", async ({ page })
   await page.goto("/");
   await expect(page.getByRole("img", { name: /terno negro/ })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Activar sonido" })).toBeVisible();
+  await expect(page.locator("#inicio").getByRole("button", { name: "Activar sonido" })).toBeVisible();
 });
 
 test("con movimiento normal pide entrar y luego muestra el video", async ({ page }) => {
@@ -37,7 +37,7 @@ test("con movimiento normal pide entrar y luego muestra el video", async ({ page
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("video")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: /Silenciar|Activar sonido/ })).toBeVisible();
+  await expect(page.locator("#inicio").getByRole("button", { name: /Silenciar|Activar sonido/ })).toBeVisible();
 });
 
 test("Escape también entra", async ({ page }) => {
@@ -45,7 +45,7 @@ test("Escape también entra", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Silenciar|Activar sonido/ })).toBeVisible();
+  await expect(page.locator("#inicio").getByRole("button", { name: /Silenciar|Activar sonido/ })).toBeVisible();
 });
 
 test("con movimiento reducido no hay pantalla de entrada", async ({ page }) => {
@@ -148,13 +148,13 @@ test("el botón de sonido alterna y recuerda la preferencia", async ({ page }) =
     window.localStorage.setItem("portafolio:sonido", "0");
   });
   await entrar(page);
-  const boton = page.getByRole("button", { name: "Activar sonido" });
+  const boton = page.locator("#inicio").getByRole("button", { name: "Activar sonido" });
   await expect(boton).toHaveAttribute("aria-pressed", "false");
   await boton.click();
-  await expect(page.getByRole("button", { name: "Silenciar" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#inicio").getByRole("button", { name: "Silenciar" })).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => window.localStorage.getItem("portafolio:sonido"))).toBe("1");
-  await page.getByRole("button", { name: "Silenciar" }).click();
-  await expect(page.getByRole("button", { name: "Activar sonido" })).toHaveAttribute("aria-pressed", "false");
+  await page.locator("#inicio").getByRole("button", { name: "Silenciar" }).click();
+  await expect(page.locator("#inicio").getByRole("button", { name: "Activar sonido" })).toHaveAttribute("aria-pressed", "false");
   expect(await page.evaluate(() => window.localStorage.getItem("portafolio:sonido"))).toBe("0");
 });
 
@@ -249,7 +249,7 @@ test("el menú de música se puede recorrer con el teclado de la primera a la ú
 
 test("las secciones siguen el orden pensado para el reclutador", async ({ page }) => {
   await entrar(page);
-  const titulos = await page.locator("main h2").evaluateAll((nodos) => nodos.map((nodo) => nodo.getAttribute("aria-label")));
+  const titulos = await page.locator("main h2").evaluateAll((nodos) => nodos.map((nodo) => nodo.ariaLabel ?? nodo.textContent));
   expect(titulos).toEqual([
     "Proyectos",
     "Experiencia",

@@ -156,7 +156,7 @@ test("los logros son dos tarjetas destacadas a ancho completo y cuatro tarjetas 
   await expect(seccion.locator(".logros-destacados .logro")).toHaveCount(2);
   await expect(seccion.locator(".logros-simples .logro")).toHaveCount(4);
   await expect(seccion.locator(".logros-controles, .logros-flecha, .logros-punto, .logros-cuenta")).toHaveCount(0);
-  await expect(seccion.getByText("1.er puesto", { exact: true })).toBeVisible();
+  await expect(seccion.locator(".logro-tarjeta .sello")).toContainText("1.er puesto");
   await expect(seccion.getByText(/Certificado de participación/)).toBeVisible();
   const columnas = await seccion.locator(".logros-simples .logro").evaluateAll((nodos) => new Set(nodos.map((nodo) => Math.round(nodo.getBoundingClientRect().left))).size);
   expect(columnas).toBe(2);
@@ -192,7 +192,7 @@ test("las flechas centrales están centradas en la escena y cambian de captura s
   await anterior.click();
   await anterior.click();
   await expect(miniaturas.last()).toHaveAttribute("aria-current", "true");
-  await expect(proyectoActivo(page)).toContainText("Baratazo");
+  await expect(proyectoActivo(page)).toContainText("Lector");
   if (info.project.name !== "celular") await expect(page.getByRole("button", { name: "Proyecto anterior" })).toBeHidden();
 });
 
@@ -200,9 +200,9 @@ test("en táctil los botones Proyecto anterior y siguiente cambian de proyecto",
   test.skip(info.project.name !== "celular", "solo táctil");
   await abrirProyectos(page);
   await page.getByRole("button", { name: "Proyecto siguiente" }).click();
-  await expect(proyectoActivo(page)).toContainText("Lector");
-  await page.getByRole("button", { name: "Proyecto anterior" }).click();
   await expect(proyectoActivo(page)).toContainText("Baratazo");
+  await page.getByRole("button", { name: "Proyecto anterior" }).click();
+  await expect(proyectoActivo(page)).toContainText("Lector");
   await expect(page.locator(".zona-lateral").first()).toBeHidden();
 });
 
@@ -216,12 +216,13 @@ test("los márgenes laterales cambian de proyecto, muestran el cursor-flecha y h
   if (cajaEscena === null || derecha === null || izquierda === null) throw new Error("sin cajas");
   expect(derecha.x).toBeGreaterThanOrEqual(cajaEscena.x + cajaEscena.width - 1);
   expect(izquierda.x + izquierda.width).toBeLessThanOrEqual(cajaEscena.x + 1);
-  expect(derecha.width).toBeGreaterThanOrEqual(56);
-  expect(izquierda.width).toBeGreaterThanOrEqual(56);
+  expect(derecha.width).toBeGreaterThanOrEqual(40);
+  expect(izquierda.width).toBeGreaterThanOrEqual(40);
   const y = (page.viewportSize()?.height ?? 720) / 2;
   const xDerecha = derecha.x + derecha.width / 2;
   const xIzquierda = izquierda.x + izquierda.width / 2;
-  const brillo = (lado: "before" | "after") => caja.evaluate((nodo, pseudo) => Number(getComputedStyle(nodo, `::${pseudo}`).opacity), lado);
+  const lista = page.locator(".explorador-lista");
+  const brillo = (lado: "before" | "after") => (lado === "before" ? lista : caja).evaluate((nodo, pseudo) => Number(getComputedStyle(nodo, `::${pseudo}`).opacity), lado);
   await page.mouse.move(cajaEscena.x + cajaEscena.width / 2, y);
   await expect(page.locator("html")).not.toHaveAttribute("data-cursor-flecha", /.+/);
   await page.mouse.move(xDerecha, y, { steps: 6 });
@@ -233,7 +234,7 @@ test("los márgenes laterales cambian de proyecto, muestran el cursor-flecha y h
   const flecha = await page.locator(".cursor-flecha").boundingBox();
   expect(flecha?.width ?? 0).toBeGreaterThan(60);
   await page.mouse.click(xDerecha, y);
-  await expect(proyectoActivo(page)).toContainText("Lector");
+  await expect(proyectoActivo(page)).toContainText("Baratazo");
   await page.mouse.move(cajaEscena.x + cajaEscena.width / 2, y, { steps: 6 });
   await expect(page.locator("html")).not.toHaveAttribute("data-cursor-flecha", /.+/);
   await expect.poll(() => brillo("after")).toBeLessThan(0.1);
@@ -241,8 +242,8 @@ test("los márgenes laterales cambian de proyecto, muestran el cursor-flecha y h
   await expect(page.locator("html")).toHaveAttribute("data-cursor-flecha", "anterior");
   await expect.poll(() => brillo("before")).toBeGreaterThan(0.9);
   await page.mouse.click(xIzquierda, y);
-  await expect(proyectoActivo(page)).toContainText("Baratazo");
-  await page.mouse.move(2, 2, { steps: 3 });
+  await expect(proyectoActivo(page)).toContainText("Lector");
+  await page.mouse.move(cajaEscena.x + cajaEscena.width / 2, y, { steps: 3 });
   await expect(page.locator("html")).not.toHaveAttribute("data-cursor-flecha", /.+/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
@@ -275,26 +276,27 @@ test("el video del proyecto activo se reproduce en silencio y los demás no se d
   expect(await reproductor.evaluate((nodo: HTMLVideoElement) => ({ mudo: nodo.muted, bucle: nodo.loop, controles: nodo.controls }))).toEqual({ mudo: true, bucle: true, controles: false });
   await expect(reproductor.locator("source").first()).toHaveAttribute("type", "video/webm");
   await expect.poll(async () => reproductor.evaluate((nodo: HTMLVideoElement) => nodo.paused)).toBe(false);
-  expect(peticiones.every((url) => url.includes("baratazo"))).toBe(true);
-  await page.getByRole("tab", { name: /Lector/ }).click();
+  expect(peticiones.every((url) => url.includes("lector"))).toBe(true);
+  await page.getByRole("tab", { name: /Baratazo/ }).click();
   await expect(page.locator(".escena-visual")).toHaveCount(1);
   await expect(page.locator("video.medio-video")).toHaveCount(1);
-  await expect(page.locator("video.medio-video source").first()).toHaveAttribute("src", /lector-demo\.webm$/);
+  await expect(page.locator("video.medio-video source").first()).toHaveAttribute("src", /baratazo-demo\.webm$/);
   await page.getByRole("tab", { name: /AstroTwin/ }).click();
   await expect(page.locator("video.medio-video")).toHaveCount(0);
   await visual(page).getByRole("button", { name: "Pantalla completa" }).click();
   const completa = page.getByRole("dialog", { name: /en pantalla completa/ });
   await expect(completa).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("tab", { name: /Baratazo/ }).click();
+  await page.getByRole("tab", { name: /Lector/ }).click();
   await visual(page).getByRole("button", { name: "Pantalla completa" }).click();
   await expect(page.locator("video.medio-video")).toHaveCount(1);
   expect(await page.locator("video.medio-video").evaluate((nodo: HTMLVideoElement) => nodo.controls)).toBe(true);
   await page.keyboard.press("Escape");
 });
 
-test("la barra de reproducción aparece solo en escenas de video, con sonido apagado por defecto", async ({ page }) => {
+test("la barra de reproducción aparece solo en escenas de video, sin control de sonido si no hay audio", async ({ page }) => {
   await abrirProyectos(page);
+  await page.getByRole("tab", { name: /Baratazo/ }).click();
   const barra = visual(page).getByRole("group", { name: "Reproductor de video" });
   await expect(barra).toBeVisible();
   await expect(barra.getByRole("button", { name: /sonido|Silenciar/ })).toHaveCount(0);

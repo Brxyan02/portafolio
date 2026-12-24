@@ -18,6 +18,7 @@ import {
   valorContado,
 } from "../utilidades/exploradorProyectos.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
+import { useConsulta } from "../utilidades/useConsulta.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { GaleriaCapturas } from "./GaleriaCapturas.tsx";
@@ -236,6 +237,7 @@ function Escena({ proyecto, reducido, activo }: { proyecto: Proyecto; reducido: 
 
 export function ExploradorProyectos() {
   const reducido = useMovimientoReducido();
+  const vertical = useConsulta("(min-width: 1000px)");
   const [indice, setIndice] = useState(indiceInicial);
   const [direccion, setDireccion] = useState<1 | -1>(1);
   const [pausaPermanente, setPausaPermanente] = useState(false);
@@ -379,7 +381,7 @@ export function ExploradorProyectos() {
       onKeyDown={alPulsarExplorador}
     >
       <div className="explorador-lista">
-        <div ref={lista} className="explorador-pestanas" role="tablist" aria-label="Proyectos" aria-orientation="horizontal" onKeyDown={alPulsarLista}>
+        <div ref={lista} className="explorador-pestanas" role="tablist" aria-label="Proyectos" aria-orientation={vertical ? "vertical" : "horizontal"} onKeyDown={alPulsarLista}>
           <span className="fila-barra" aria-hidden="true" style={{ transform: `translateY(${String(indice * 100)}%)` }} />
           {proyectos.map((proyecto, posicion) => {
             const seleccionado = posicion === indice;

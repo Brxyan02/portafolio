@@ -7,7 +7,7 @@ async function entrar(page: Page, ruta = "/") {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
-const nombres = ["Baratazo", "Lector Filósofo", "AstroTwin", "ONG AndesSur", "Phinix SAC", "Este portafolio"];
+const nombres = ["Lector Filósofo", "Baratazo", "AstroTwin", "ONG AndesSur", "Phinix SAC", "Este portafolio"];
 
 function explorador(page: Page) {
   return page.locator("#proyectos");
@@ -22,12 +22,12 @@ test("el explorador lista los seis proyectos como pestañas y muestra el primero
   }
   await expect(pestanas.first()).toHaveAttribute("aria-selected", "true");
   const panel = explorador(page).getByRole("tabpanel");
-  await expect(panel).toHaveAttribute("aria-labelledby", "pestana-baratazo");
-  await expect(panel.getByRole("heading", { level: 3, name: "Baratazo" })).toBeAttached();
-  for (const etiqueta of ["Problema", "Solución", "Resultado"]) {
+  await expect(panel).toHaveAttribute("aria-labelledby", "pestana-lector");
+  await expect(panel.getByRole("heading", { level: 3, name: "Lector Filósofo" })).toBeAttached();
+  for (const etiqueta of ["Problema", "Solución", "Estado"]) {
     await expect(panel.getByText(etiqueta, { exact: true })).toBeVisible();
   }
-  await expect(panel.getByRole("link", { name: /Ver demo/ })).toHaveAttribute("href", "https://pos-hzue.onrender.com");
+  await expect(panel.getByRole("link", { name: "Descargar APK" })).toBeVisible();
 });
 
 test("el clic y el teclado cambian de proyecto", async ({ page }) => {
@@ -36,7 +36,7 @@ test("el clic y el teclado cambian de proyecto", async ({ page }) => {
   await pestanas.nth(1).scrollIntoViewIfNeeded();
   await pestanas.nth(1).click();
   await expect(pestanas.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(explorador(page).getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "pestana-lector");
+  await expect(explorador(page).getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "pestana-baratazo");
   await page.keyboard.press("ArrowDown");
   await expect(pestanas.nth(2)).toHaveAttribute("aria-selected", "true");
   await expect(pestanas.nth(2)).toBeFocused();
@@ -53,6 +53,8 @@ test("el clic y el teclado cambian de proyecto", async ({ page }) => {
 test("Ver detalles está cerrado por defecto y muestra el texto largo al abrirlo", async ({ page }) => {
   await entrar(page);
   const panel = explorador(page).getByRole("tabpanel");
+  await explorador(page).getByRole("tab", { name: /Baratazo/ }).click();
+  await expect(explorador(page).locator(".escena")).toHaveCount(1);
   const detalles = panel.locator("details");
   await detalles.scrollIntoViewIfNeeded();
   await expect(detalles).not.toHaveAttribute("open", "");
@@ -68,14 +70,14 @@ test("cada proyecto conserva sus enlaces y notas", async ({ page }) => {
   await entrar(page);
   const pestanas = explorador(page).getByRole("tab");
   const panel = explorador(page).getByRole("tabpanel");
-  await expect(panel.getByRole("link", { name: /Ver demo/ })).toHaveAttribute("href", "https://pos-hzue.onrender.com");
-  await expect(panel.getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/POS");
-  await expect(panel.getByRole("button", { name: "Ver video de la demo" })).toBeVisible();
-  await pestanas.nth(1).click();
-  await expect(explorador(page).locator(".escena")).toHaveCount(1);
   await expect(panel.getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/lector-filosofo");
   await expect(panel.getByRole("link", { name: "Descargar APK" })).toHaveAttribute("href", "https://github.com/Brxyan02/lector-filosofo/releases/download/v0.1.0/lector-filosofo.apk");
   await expect(panel.getByRole("button", { name: "Ver video" })).toBeVisible();
+  await pestanas.nth(1).click();
+  await expect(explorador(page).locator(".escena")).toHaveCount(1);
+  await expect(panel.getByRole("link", { name: /Ver demo/ })).toHaveAttribute("href", "https://pos-hzue.onrender.com");
+  await expect(panel.getByRole("link", { name: /Repositorio/ })).toHaveAttribute("href", "https://github.com/Brxyan02/POS");
+  await expect(panel.getByRole("button", { name: "Ver video de la demo" })).toBeVisible();
   await pestanas.nth(2).click();
   await expect(explorador(page).locator(".escena")).toHaveCount(1);
   await expect(panel.getByRole("link", { name: /Ver AstroTwin en vivo/ })).toHaveAttribute("href", "https://spacezzz.vercel.app/");
@@ -122,8 +124,8 @@ test("la altura del escenario no cambia entre proyectos", async ({ page }) => {
 });
 
 test("la dirección con hash abre ese proyecto", async ({ page }) => {
-  await entrar(page, "/#proyectos/lector");
-  await expect(explorador(page).getByRole("tab", { name: /Lector/ })).toHaveAttribute("aria-selected", "true");
+  await entrar(page, "/#proyectos/baratazo");
+  await expect(explorador(page).getByRole("tab", { name: /Baratazo/ })).toHaveAttribute("aria-selected", "true");
 });
 
 test("el enlace «Ver el proyecto completo» abre AstroTwin en el explorador", async ({ page }) => {
@@ -230,19 +232,23 @@ test("en móvil las pestañas son una fila desplazable de objetivos táctiles", 
   expect(desborde).toBeLessThanOrEqual(0);
 });
 
-test("en escritorio las pestañas van en una barra horizontal sobre la escena", async ({ page }, info) => {
+test("en escritorio la lista de proyectos es una columna vertical a la izquierda de la escena", async ({ page }, info) => {
   test.skip(info.project.name === "celular", "solo escritorio");
   await entrar(page);
   const lista = explorador(page).getByRole("tablist");
   await lista.scrollIntoViewIfNeeded();
-  await expect(lista).toHaveAttribute("aria-orientation", "horizontal");
+  await expect(lista).toHaveAttribute("aria-orientation", "vertical");
   const escenario = await explorador(page).locator(".explorador-escenario").boundingBox();
-  const cajas = await explorador(page).getByRole("tab").evaluateAll((nodos) => nodos.map((nodo) => nodo.getBoundingClientRect()).map((caja) => ({ y: Math.round(caja.top), abajo: caja.bottom })));
+  const cajas = await explorador(page).getByRole("tab").evaluateAll((nodos) => nodos.map((nodo) => nodo.getBoundingClientRect()).map((caja) => ({ x: Math.round(caja.left), derecha: caja.right, y: caja.top })));
   if (escenario === null) throw new Error("sin caja");
-  for (const caja of cajas) expect(caja.abajo).toBeLessThanOrEqual(escenario.y);
-  expect(new Set(cajas.map((caja) => caja.y)).size).toBeLessThanOrEqual(2);
+  for (const caja of cajas) expect(caja.derecha).toBeLessThanOrEqual(escenario.x);
+  expect(new Set(cajas.map((caja) => caja.x)).size).toBe(1);
+  expect(cajas.map((caja) => caja.y)).toEqual([...cajas.map((caja) => caja.y)].sort((a, b) => a - b));
   const ancho = await lista.evaluate((nodo) => nodo.getBoundingClientRect().width);
-  expect(ancho).toBeGreaterThan(escenario.width * 0.5);
+  expect(ancho).toBeGreaterThanOrEqual(240);
+  expect(ancho).toBeLessThanOrEqual(320);
+  await expect(explorador(page).getByRole("button", { name: /rotación/ })).toBeVisible();
+  await expect(explorador(page).locator(".rotacion-barra")).toHaveCount(1);
 });
 
 test("la fuente de lectura es Space Grotesk y solo se descarga ella", async ({ page }) => {

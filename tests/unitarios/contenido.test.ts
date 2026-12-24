@@ -41,7 +41,7 @@ describe("contenido publicado", () => {
   });
 
   it("lista los proyectos en el orden pensado para el reclutador", () => {
-    expect(contenido.proyectos.map((proyecto) => proyecto.id)).toEqual(["baratazo", "lector", "astrotwin", "andessur", "phinix", "portafolio"]);
+    expect(contenido.proyectos.map((proyecto) => proyecto.id)).toEqual(["lector", "baratazo", "astrotwin", "andessur", "phinix", "portafolio"]);
   });
 
   it("cada proyecto tiene problema, tres o cuatro puntos y estado", () => {

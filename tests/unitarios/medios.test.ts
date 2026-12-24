@@ -10,7 +10,7 @@ describe("medios de los proyectos", () => {
   const conCapturas = proyectos.filter((proyecto) => proyecto.capturas.length > 0);
 
   it("Baratazo, Lector Filósofo, AstroTwin y AndesSur tienen capturas y Phinix ninguna", () => {
-    expect(conCapturas.map((proyecto) => proyecto.id)).toEqual(["baratazo", "lector", "astrotwin", "andessur"]);
+    expect(conCapturas.map((proyecto) => proyecto.id)).toEqual(["lector", "baratazo", "astrotwin", "andessur"]);
     expect(proyectos.find((proyecto) => proyecto.id === "phinix")?.capturas).toHaveLength(0);
     expect(proyectos.find((proyecto) => proyecto.id === "phinix")?.video).toBeUndefined();
   });
@@ -35,7 +35,7 @@ describe("medios de los proyectos", () => {
   });
 
   it("el video es la primera escena de Baratazo, Lector Filósofo y AndesSur, con webm y mp4", () => {
-    for (const id of ["baratazo", "lector", "andessur"]) {
+    for (const id of ["lector", "baratazo", "andessur"]) {
       const proyecto = proyectos.find((candidato) => candidato.id === id);
       const primera = proyecto?.capturas.at(0);
       expect(primera?.video, id).toBeDefined();
