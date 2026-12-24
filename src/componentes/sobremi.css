@@ -1,0 +1,236 @@
+.sobre-mi {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 3.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 48rem;
+}
+
+.sobre-mi-intro {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.sobre-mi .ficha {
+  white-space: normal;
+}
+
+.sobre-mi-intro .cab {
+  margin-bottom: 0;
+}
+
+.sobre-mi-tiempo {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.parrafo-lineas {
+  max-width: 46ch;
+  color: var(--texto);
+  font: 500 var(--texto-lead, 1.25rem) / 1.6 var(--fuente-texto);
+  transition: opacity 120ms linear;
+}
+
+.sobre-mi .idiomas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  color: var(--suave);
+  font: 400 var(--texto-pequeno, 0.9375rem) / 1.6 var(--fuente-titulo);
+}
+
+.sobre-mi .idiomas strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.subtitulo-suave {
+  color: var(--acento);
+  font: 600 var(--texto-etiqueta, 0.8125rem) / 1.4 var(--fuente-titulo);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hitos {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  padding-left: 2.75rem;
+}
+
+.hitos::before,
+.hitos-trazo {
+  position: absolute;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  left: 0.55rem;
+  width: 2px;
+}
+
+.hitos::before {
+  content: "";
+  background: var(--borde);
+}
+
+.hitos-trazo {
+  background: var(--acento);
+  box-shadow: 0 0 14px rgb(74 222 128 / 0.6);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.hito {
+  position: relative;
+}
+
+.hito-nodo {
+  position: absolute;
+  top: 0.3rem;
+  left: -2.75rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid var(--borde-fuerte);
+  border-radius: 50%;
+  background: var(--fondo);
+  transition:
+    transform 400ms var(--curva),
+    background-color 400ms var(--curva),
+    border-color 400ms var(--curva);
+}
+
+.hito[data-encendida="true"] .hito-nodo {
+  border-color: var(--acento);
+  background: var(--acento);
+  box-shadow: 0 0 14px rgb(74 222 128 / 0.8);
+  transform: scale(1.15);
+}
+
+.hito-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.8rem;
+  margin: 0 0 0.3rem;
+  font: 600 var(--texto-cuerpo, 1.0625rem) / 1.4 var(--fuente-titulo);
+}
+
+.hito-periodo {
+  color: var(--acento);
+  font: 400 var(--texto-etiqueta, 0.8125rem) / 1.4 var(--fuente-titulo);
+}
+
+.hito p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--suave);
+  font-size: var(--texto-pequeno, 0.9375rem);
+  line-height: 1.6;
+}
+
+.leer-mas {
+  border-top: 1px solid var(--borde);
+}
+
+.leer-mas > summary {
+  padding-inline: 0;
+  color: var(--acento);
+}
+
+.leer-mas > summary span::after {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.75rem;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: translateY(-0.15rem) rotate(45deg);
+  transition: transform 200ms var(--curva);
+}
+
+.leer-mas[open] > summary span::after {
+  transform: translateY(0.05rem) rotate(-135deg);
+}
+
+.leer-mas > summary:focus-visible,
+.leer-mas-cuerpo:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+
+.leer-mas-cuerpo {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 1rem 0.5rem;
+}
+
+.leer-mas-cuerpo p {
+  max-width: none;
+  margin: 0;
+  color: var(--suave);
+  font-size: var(--texto-cuerpo, 1.0625rem);
+  line-height: 1.7;
+}
+
+@media (min-width: 1000px) {
+  #sobre-mi.seccion {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .sobre-mi {
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas:
+      "intro tiempo"
+      "detalle tiempo";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3rem, 5vw, 4.5rem);
+    row-gap: 1.25rem;
+    align-items: start;
+  }
+
+  .sobre-mi-intro {
+    grid-area: intro;
+    gap: 1.5rem;
+  }
+
+  .sobre-mi-intro .cab {
+    margin-bottom: 0.5rem;
+  }
+
+  .parrafo-lineas {
+    max-width: 52ch;
+  }
+
+  .sobre-mi-tiempo {
+    grid-area: tiempo;
+    gap: 1.25rem;
+    padding-top: 0.75rem;
+  }
+
+  .sobre-mi > .leer-mas {
+    grid-area: detalle;
+  }
+
+  .hitos {
+    gap: 1.15rem;
+  }
+
+  .hito p {
+    max-width: none;
+    line-height: 1.55;
+  }
+
+  .leer-mas-cuerpo {
+    max-height: clamp(8rem, 100svh - 47rem, 22rem);
+    padding: 1rem 1rem 2rem 0;
+    overflow-y: auto;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.25rem), transparent);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--borde-fuerte) transparent;
+  }
+}
