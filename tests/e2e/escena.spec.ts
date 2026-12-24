@@ -148,27 +148,24 @@ for (const tamano of [
   });
 }
 
-test("el carrusel de logros se navega con teclado, botones y puntos, y solo el activo es interactivo", async ({ page }) => {
+test("los logros son dos tarjetas destacadas a ancho completo y cuatro tarjetas de texto, sin carrusel", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await entrar(page);
   const seccion = page.locator("#hackatones");
   await seccion.scrollIntoViewIfNeeded();
-  const grupo = seccion.getByRole("group", { name: "Hackatones y logros" });
-  const logros = seccion.locator(".logro");
-  await expect(logros.first()).toHaveAttribute("data-activo", "true");
-  await expect(logros.nth(1)).toHaveAttribute("data-activo", "false");
-  expect(await logros.nth(1).locator(".logro-contenido").evaluate((nodo) => nodo.hasAttribute("inert"))).toBe(true);
-  await grupo.getByRole("button", { name: "Logro siguiente" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(logros.nth(1)).toHaveAttribute("data-activo", "true");
-  await expect(grupo.locator(".logros-punto").nth(1)).toHaveAttribute("aria-current", "true");
-  await page.keyboard.press("ArrowLeft");
-  await expect(logros.first()).toHaveAttribute("data-activo", "true");
-  await page.keyboard.press("End");
-  await expect(logros.last()).toHaveAttribute("data-activo", "true");
-  await grupo.getByRole("button", { name: "Logro siguiente" }).click();
-  await expect(logros.first()).toHaveAttribute("data-activo", "true");
-  await expect(grupo.locator(".logros-cuenta")).toHaveText(/^1 \/ \d+$/);
+  await expect(seccion.locator(".logros-destacados .logro")).toHaveCount(2);
+  await expect(seccion.locator(".logros-simples .logro")).toHaveCount(4);
+  await expect(seccion.locator(".logros-controles, .logros-flecha, .logros-punto, .logros-cuenta")).toHaveCount(0);
+  await expect(seccion.getByText("1.er puesto", { exact: true })).toBeVisible();
+  await expect(seccion.getByText(/Certificado de participación/)).toBeVisible();
+  const columnas = await seccion.locator(".logros-simples .logro").evaluateAll((nodos) => new Set(nodos.map((nodo) => Math.round(nodo.getBoundingClientRect().left))).size);
+  expect(columnas).toBe(2);
+  const ancho = await seccion.locator(".logros-destacados .logro").first().evaluate((nodo) => nodo.getBoundingClientRect().width);
+  const contenedor = await seccion.locator(".contenedor").evaluate((nodo) => nodo.getBoundingClientRect().width);
+  expect(ancho).toBeGreaterThan(contenedor - 4);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const una = await seccion.locator(".logros-simples .logro").evaluateAll((nodos) => new Set(nodos.map((nodo) => Math.round(nodo.getBoundingClientRect().left))).size);
+  expect(una).toBe(1);
 });
 
 function escenario(page: Page): Locator {

@@ -1,9 +1,6 @@
-import { useId, useState } from "react";
-import type { CSSProperties, KeyboardEvent } from "react";
 import { hackatones } from "../datos/contenido.ts";
 import type { Hackaton } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
-import { useConsulta } from "../utilidades/useConsulta.ts";
 import { EnlaceExterno } from "./EnlaceExterno.tsx";
 import { GaleriaCapturas } from "./GaleriaCapturas.tsx";
 import { Icono } from "./Icono.tsx";
@@ -116,15 +113,7 @@ function LogroSecundario({ hackaton }: { hackaton: Hackaton }) {
   );
 }
 
-function tipoDeLogro(hackaton: Hackaton): string {
-  if (hackaton.destacado === true) return "logro logro-destacado";
-  if (hackaton.secundario === true) return "logro logro-destacado";
-  return "logro";
-}
-
-function ContenidoLogro({ hackaton }: { hackaton: Hackaton }) {
-  if (hackaton.destacado === true) return <LogroDestacado hackaton={hackaton} />;
-  if (hackaton.secundario === true) return <LogroSecundario hackaton={hackaton} />;
+function LogroSimple({ hackaton }: { hackaton: Hackaton }) {
   return (
     <article className="panel logro-simple">
       <h3 className="subtitulo">
@@ -137,100 +126,24 @@ function ContenidoLogro({ hackaton }: { hackaton: Hackaton }) {
 }
 
 export function Hackatones() {
-  const [activo, setActivo] = useState(0);
-  const carrusel = useConsulta("(min-width: 1000px)");
-  const identificador = useId();
-  const total = hackatones.length;
-
-  function ir(destino: number) {
-    setActivo(((destino % total) + total) % total);
-  }
-
-  function alPulsar(evento: KeyboardEvent<HTMLDivElement>) {
-    if (!carrusel || evento.defaultPrevented || evento.ctrlKey || evento.metaKey || evento.altKey) return;
-    if (evento.key === "ArrowRight") ir(activo + 1);
-    else if (evento.key === "ArrowLeft") ir(activo - 1);
-    else if (evento.key === "Home") ir(0);
-    else if (evento.key === "End") ir(total - 1);
-    else return;
-    evento.preventDefault();
-  }
-
+  const destacados = hackatones.filter((hackaton) => hackaton.destacado === true || hackaton.secundario === true);
+  const simples = hackatones.filter((hackaton) => hackaton.destacado !== true && hackaton.secundario !== true);
   return (
     <Seccion id="hackatones" titulo="Hackatones y logros">
-      <div
-        className="logros-carrusel"
-        data-carrusel={carrusel}
-        role={carrusel ? "group" : undefined}
-        aria-roledescription={carrusel ? "carrusel" : undefined}
-        aria-label={carrusel ? "Hackatones y logros" : undefined}
-        onKeyDown={alPulsar}
-      >
-        <div className="logros-vista">
-          <ul className="logros" style={{ "--activa": activo } as CSSProperties}>
-            {hackatones.map((hackaton, posicion) => {
-              const esActivo = !carrusel || posicion === activo;
-              return (
-                <li
-                  key={hackaton.nombre}
-                  id={`${identificador}-${String(posicion)}`}
-                  className={tipoDeLogro(hackaton)}
-                  data-activo={esActivo}
-                  onClick={() => {
-                    if (carrusel && !esActivo) ir(posicion);
-                  }}
-                >
-                  <div className="logro-contenido" inert={!esActivo}>
-                    <ContenidoLogro hackaton={hackaton} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        {carrusel ? (
-          <div className="logros-controles">
-            <button
-              type="button"
-              className="logros-flecha"
-              aria-label="Logro anterior"
-              onClick={() => {
-                ir(activo - 1);
-              }}
-            >
-              ←
-            </button>
-            <ul className="logros-puntos">
-              {hackatones.map((hackaton, posicion) => (
-                <li key={hackaton.nombre}>
-                  <button
-                    type="button"
-                    className="logros-punto"
-                    aria-label={`Ver ${hackaton.nombre}`}
-                    aria-current={posicion === activo}
-                    onClick={() => {
-                      ir(posicion);
-                    }}
-                  />
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              className="logros-flecha"
-              aria-label="Logro siguiente"
-              onClick={() => {
-                ir(activo + 1);
-              }}
-            >
-              →
-            </button>
-            <p className="logros-cuenta" aria-live="polite">
-              {activo + 1} / {total}
-            </p>
-          </div>
-        ) : null}
-      </div>
+      <ul className="logros logros-destacados">
+        {destacados.map((hackaton) => (
+          <li key={hackaton.nombre} className="logro logro-destacado">
+            {hackaton.destacado === true ? <LogroDestacado hackaton={hackaton} /> : <LogroSecundario hackaton={hackaton} />}
+          </li>
+        ))}
+      </ul>
+      <ul className="logros logros-simples">
+        {simples.map((hackaton) => (
+          <li key={hackaton.nombre} className="logro">
+            <LogroSimple hackaton={hackaton} />
+          </li>
+        ))}
+      </ul>
     </Seccion>
   );
 }
