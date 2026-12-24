@@ -67,16 +67,16 @@
 }
 
 .tel-frente-lateral {
-  --ph: 66cqh;
-  top: 54%;
-  left: 80%;
+  --ph: 62cqh;
+  top: 62%;
+  left: 88%;
   translate: -50% -50% 80px;
 }
 
 .tel-lateral-derecho {
-  --ph: 66cqh;
-  top: 54%;
-  left: 85%;
+  --ph: 62cqh;
+  top: 62%;
+  left: 88%;
   translate: -50% -50% 30px;
 }
 
@@ -177,10 +177,10 @@
 }
 
 .lap {
-  --ancho: min(76cqw, 152cqh);
+  --ancho: min(80cqw, 140cqh);
   position: absolute;
   top: 3%;
-  left: 40%;
+  left: 46%;
   width: var(--ancho);
   height: calc(var(--ancho) * 0.625);
   transform: translateX(-50%) rotateX(-6deg) rotateY(-6deg);
@@ -262,9 +262,9 @@
 .lap-base {
   position: absolute;
   top: 100%;
-  left: -5%;
-  width: 110%;
-  height: calc(var(--ancho) * 0.34);
+  left: -3%;
+  width: 106%;
+  height: calc(var(--ancho) * 0.13);
   border-radius: 1% 1% 5% 5%;
   background: linear-gradient(#1b2420, #0c100e);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
@@ -293,9 +293,9 @@
 
 .nav3d {
   position: absolute;
-  top: 6%;
-  left: 38%;
-  width: min(70cqw, 140cqh);
+  top: 4%;
+  left: 45%;
+  width: min(78cqw, 140cqh);
   aspect-ratio: 16 / 10;
   transform: translateX(-50%) rotateY(7deg) rotateX(3deg);
   border-radius: 0.6rem;
@@ -371,7 +371,7 @@
 }
 
 .carrusel3d {
-  --panel: min(60cqw, 118cqh);
+  --panel: min(44cqw, 86cqh);
   position: absolute;
   top: 6%;
   left: 50%;

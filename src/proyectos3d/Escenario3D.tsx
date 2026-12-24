@@ -1,9 +1,10 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Proyecto } from "../datos/contenido.ts";
 import { leyendasDecorativas } from "../datos/leyendas.ts";
 import { GaleriaCapturas } from "../componentes/GaleriaCapturas.tsx";
 import type { ContextoMarco } from "../componentes/GaleriaCapturas.tsx";
+import { PantallaCompleta } from "../componentes/PantallaCompleta.tsx";
 import { CapasPhinix, TerminalEnCapas } from "./Capas.tsx";
 import { CarruselCurvo, Laptop, Navegador, Planeta, Telefono } from "./Dispositivos.tsx";
 import { INCLINACION_MAXIMA, indicePrincipal, partirCapturas } from "./escena3d.ts";
@@ -75,12 +76,39 @@ export default function Escenario3D({ proyecto, reducido }: { proyecto: Proyecto
       />
     );
   }
+  return <EscenaDecorativa proyecto={proyecto} reducido={reducido} />;
+}
+
+function EscenaDecorativa({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean }) {
+  const [completa, setCompleta] = useState(false);
+  const leyenda = leyendasDecorativas[proyecto.id] ?? proyecto.nombre;
+  const contenido = proyecto.id === "phinix" ? <CapasPhinix reducido={reducido} /> : <TerminalEnCapas />;
   return (
     <div className="e3d-decorativa">
       <div className="e3d-marco">
-        <Escena3D reducido={reducido}>{proyecto.id === "phinix" ? <CapasPhinix reducido={reducido} /> : <TerminalEnCapas />}</Escena3D>
+        <Escena3D reducido={reducido}>{contenido}</Escena3D>
+        <button
+          type="button"
+          className="galeria-pantalla"
+          onClick={() => {
+            setCompleta(true);
+          }}
+        >
+          Pantalla completa
+        </button>
       </div>
-      <p className="galeria-pie">{leyendasDecorativas[proyecto.id]}</p>
+      <p className="galeria-pie">{leyenda}</p>
+      {completa ? (
+        <PantallaCompleta
+          titulo={proyecto.nombre}
+          leyenda={leyenda}
+          alCerrar={() => {
+            setCompleta(false);
+          }}
+        >
+          <Escena3D reducido={reducido}>{contenido}</Escena3D>
+        </PantallaCompleta>
+      ) : null}
     </div>
   );
 }

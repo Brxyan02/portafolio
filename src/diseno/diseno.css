@@ -794,10 +794,6 @@ body[data-cursor="nativo"] .cursor-anillo {
   z-index: 40;
 }
 
-.escena-visual[data-3d="true"] {
-  height: 27rem;
-}
-
 .escena-visual[data-3d="true"] .galeria {
   grid-template-rows: minmax(0, 1fr) auto auto;
   gap: 0.35rem;
@@ -838,26 +834,53 @@ body[data-cursor="nativo"] .cursor-anillo {
   opacity: 1;
 }
 
-@media (min-width: 900px) {
-  .escena-visual[data-3d="true"] {
-    height: 34rem;
+html {
+  scrollbar-gutter: stable;
+}
+
+@media (min-width: 1000px) {
+  .escena-visual {
+    height: clamp(34rem, 82svh, 64rem);
+  }
+
+  .explorador {
+    gap: 1.25rem;
   }
 }
 
-@media (max-width: 999px) {
-  .explorador-escenario {
-    min-height: 88rem;
-  }
+.galeria-ampliar-etiqueta,
+.galeria-pantalla {
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  background: rgb(3 9 7 / 0.78);
+  color: var(--texto);
+  font: 400 0.85rem/1.4 var(--fuente-titulo);
 }
 
-@media (min-width: 1000px) and (max-width: 1299px) {
-  .explorador-escenario {
-    min-height: 71rem;
-  }
+.galeria-pantalla {
+  position: absolute;
+  top: 0.4rem;
+  right: 6rem;
+  z-index: 4;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--borde-fuerte);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--curva),
+    background-color 200ms ease-out;
 }
 
-@media (min-width: 1300px) {
-  .explorador-escenario {
-    min-height: 67rem;
+.galeria-pantalla:active {
+  transform: scale(0.96);
+}
+
+.e3d-marco .galeria-pantalla {
+  right: 0.4rem;
+}
+
+@media (hover: hover) {
+  .galeria-pantalla:hover {
+    background: rgb(20 60 40 / 0.9);
   }
 }

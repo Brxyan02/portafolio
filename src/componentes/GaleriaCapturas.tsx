@@ -4,6 +4,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import type { Captura } from "../datos/contenido.ts";
 import { rutaPublica } from "../utilidades/rutas.ts";
 import { leyendaDe } from "../datos/leyendas.ts";
+import { PantallaCompleta } from "./PantallaCompleta.tsx";
 import { VisorImagen } from "./VisorImagen.tsx";
 
 const DESPLAZAMIENTO = 40;
@@ -36,6 +37,7 @@ export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
   const [indice, setIndice] = useState(0);
   const [direccion, setDireccion] = useState(1);
   const [ampliada, setAmpliada] = useState(false);
+  const [completa, setCompleta] = useState(false);
   const reducido = useReducedMotion() ?? false;
   const total = capturas.length;
   const actual = capturas.at(indice);
@@ -133,6 +135,17 @@ export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
             </span>
           )}
         </button>
+        {marco === undefined ? null : (
+          <button
+            type="button"
+            className="galeria-pantalla"
+            onClick={() => {
+              setCompleta(true);
+            }}
+          >
+            Pantalla completa
+          </button>
+        )}
       </div>
       <p className="galeria-pie" aria-live="polite">
         {marco === undefined ? (
@@ -195,6 +208,18 @@ export function GaleriaCapturas({ proyecto, capturas, marco }: Propiedades) {
             setAmpliada(false);
           }}
         />
+      ) : null}
+      {completa && marco !== undefined ? (
+        <PantallaCompleta
+          titulo={proyecto}
+          leyenda={leyendaDe(actual.src) ?? actual.alt}
+          navegacion={{ capturas, indice, irA }}
+          alCerrar={() => {
+            setCompleta(false);
+          }}
+        >
+          {marco({ capturas, indice, direccion })}
+        </PantallaCompleta>
       ) : null}
     </div>
   );

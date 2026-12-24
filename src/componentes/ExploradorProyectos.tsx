@@ -149,6 +149,7 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
           </p>
         </header>
         <p className="escena-eslogan">{proyecto.eslogan}</p>
+        <div className="escena-cuerpo">
         <ul className="escena-lineas">
           {lineas.map((linea, posicion) => (
             <li key={linea.clave} className="escena-linea" style={{ animationDelay: `${String(posicion * 70 + 120)}ms` }}>
@@ -160,6 +161,7 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
             </li>
           ))}
         </ul>
+        <div className="escena-lado">
         {resumen?.cifra === undefined ? null : <CifraContada valor={resumen.cifra.valor} etiqueta={resumen.cifra.etiqueta} />}
         {proyecto.tecnologias.length > 0 ? <Fichas elementos={proyecto.tecnologias} /> : null}
         {enlaces.length > 0 || proyecto.video !== undefined ? (
@@ -213,6 +215,8 @@ function Escena({ proyecto, reducido }: { proyecto: Proyecto; reducido: boolean 
             {proyecto.nota === undefined ? null : <p className="nota-proyecto">{proyecto.nota}</p>}
           </div>
         </details>
+        </div>
+        </div>
       </div>
     </>
   );
@@ -357,7 +361,7 @@ export function ExploradorProyectos() {
       onKeyDown={alPulsarExplorador}
     >
       <div className="explorador-lista">
-        <div ref={lista} className="explorador-pestanas" role="tablist" aria-label="Proyectos" aria-orientation="vertical" onKeyDown={alPulsarLista}>
+        <div ref={lista} className="explorador-pestanas" role="tablist" aria-label="Proyectos" aria-orientation="horizontal" onKeyDown={alPulsarLista}>
           <span className="fila-barra" aria-hidden="true" style={{ transform: `translateY(${String(indice * 100)}%)` }} />
           {proyectos.map((proyecto, posicion) => {
             const seleccionado = posicion === indice;
