@@ -836,6 +836,7 @@ video {
 .bloque-contacto {
   display: grid;
   gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .linea-tiempo {

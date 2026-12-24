@@ -108,7 +108,7 @@ test("solo se monta el escenario 3D del proyecto activo", async ({ page }) => {
 test("la altura del escenario no cambia entre proyectos", async ({ page }) => {
   await entrar(page);
   const pestanas = explorador(page).getByRole("tab");
-  const escenario = explorador(page).locator(".explorador-escenario");
+  const escenario = explorador(page).locator(".escena-visual").last();
   await escenario.scrollIntoViewIfNeeded();
   const alturas: number[] = [];
   for (let posicion = 0; posicion < 6; posicion += 1) {
@@ -230,19 +230,19 @@ test("en móvil las pestañas son una fila desplazable de objetivos táctiles", 
   expect(desborde).toBeLessThanOrEqual(0);
 });
 
-test("en escritorio la lista es vertical y el indicador se desliza", async ({ page }, info) => {
+test("en escritorio las pestañas van en una barra horizontal sobre la escena", async ({ page }, info) => {
   test.skip(info.project.name === "celular", "solo escritorio");
   await entrar(page);
   const lista = explorador(page).getByRole("tablist");
   await lista.scrollIntoViewIfNeeded();
-  expect(await lista.evaluate((nodo) => getComputedStyle(nodo).flexDirection)).toBe("column");
-  const barra = explorador(page).locator(".fila-barra");
-  await explorador(page).getByRole("tab").nth(3).click();
-  await expect.poll(async () => barra.evaluate((nodo) => getComputedStyle(nodo).transform)).not.toBe("none");
-  const caja = await barra.boundingBox();
-  const fila = await explorador(page).getByRole("tab").nth(3).boundingBox();
-  if (caja === null || fila === null) throw new Error("sin caja");
-  await expect.poll(async () => Math.abs(((await barra.boundingBox())?.y ?? 0) - fila.y)).toBeLessThan(2);
+  await expect(lista).toHaveAttribute("aria-orientation", "horizontal");
+  const escenario = await explorador(page).locator(".explorador-escenario").boundingBox();
+  const cajas = await explorador(page).getByRole("tab").evaluateAll((nodos) => nodos.map((nodo) => nodo.getBoundingClientRect()).map((caja) => ({ y: Math.round(caja.top), abajo: caja.bottom })));
+  if (escenario === null) throw new Error("sin caja");
+  for (const caja of cajas) expect(caja.abajo).toBeLessThanOrEqual(escenario.y);
+  expect(new Set(cajas.map((caja) => caja.y)).size).toBeLessThanOrEqual(2);
+  const ancho = await lista.evaluate((nodo) => nodo.getBoundingClientRect().width);
+  expect(ancho).toBeGreaterThan(escenario.width * 0.5);
 });
 
 test("la fuente de lectura es Space Grotesk y solo se descarga ella", async ({ page }) => {

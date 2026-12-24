@@ -8,6 +8,7 @@
   margin: 0;
   padding: 0;
   border: 0;
+  overflow: hidden;
   background:
     radial-gradient(90% 70% at 50% 0%, rgb(74 222 128 / 0.12), transparent 70%),
     #030806;
@@ -62,6 +63,7 @@
 .pc-escena {
   position: relative;
   min-height: 0;
+  overflow: hidden;
 }
 
 .pc-leyenda {
@@ -96,8 +98,9 @@
 .pc-miniaturas {
   display: flex;
   gap: 0.5rem;
+  flex: 0 1 auto;
   min-width: 0;
-  max-width: min(80vw, 62rem);
+  max-width: 62rem;
   padding: 3px;
   overflow-x: auto;
   scrollbar-width: none;

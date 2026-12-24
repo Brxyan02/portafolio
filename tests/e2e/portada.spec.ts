@@ -468,6 +468,8 @@ test("la terminal completa abre el sexto proyecto con proyecto 6", async ({ page
 
 test("la galería de AstroTwin cambia de captura con los botones y el teclado", async ({ page }) => {
   await entrar(page);
+  const siguiente = page.locator("#hackatones").getByRole("button", { name: "Logro siguiente" });
+  if ((await siguiente.count()) > 0) await siguiente.click();
   const galeria = page.locator("#hackatones").getByRole("group", { name: "Capturas de AstroTwin" });
   await galeria.scrollIntoViewIfNeeded();
   const principal = galeria.locator(".galeria-imagen:not([inert])");

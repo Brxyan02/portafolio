@@ -38,7 +38,7 @@ export function PantallaCompleta({ titulo, leyenda, alCerrar, navegacion, childr
     const soltar = bloquearDesplazamiento();
     return () => {
       soltar();
-      if (previo instanceof HTMLElement && previo.isConnected) previo.focus();
+      if (previo instanceof HTMLElement && previo.isConnected) previo.focus({ preventScroll: true });
     };
   }, []);
 
