@@ -75,10 +75,6 @@
   background: var(--acento);
 }
 
-.fila-punto[data-estado="desarrollo"] {
-  background: #facc15;
-}
-
 .fila-punto[data-estado="privado"] {
   background: #93c5fd;
 }

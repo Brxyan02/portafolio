@@ -20,7 +20,7 @@ export const resumenesProyectos: Readonly<Record<string, ResumenProyecto>> = {
     linea: "Audiolibros con voz de IA",
     problema: "Los lectores de PDF **suenan robóticos** y leen encabezados y números de página.",
     solucion: "**Limpia el PDF** y lo narra con una **voz de IA** local.",
-    resultado: "App Android **en desarrollo**; el audio se escucha sin el PC.",
+    resultado: "App Android; el audio se escucha sin el PC.",
     etiquetaResultado: "Estado",
   },
   astrotwin: {

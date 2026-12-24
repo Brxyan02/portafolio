@@ -2411,10 +2411,6 @@ video {
   background: var(--acento);
 }
 
-.estado[data-estado="desarrollo"] .estado-punto {
-  background: #facc15;
-}
-
 .estado[data-estado="privado"] .estado-punto {
   background: #93c5fd;
 }

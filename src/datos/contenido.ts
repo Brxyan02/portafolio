@@ -3,7 +3,7 @@ export interface EnlaceExterno {
   url: string;
 }
 
-export type EstadoProyecto = "produccion" | "demo" | "desarrollo" | "privado";
+export type EstadoProyecto = "produccion" | "demo" | "privado";
 
 export type IdIlustracion = "baratazo" | "lector" | "andessur" | "phinix" | "portafolio";
 
@@ -388,7 +388,7 @@ const proyectosBase: readonly Proyecto[] = [
       "Sigue sonando con la pantalla bloqueada.",
     ],
     tecnologias: ["TypeScript", "Node.js", "Fastify", "React Native (Expo)"],
-    estado: "desarrollo",
+    estado: "demo",
     detalleEstado: "App móvil para Android",
     repositorio: "https://github.com/Brxyan02/lector-filosofo",
     apk: "https://github.com/Brxyan02/lector-filosofo/releases/download/v0.1.0/lector-filosofo.apk",
@@ -564,7 +564,6 @@ export const masProyectos: EnlaceExterno = { etiqueta: "Más proyectos en GitHub
 export const etiquetasEstado: Readonly<Record<EstadoProyecto, string>> = {
   produccion: "En producción",
   demo: "Demo en línea",
-  desarrollo: "En desarrollo",
   privado: "Privado",
 };
 
