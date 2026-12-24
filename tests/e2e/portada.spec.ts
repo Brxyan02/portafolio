@@ -421,14 +421,16 @@ test("la formación incluye congresos y foros", async ({ page }) => {
   await expect(page.locator("#formacion")).toContainText("Foro de Desarrollo Económico");
 });
 
-test("sobre mí tiene una línea de tiempo de seis etapas y el texto largo bajo demanda", async ({ page }) => {
+test("sobre mí tiene una línea de tiempo de seis etapas y el texto largo bajo demanda en pantallas estrechas", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await entrar(page);
   await expect(page.locator("#sobre-mi .hito")).toHaveCount(6);
+  await expect(page.locator("#sobre-mi").getByText("Inglés")).toBeAttached();
   const detalles = page.locator("#sobre-mi details.leer-mas");
   await expect(detalles).not.toHaveAttribute("open", "");
-  await expect(detalles.getByText("Inglés")).toBeHidden();
+  await expect(detalles.getByText("lado tecnológico")).toBeHidden();
   await detalles.getByText("Leer más sobre mí").click();
-  await expect(detalles.getByText("Inglés")).toBeVisible();
+  await expect(detalles.getByText("lado tecnológico")).toBeVisible();
 });
 
 test("la consola refleja el nuevo contenido de proyectos y hackatones", async ({ page }) => {
