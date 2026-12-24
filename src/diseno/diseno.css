@@ -1042,3 +1042,9 @@ html[data-cursor-flecha] .cursor-anillo {
     width: calc(var(--margen-zona) - 2.75rem);
   }
 }
+
+@media (min-width: 1280px) {
+  .portada-consola {
+    right: 4.25rem;
+  }
+}
