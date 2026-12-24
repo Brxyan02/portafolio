@@ -359,7 +359,6 @@ p {
 }
 
 .fondo-puntos,
-.estrellas,
 .halo-puntero {
   position: fixed;
   z-index: -1;

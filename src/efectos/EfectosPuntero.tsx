@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { varianteActual } from "../diseno/variante.ts";
 import { acercar, programar, puntero, suscribirPuntero } from "./cuadroCompartido.ts";
 import { chispasDeClic } from "./chispas.ts";
 
@@ -20,7 +19,6 @@ export default function EfectosPuntero() {
   const anillo = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const variante = varianteActual();
     const haloElemento = halo.current;
     const anilloElemento = anillo.current;
     let haloX = puntero.x;
@@ -30,9 +28,6 @@ export default function EfectosPuntero() {
     let escalaAnillo = 1;
     let objetivoEscala = 1;
     let tarjeta: HTMLElement | null = null;
-    let seccionActiva: HTMLElement | null = null;
-    let inclinacionX = 0;
-    let inclinacionY = 0;
     const imanes = new Map<HTMLElement, Iman>();
     const cuerpo = document.body;
     cuerpo.dataset.cursor = "propio";
@@ -48,13 +43,6 @@ export default function EfectosPuntero() {
         tarjeta?.style.setProperty("--resplandor", "0");
         tarjeta = nueva;
         tarjeta?.style.setProperty("--resplandor", "1");
-      }
-      if (variante === "c") {
-        const seccion = objetivo.closest<HTMLElement>(".seccion .contenedor");
-        if (seccion !== seccionActiva) {
-          if (seccionActiva !== null) seccionActiva.style.transform = "";
-          seccionActiva = seccion;
-        }
       }
     }
 
@@ -85,14 +73,6 @@ export default function EfectosPuntero() {
         iman.y = acercar(iman.y, objetivoY, 0.2);
         imanActivo ||= iman.x !== objetivoX || iman.y !== objetivoY;
         iman.elemento.style.transform = `translate3d(${iman.x.toFixed(1)}px, ${iman.y.toFixed(1)}px, 0)`;
-      }
-      if (variante === "c" && seccionActiva !== null) {
-        const caja = seccionActiva.getBoundingClientRect();
-        const giroY = ((puntero.x - window.innerWidth / 2) / window.innerWidth) * 8;
-        const giroX = ((puntero.y - (caja.top + caja.height / 2)) / window.innerHeight) * -8;
-        inclinacionX = acercar(inclinacionX, Math.max(-4, Math.min(4, giroX)), 0.1);
-        inclinacionY = acercar(inclinacionY, Math.max(-4, Math.min(4, giroY)), 0.1);
-        seccionActiva.style.transform = `perspective(1400px) rotateX(${inclinacionX.toFixed(2)}deg) rotateY(${inclinacionY.toFixed(2)}deg)`;
       }
       const moviendo = ahora - puntero.instante < 300;
       const asentado = haloX === puntero.x && haloY === puntero.y && anilloX === puntero.x && anilloY === puntero.y && escalaAnillo === objetivoEscala;
@@ -139,7 +119,6 @@ export default function EfectosPuntero() {
       document.removeEventListener("pointerdown", alPulsar);
       delete cuerpo.dataset.cursor;
       for (const iman of imanes.values()) iman.elemento.style.transform = "";
-      if (seccionActiva !== null) seccionActiva.style.transform = "";
     };
   }, []);
 

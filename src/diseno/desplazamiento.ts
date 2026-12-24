@@ -51,9 +51,3 @@ export function progresoDeLinea(alto: number, arriba: number, altoVentana: numbe
   const recorrido = altoVentana * ancla - arriba;
   return Math.min(Math.max(recorrido / alto, 0), 1);
 }
-
-export function progresoHorizontal(arriba: number, alto: number, altoVentana: number): number {
-  const recorrido = alto - altoVentana;
-  if (recorrido <= 0) return 0;
-  return Math.min(Math.max(-arriba / recorrido, 0), 1);
-}

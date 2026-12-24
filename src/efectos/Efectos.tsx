@@ -1,10 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { puedeFondoReactivo } from "./capacidades.ts";
-import { varianteActual } from "../diseno/variante.ts";
 import { useMovimientoReducido } from "../utilidades/useMovimientoReducido.ts";
 
 const FondoPuntos = lazy(() => import("./FondoPuntos.tsx"));
-const CampoEstrellas = lazy(() => import("./CampoEstrellas.tsx"));
 const EfectosPuntero = lazy(() => import("./EfectosPuntero.tsx"));
 
 interface ConexionConAhorro {
@@ -43,7 +41,6 @@ export function Efectos() {
   }, [reducido]);
 
   if (reducido || !listo) return null;
-  const variante = varianteActual();
   const navegador = navigator as Navigator & NavegadorConMemoria;
   const puedeFondo = puedeFondoReactivo({
     movimientoReducido: reducido,
@@ -56,8 +53,7 @@ export function Efectos() {
 
   return (
     <Suspense fallback={null}>
-      {variante === "a" && puedeFondo ? <FondoPuntos /> : null}
-      {variante === "c" && puedeFondo ? <CampoEstrellas /> : null}
+      {puedeFondo ? <FondoPuntos /> : null}
       {punteroFino ? <EfectosPuntero /> : null}
     </Suspense>
   );

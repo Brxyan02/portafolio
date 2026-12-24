@@ -1,5 +1,5 @@
 import { AnimatePresence, LazyMotion } from "motion/react";
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Encabezado } from "./componentes/Encabezado.tsx";
 import { Icono } from "./componentes/Icono.tsx";
 import { Contacto } from "./componentes/Contacto.tsx";
@@ -15,7 +15,6 @@ import { PantallaEntrada } from "./componentes/PantallaEntrada.tsx";
 import type { Entrada } from "./componentes/PantallaEntrada.tsx";
 import { Portada } from "./componentes/Portada.tsx";
 import { Terminal } from "./componentes/Terminal.tsx";
-import { varianteActual } from "./diseno/variante.ts";
 import { irASeccion } from "./utilidades/navegacion.ts";
 import { Efectos } from "./efectos/Efectos.tsx";
 import { RielProgreso } from "./diseno/RielProgreso.tsx";
@@ -24,22 +23,11 @@ import { efecto } from "./utilidades/sonido.ts";
 import { useMovimientoReducido } from "./utilidades/useMovimientoReducido.ts";
 import { useSonidosDeInterfaz } from "./utilidades/useSonidosDeInterfaz.ts";
 
-const Marquesina = lazy(() => import("./diseno/Marquesina.tsx"));
-const CarrilHorizontal = lazy(() => import("./diseno/CarrilHorizontal.tsx"));
 
 const cargarCaracteristicas = () => import("./utilidades/caracteristicasMotion.ts").then((modulo) => modulo.default);
 
 function esCampoDeTexto(objetivo: EventTarget | null): boolean {
   return objetivo instanceof HTMLElement && (objetivo.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(objetivo.tagName));
-}
-
-function separador(texto: string, sentido: 1 | -1) {
-  if (varianteActual() !== "b") return null;
-  return (
-    <Suspense fallback={null}>
-      <Marquesina texto={texto} sentido={sentido} />
-    </Suspense>
-  );
 }
 
 export function App() {
@@ -159,19 +147,11 @@ export function App() {
         <main id="contenido">
           <Portada entrada={entrada} alIr={alIr} alAbrirTerminal={abrirPanel} />
           <Proyectos />
-          {separador("Desarrollo de software", 1)}
           <Experiencia />
           <IaAgentica />
-          {separador("IA agéntica · DevOps · Pruebas", -1)}
           <Tecnologias />
           <Hackatones />
-          {varianteActual() === "b" ? (
-            <Suspense fallback={null}>
-              <CarrilHorizontal />
-            </Suspense>
-          ) : null}
           <Formacion />
-          {separador("Aprender · Construir · Entregar", 1)}
           <SobreMi />
           <Contacto />
         </main>

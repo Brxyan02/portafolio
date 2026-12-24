@@ -7,7 +7,7 @@ import {
   estaDentro,
   inclinacionDePuntero,
   indicePrincipal,
-  maximoDeInclinacion,
+  INCLINACION_MAXIMA,
   partirCapturas,
   pasoDeCarrusel,
   radioDeCarrusel,
@@ -28,8 +28,8 @@ describe("inclinación hacia el puntero", () => {
     expect(Math.abs(inclinacionDePuntero(5000, -5000, caja, 7).rotX)).toBe(7);
   });
 
-  it("mantiene el máximo moderado en las tres versiones", () => {
-    for (const variante of ["a", "b", "c"] as const) expect(maximoDeInclinacion(variante)).toBeLessThanOrEqual(8);
+  it("mantiene el máximo moderado", () => {
+    expect(INCLINACION_MAXIMA).toBeLessThanOrEqual(8);
   });
 
   it("detecta si el puntero está dentro", () => {

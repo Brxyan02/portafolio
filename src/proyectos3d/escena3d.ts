@@ -54,10 +54,6 @@ export function radioDeCarrusel(anchoPanel: number, total: number): number {
   return total < 2 ? anchoPanel : anchoPanel / 2 / Math.tan((paso / 2) * (Math.PI / 180));
 }
 
-export function maximoDeInclinacion(variante: "a" | "b" | "c"): number {
-  if (variante === "c") return 7;
-  if (variante === "b") return 5;
-  return 6;
-}
+export const INCLINACION_MAXIMA = 6;
 
 export const INCLINACION_EN_REPOSO = 8;

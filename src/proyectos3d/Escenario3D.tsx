@@ -2,12 +2,11 @@ import { useRef } from "react";
 import type { ReactNode } from "react";
 import type { Proyecto } from "../datos/contenido.ts";
 import { leyendasDecorativas } from "../datos/leyendas.ts";
-import { varianteActual } from "../diseno/variante.ts";
 import { GaleriaCapturas } from "../componentes/GaleriaCapturas.tsx";
 import type { ContextoMarco } from "../componentes/GaleriaCapturas.tsx";
 import { CapasPhinix, TerminalEnCapas } from "./Capas.tsx";
 import { CarruselCurvo, Laptop, Navegador, Planeta, Telefono } from "./Dispositivos.tsx";
-import { indicePrincipal, maximoDeInclinacion, partirCapturas } from "./escena3d.ts";
+import { INCLINACION_MAXIMA, indicePrincipal, partirCapturas } from "./escena3d.ts";
 import { useInclinacion } from "./useInclinacion.ts";
 import "./escenario3d.css";
 
@@ -52,7 +51,7 @@ function Marco({ proyecto, contexto, reducido }: { proyecto: Proyecto; contexto:
 function Escena3D({ children, reducido }: { children: ReactNode; reducido: boolean }) {
   const zona = useRef<HTMLDivElement>(null);
   const grupo = useRef<HTMLDivElement>(null);
-  useInclinacion(zona, grupo, maximoDeInclinacion(varianteActual()), !reducido);
+  useInclinacion(zona, grupo, INCLINACION_MAXIMA, !reducido);
   return (
     <div ref={zona} className="e3d" data-plano={reducido}>
       <div ref={grupo} className="e3d-grupo">
