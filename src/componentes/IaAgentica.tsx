@@ -54,7 +54,7 @@ export function IaAgentica() {
   }
 
   return (
-    <Seccion id="ia" titulo="IA agéntica" terminal="> ia-agentica">
+    <Seccion id="ia" titulo="IA agéntica">
       <div className="bloque-ia">
         <div className="ia-disposicion">
           <div>

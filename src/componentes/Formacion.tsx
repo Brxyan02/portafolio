@@ -4,7 +4,7 @@ import { Seccion } from "./Seccion.tsx";
 
 export function Formacion() {
   return (
-    <Seccion id="formacion" titulo="Formación y certificaciones" terminal="~/formacion">
+    <Seccion id="formacion" titulo="Formación y certificaciones">
       <div className="rejilla">
         {estudios.map((estudio) => (
           <article key={estudio.titulo} className="panel revelar">

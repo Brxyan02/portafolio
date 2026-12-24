@@ -5,7 +5,7 @@ import { Seccion } from "./Seccion.tsx";
 
 export function Contacto() {
   return (
-    <Seccion id="contacto" titulo="Contacto" terminal="> contacto">
+    <Seccion id="contacto" titulo="Contacto">
       <div className="bloque-contacto revelar">
         <p className="contacto-titular">Hablemos.</p>
         <p className="texto-largo">{contacto.texto}</p>

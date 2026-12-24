@@ -41,7 +41,7 @@ function FilaLoop({ sentido, nombres }: { sentido: "izquierda" | "derecha"; nomb
 export function Tecnologias() {
   const [pausado, setPausado] = useState(false);
   return (
-    <Seccion id="tecnologias" titulo="Tecnologías" terminal="~/tecnologias">
+    <Seccion id="tecnologias" titulo="Tecnologías">
       <div className="loop" data-pausado={pausado}>
         <div className="loop-filas" aria-hidden="true">
           {filas.map((fila) => (

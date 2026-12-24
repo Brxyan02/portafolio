@@ -305,21 +305,6 @@ test("la marca del encabezado es una insignia SVG accesible y el favicon es SVG"
   expect(svg.status()).toBe(200);
 });
 
-test("los títulos de sección usan prefijo de terminal y conservan su nombre accesible", async ({ page }) => {
-  await entrar(page);
-  const titulo = page.getByRole("heading", { level: 2, name: "Proyectos" });
-  await expect(titulo.locator(".prefijo-terminal")).toHaveText("~/");
-  await expect(titulo.locator(".prefijo-terminal")).toHaveAttribute("aria-hidden", "true");
-  await expect(titulo.locator(".decodificado")).toHaveAttribute("aria-hidden", "true");
-  await expect(page.getByRole("heading", { level: 2, name: "IA agéntica" }).locator(".prefijo-terminal")).toHaveText("> ");
-});
-
-test("el texto decodificado termina siempre en el texto real", async ({ page }) => {
-  await entrar(page);
-  await page.locator("#proyectos").scrollIntoViewIfNeeded();
-  await expect(page.locator("#proyectos-titulo .decodificado")).toHaveText("proyectos", { timeout: 3000 });
-});
-
 test("el glitch del nombre tiene copias decorativas ocultas y no tiene bucle", async ({ page }) => {
   await entrar(page);
   const copias = page.locator("#titulo-portada .glitch-copia");
@@ -336,7 +321,6 @@ test("con movimiento reducido no hay ráfagas de glitch ni animaciones del logo"
   await page.waitForTimeout(600);
   const activas = await page.evaluate(() => document.getAnimations().filter((animacion) => (animacion as CSSAnimation).animationName.includes("glitch") || (animacion as CSSAnimation).animationName.includes("parpadeo")).length);
   expect(activas).toBe(0);
-  await expect(page.locator("#proyectos-titulo .decodificado")).toHaveText("proyectos");
 });
 
 test("las palabras clave se resaltan con una marca", async ({ page }) => {

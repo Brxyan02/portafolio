@@ -5,7 +5,7 @@ import { Seccion } from "./Seccion.tsx";
 
 export function Proyectos() {
   return (
-    <Seccion id="proyectos" titulo="Proyectos" terminal="~/proyectos">
+    <Seccion id="proyectos" titulo="Proyectos">
       <ExploradorProyectos />
       <p className="mas-proyectos">
         <EnlaceExterno url={masProyectos.url} marca="GitHub" clase="enlace-subrayado">

@@ -157,7 +157,7 @@ export function Hackatones() {
   }
 
   return (
-    <Seccion id="hackatones" titulo="Hackatones y logros" terminal="$ hackatones">
+    <Seccion id="hackatones" titulo="Hackatones y logros">
       <div
         className="logros-carrusel"
         data-carrusel={carrusel}

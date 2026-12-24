@@ -8,7 +8,7 @@ import { Seccion } from "./Seccion.tsx";
 export function SobreMi() {
   const [principal, ...restoPorQue] = sobreMi.porQue;
   return (
-    <Seccion id="sobre-mi" titulo="Sobre mí" terminal="~/sobre-mi">
+    <Seccion id="sobre-mi" titulo="Sobre mí">
       <div className="sobre-mi">
         {principal === undefined ? null : (
           <ParrafoLineas>
